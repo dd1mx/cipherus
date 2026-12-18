@@ -1,0 +1,122 @@
+{
+  "assets": [
+    {
+      "bytes": 387,
+      "path": "assets/favicon.svg",
+      "sha256": "b25d15b6b1e15cfa7a951d6e64058650c8d3f2579fca2f57406388c5df1dfa5a"
+    },
+    {
+      "bytes": 7869,
+      "path": "assets/js/api.js",
+      "sha256": "3c6a2f9e69a4474c2f7709f811b9e3d06f2b5245a0ba343bc66edb3c292ab1d6"
+    },
+    {
+      "bytes": 13445,
+      "path": "assets/js/app.js",
+      "sha256": "68ccab8b4e81516dd6a835a422744b219b4e87b131601b0b0a03b81aa1b5424e"
+    },
+    {
+      "bytes": 4935,
+      "path": "assets/js/icons.js",
+      "sha256": "aeb3c8dfc22fd6d2f3064a2f3bf18bed25aa39731feb6754025b7adc885d0e43"
+    },
+    {
+      "bytes": 10810,
+      "path": "assets/js/pages/approvals.js",
+      "sha256": "1167d3561035f2dc60d0be38a181fdb9041fdadeb90ca1b68888422b668cb0b7"
+    },
+    {
+      "bytes": 11115,
+      "path": "assets/js/pages/audit.js",
+      "sha256": "327a614ec6195e829f89658759d00555526ca739ad232e7aabe40c46b161e3c5"
+    },
+    {
+      "bytes": 30848,
+      "path": "assets/js/pages/copilot.js",
+      "sha256": "e50122201bee65e7c7248ad494077c467a48ecf90932f8ad639e09f00c724979"
+    },
+    {
+      "bytes": 13012,
+      "path": "assets/js/pages/invoices.js",
+      "sha256": "4d35e116ec0b8492848bfb99f1a8072a0b53e43e3966e1bd6392eaf1d26ed8c5"
+    },
+    {
+      "bytes": 15468,
+      "path": "assets/js/pages/overview.js",
+      "sha256": "aa65f293feba6ebb2d820168fe4b65a102e52597f76ec4ff4b62280d7dbceb1b"
+    },
+    {
+      "bytes": 12257,
+      "path": "assets/js/pages/payments.js",
+      "sha256": "43f935dbf0003246654b1b133f4ac51ad8720a203b20b7a33c6169cb7c899cf1"
+    },
+    {
+      "bytes": 13244,
+      "path": "assets/js/pages/risk.js",
+      "sha256": "dc6dc6bbafec97da233e0f8c6f5e69a883709febb2ef1ea0a4a361874052b387"
+    },
+    {
+      "bytes": 11175,
+      "path": "assets/js/pages/settings.js",
+      "sha256": "6093aee47b9a8c2687743244bfdfe21aa17dad184be7251ab5ae4253df329053"
+    },
+    {
+      "bytes": 12409,
+      "path": "assets/js/pages/treasury.js",
+      "sha256": "32ea2548326977b5ce3a64670578a990ff85cfa30a5ed9476280254c9bf888b6"
+    },
+    {
+      "bytes": 2608,
+      "path": "assets/js/router.js",
+      "sha256": "7971e1dd94d68b1896c701dee6536e2a3745037ab5041919eee5e03defaf60e0"
+    },
+    {
+      "bytes": 14086,
+      "path": "assets/js/ui.js",
+      "sha256": "5723442e51450dfbc17a7a57d70a520ecd3ac845633f6e0963d8f02fae61f7c1"
+    },
+    {
+      "bytes": 35916,
+      "path": "assets/styles.css",
+      "sha256": "722727ff940082b654f46a1b40f1166c0878d1c36575641507c30aa9a1060ffd"
+    },
+    {
+      "bytes": 1048,
+      "path": "index.html",
+      "sha256": "4602bee4c31e7137166c1cf65000b1b93bb7a6916f6915c551a851fddf3b0cd1"
+    }
+  ],
+  "build_system": "no-build static ES modules + Python static validator/copier",
+  "checks": [
+    "index_exists",
+    "utf8_text_assets",
+    "no_empty_assets",
+    "js_import_graph_closed",
+    "no_inline_html_handlers_styles_scripts",
+    "no_external_resource_urls",
+    "no_forbidden_endpoints",
+    "no_browser_signing_or_broadcast_identifiers",
+    "no_sqlite_or_sql_access",
+    "no_eval_or_html_injection_sinks",
+    "no_hardcoded_secret_literals",
+    "token_not_in_local_storage",
+    "asset_mime_suffixes_restricted"
+  ],
+  "dist_dir": "D:\\hackathon\\cipherus\\dist\\m013-ui",
+  "file_count": 17,
+  "findings": [],
+  "generated_at": 1800000000,
+  "limitations": [
+    "No Node/Vite/TypeScript compiler is installed; this build verifies static assets and import closure rather than transpiling.",
+    "Runtime JS syntax/DOM behavior is verified separately via headless Chrome tests.",
+    "No secrets or generated credentials are included; dist output is a static copy of verified source assets."
+  ],
+  "manifest_path": "D:\\hackathon\\cipherus\\dist\\m013-ui\\manifest.json",
+  "manifest_sha256": "6b6ece82850695f1893afe9f5efe95ef84208a54d0df66ac436a870d88d9dd49",
+  "node_toolchain_available": false,
+  "ok": true,
+  "schema": "cipherus-frontend-build-m013-v1",
+  "screenshots_expected_dir": "evidence/screenshots",
+  "total_bytes": 210632,
+  "ui_root": "D:\\hackathon\\cipherus\\cipherus\\copilot\\ui"
+}

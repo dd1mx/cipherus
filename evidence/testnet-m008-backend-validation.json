@@ -1,0 +1,60 @@
+{
+  "amount_zats": 10000,
+  "backend_a_protocol_version": 170200,
+  "backend_a_subversion": "/zecd:0.12.0-rc2/",
+  "backend_b_subversion": "/zecd:0.12.0-rc2/",
+  "backend_id": "zecd",
+  "block_hash": "00000385254329d221225b2b19f0ac33653535fbabe54d4dd2d847ce05ba8b5b",
+  "block_height": 4745943,
+  "broadcast_status": "broadcast",
+  "chain": "test",
+  "checked_at_utc": "2026-12-14T22:36:32Z",
+  "confirmation": "confirmed",
+  "confirmations": 1,
+  "confirmed": true,
+  "evidence_contains_secrets": false,
+  "fee_zats": 10000,
+  "kind": "real_zcash_testnet_shielded_payment",
+  "memo_invoice_id": "INV-M008-REAL-1",
+  "milestone": "M008",
+  "network": "zcash-testnet",
+  "policy_decision": "REQUIRE_APPROVAL",
+  "policy_decision_reason_codes": [
+    "APPROVAL_REQUIRED",
+    "NEW_RECIPIENT"
+  ],
+  "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+  "pool": "ironwood",
+  "recipient_shielded_validated": true,
+  "settlement_error": null,
+  "txid": "4980b679f83a5b99b9bca6c5fb1166e8203569b8fe8b70a450ac96315aa4fe86",
+  "verification_method": "ZecdBackend capability-checked adapter + PaymentOrchestrator policy-gated broadcast once + follow-up gettransaction/getblockcount polling on both testnet wallets (reconciliation by txid after script wait argument bug)",
+  "wallet_a_balance_after_zats": {
+    "immature_zats": 0,
+    "spendable_zats": 0,
+    "trusted_zats": 0,
+    "untrusted_pending_zats": 12410000
+  },
+  "wallet_a_balance_before_zats": {
+    "immature_zats": 0,
+    "spendable_zats": 12430000,
+    "trusted_zats": 12430000,
+    "untrusted_pending_zats": 0
+  },
+  "wallet_b_balance_after_zats": {
+    "immature_zats": 0,
+    "spendable_zats": 40000,
+    "trusted_zats": 40000,
+    "untrusted_pending_zats": 10000
+  },
+  "wallet_b_balance_before_zats": {
+    "immature_zats": 0,
+    "spendable_zats": 40000,
+    "trusted_zats": 40000,
+    "untrusted_pending_zats": 0
+  },
+  "wallet_b_confirmations": 0,
+  "wallet_b_last_error": "ZecdAdapterError: rpc_-5",
+  "wallet_b_sees_tx": true,
+  "wallet_b_status": "pending"
+}

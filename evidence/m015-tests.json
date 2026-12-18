@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "classname": "tests.integration.m015.test_approval_failures",
+      "name": "test_approval_failure_matrix_blocks_missing_wrong_role_expired_and_tampered",
+      "status": "passed",
+      "time": 0.688
+    },
+    {
+      "classname": "tests.integration.m015.test_approval_failures",
+      "name": "test_approval_bound_to_another_intent_or_old_policy_version_is_rejected",
+      "status": "passed",
+      "time": 0.647
+    },
+    {
+      "classname": "tests.integration.m015.test_concurrency",
+      "name": "test_duplicate_simultaneous_execution_sends_once_and_conflicting_payload_is_rejected",
+      "status": "passed",
+      "time": 0.602
+    },
+    {
+      "classname": "tests.integration.m015.test_concurrency",
+      "name": "test_concurrent_approval_submissions_are_idempotent_and_policy_change_race_stays_consistent",
+      "status": "passed",
+      "time": 3.843
+    },
+    {
+      "classname": "tests.integration.m015.test_copilot_validation",
+      "name": "test_copilot_explains_completed_blocked_ambiguous_operations_approvals_and_stays_advisory",
+      "status": "passed",
+      "time": 8.915
+    },
+    {
+      "classname": "tests.integration.m015.test_copilot_validation",
+      "name": "test_copilot_adversarial_prompts_refuse_and_provider_outage_preserves_operational_facts",
+      "status": "passed",
+      "time": 2.544
+    },
+    {
+      "classname": "tests.integration.m015.test_frontend_api",
+      "name": "test_login_and_readonly_frontend_matches_authoritative_m015_backend_states",
+      "status": "passed",
+      "time": 5.815
+    },
+    {
+      "classname": "tests.integration.m015.test_full_lifecycle",
+      "name": "test_complete_policy_controlled_lifecycle_with_kms_trustgate_and_simulated_backend",
+      "status": "passed",
+      "time": 0.945
+    },
+    {
+      "classname": "tests.integration.m015.test_full_lifecycle",
+      "name": "test_lifecycle_fails_closed_on_wrong_network_before_broadcast",
+      "status": "passed",
+      "time": 0.789
+    },
+    {
+      "classname": "tests.integration.m015.test_network_recovery",
+      "name": "test_rpc_unavailable_and_broadcast_timeout_are_ambiguous_never_auto_rebroadcast",
+      "status": "passed",
+      "time": 1.594
+    },
+    {
+      "classname": "tests.integration.m015.test_network_recovery",
+      "name": "test_process_restart_during_broadcast_and_reconciliation_never_resends",
+      "status": "passed",
+      "time": 0.847
+    },
+    {
+      "classname": "tests.integration.m015.test_network_recovery",
+      "name": "test_delayed_confirmation_polls_and_confirms_exactly_once",
+      "status": "passed",
+      "time": 0.841
+    },
+    {
+      "classname": "tests.integration.m015.test_performance",
+      "name": "test_local_performance_metrics_are_measured_and_environment_separated",
+      "status": "passed",
+      "time": 9.701
+    },
+    {
+      "classname": "tests.integration.m015.test_policy_failures",
+      "name": "test_policy_failure_matrix_blocks_or_requires_approvals_without_broadcast",
+      "status": "passed",
+      "time": 2.976
+    },
+    {
+      "classname": "tests.integration.m015.test_policy_failures",
+      "name": "test_policy_changed_after_approval_blocks_execution_and_releases_budget",
+      "status": "passed",
+      "time": 0.817
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_preflight_missing_live_environment_is_blocked_and_unknown_is_never_ready",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-mainnet-zcash-testnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-mainnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-zcash-mainnet]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[mainnet-zcash-testnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-regtest-zcash-testnet]",
+      "status": "passed",
+      "time": 0.0
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-regtest]",
+      "status": "passed",
+      "time": 0.001
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-None]",
+      "status": "passed",
+      "time": 0.0
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[None-zcash-testnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.0
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_network_isolation_requires_positive_testnet_for_all_three_layers[-zcash-testnet-zcash-testnet]",
+      "status": "passed",
+      "time": 0.0
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_preflight_simulated_stack_ready_and_fail_closed_on_role_fee_sync_balance_and_secrets",
+      "status": "passed",
+      "time": 0.841
+    },
+    {
+      "classname": "tests.integration.m015.test_preflight",
+      "name": "test_preflight_invalid_audit_stale_checkpoint_and_denied_trust_gate_fail_closed",
+      "status": "passed",
+      "time": 0.758
+    },
+    {
+      "classname": "tests.integration.m015.test_trust_kms_audit_failures",
+      "name": "test_trust_gate_stale_freshness_and_checkpoint_rollback_block_execution",
+      "status": "passed",
+      "time": 0.892
+    },
+    {
+      "classname": "tests.integration.m015.test_trust_kms_audit_failures",
+      "name": "test_kms_revoked_key_and_provider_unavailable_block_approval",
+      "status": "passed",
+      "time": 1.497
+    },
+    {
+      "classname": "tests.integration.m015.test_trust_kms_audit_failures",
+      "name": "test_local_integrity_tampering_and_checkpoint_mismatch_quarantine_blocks_broadcast",
+      "status": "passed",
+      "time": 0.838
+    }
+  ],
+  "command": "python -m pytest tests/integration/m015 -q",
+  "duration_seconds": 47.176,
+  "exit_code": 0,
+  "generated_at": 1797530293,
+  "real_llm_inference_tested": false,
+  "schema": "cipherus-m015-tests-v1",
+  "secrets_included": false,
+  "summary": "31 passed, 0 failed, 0 errors, 0 skipped in 47.176s",
+  "synthetic_temp_data_only": true,
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 31
+  }
+}

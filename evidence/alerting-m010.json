@@ -1,0 +1,201 @@
+{
+  "classification": "FAKE_PROVIDER_AND_LOOPBACK_TRANSPORT_TESTS_ONLY",
+  "external_alerting_configured": false,
+  "external_alerting_deployed": false,
+  "generated_at": 1797357119,
+  "implemented_components": [
+    "AlertProvider interface",
+    "DeterministicFakeAlertProvider (test double)",
+    "WebhookAlertProvider (HTTPS transport; loopback-tested only)",
+    "AlertManager SQLite incident/delivery tracking",
+    "dedup + storm suppression + bounded retry/backoff + secret redaction"
+  ],
+  "local_tests": {
+    "duplicate_suppressed": {
+      "delivery_attempts": 1,
+      "delivery_status": "suppressed_duplicate",
+      "event_id": "al_69814f85397674df619114eb",
+      "event_type": "remote_anchor_unavailable",
+      "local_incident_preserved": true,
+      "occurrence_count": 2,
+      "ok": true,
+      "original_status": "delivered",
+      "secrets_included": false,
+      "severity": "critical"
+    },
+    "failed_delivery_retains_local_incident": {
+      "alert_delivery_failed": true,
+      "delivery_attempts": 2,
+      "delivery_error": "simulated_delivery_failure",
+      "delivery_status": "delivery_failed",
+      "event_id": "al_bdb496bce6675ff3ffaa7d8b",
+      "event_type": "checkpoint_publication_failure",
+      "local_incident_preserved": true,
+      "occurrence_count": 1,
+      "ok": true,
+      "secrets_included": false,
+      "severity": "high"
+    },
+    "retry_then_success": {
+      "alert_delivery_failed": false,
+      "delivery_attempts": 2,
+      "delivery_error": null,
+      "delivery_status": "delivered",
+      "event_id": "al_630025232b368258025a7007",
+      "event_type": "scheduler_failure",
+      "local_incident_preserved": true,
+      "occurrence_count": 1,
+      "ok": true,
+      "secrets_included": false,
+      "severity": "high"
+    },
+    "secret_redaction_verified": true,
+    "status_summary": {
+      "by_status": {
+        "delivered": 3,
+        "suppressed_storm": 1
+      },
+      "checked_at": 1797357128,
+      "external_alerting_deployed": false,
+      "external_alerting_note": "No externally administered alert channel is deployed/verified in this repository; webhook transport is configurable and loopback-tested only.",
+      "ok": true,
+      "provider": {
+        "attempt_count": 3,
+        "available": true,
+        "delivered_count": 3,
+        "external": false,
+        "note": "Deterministic test provider; not an external alerting channel.",
+        "provider": "deterministic_fake_test_only"
+      },
+      "recent_alerts": [
+        {
+          "delivery_attempts": 0,
+          "event_id": "al_66244c080374831c886c9db7",
+          "event_type": "checkpoint_conflict",
+          "first_seen_at": 1797357124,
+          "last_delivery_error": null,
+          "last_seen_at": 1797357124,
+          "occurrence_count": 1,
+          "payload": {
+            "details": {},
+            "event_id": "al_66244c080374831c886c9db7",
+            "event_type": "checkpoint_conflict",
+            "occurred_at": 1797357124,
+            "occurrences": 1,
+            "schema": "cipherus-alert-v1",
+            "severity": "critical",
+            "source": "cipherus",
+            "subject_id": "c"
+          },
+          "severity": "critical",
+          "status": "suppressed_storm"
+        },
+        {
+          "delivery_attempts": 1,
+          "event_id": "al_8d8162bc89323948a063cf59",
+          "event_type": "checkpoint_conflict",
+          "first_seen_at": 1797357123,
+          "last_delivery_error": null,
+          "last_seen_at": 1797357123,
+          "occurrence_count": 1,
+          "payload": {
+            "details": {},
+            "event_id": "al_8d8162bc89323948a063cf59",
+            "event_type": "checkpoint_conflict",
+            "occurred_at": 1797357123,
+            "occurrences": 1,
+            "schema": "cipherus-alert-v1",
+            "severity": "critical",
+            "source": "cipherus",
+            "subject_id": "b"
+          },
+          "severity": "critical",
+          "status": "delivered"
+        },
+        {
+          "delivery_attempts": 1,
+          "event_id": "al_2fdae40f3bc952022b6366f4",
+          "event_type": "checkpoint_conflict",
+          "first_seen_at": 1797357122,
+          "last_delivery_error": null,
+          "last_seen_at": 1797357122,
+          "occurrence_count": 1,
+          "payload": {
+            "details": {},
+            "event_id": "al_2fdae40f3bc952022b6366f4",
+            "event_type": "checkpoint_conflict",
+            "occurred_at": 1797357122,
+            "occurrences": 1,
+            "schema": "cipherus-alert-v1",
+            "severity": "critical",
+            "source": "cipherus",
+            "subject_id": "a"
+          },
+          "severity": "critical",
+          "status": "delivered"
+        },
+        {
+          "delivery_attempts": 1,
+          "event_id": "al_69814f85397674df619114eb",
+          "event_type": "remote_anchor_unavailable",
+          "first_seen_at": 1797357120,
+          "last_delivery_error": null,
+          "last_seen_at": 1797357121,
+          "occurrence_count": 2,
+          "payload": {
+            "details": {},
+            "event_type": "remote_anchor_unavailable",
+            "occurrences": 2,
+            "severity": "critical",
+            "source": "cipherus",
+            "subject_id": "provider"
+          },
+          "severity": "critical",
+          "status": "delivered"
+        }
+      ],
+      "secrets_included": false,
+      "total_alerts": 4,
+      "undelivered_alerts": 0
+    },
+    "storm_suppression": {
+      "first": "delivered",
+      "second": "delivered",
+      "storm_prevented": true,
+      "third": "suppressed_storm"
+    },
+    "successful_delivery": {
+      "alert_delivery_failed": false,
+      "delivery_attempts": 1,
+      "delivery_error": null,
+      "delivery_status": "delivered",
+      "event_id": "al_69814f85397674df619114eb",
+      "event_type": "remote_anchor_unavailable",
+      "local_incident_preserved": true,
+      "occurrence_count": 1,
+      "ok": true,
+      "secrets_included": false,
+      "severity": "critical"
+    }
+  },
+  "loopback_webhook_transport_test": "covered by tests/infrastructure/test_alerts_m010.py::test_webhook_provider_real_transport_loopback_with_retry_and_auth",
+  "milestone": "M010",
+  "note": "Alert delivery failure is tracked separately from the original security incident; local incident records persist if delivery fails.",
+  "prevented_external_deployment_reason": "No externally administered webhook/SMTP/notification credentials or channel were available; no paid or external notification infrastructure was configured. WebhookAlertProvider is a real transport implementation but was exercised only against a loopback receiver in tests.",
+  "schema": "cipherus-alerting-evidence-m010-v1",
+  "secrets_included": false,
+  "supported_events": [
+    "remote_anchor_unavailable",
+    "checkpoint_publication_failure",
+    "checkpoint_verification_failure",
+    "stale_checkpoint",
+    "sequence_rollback",
+    "checkpoint_conflict",
+    "trustgate_quarantine",
+    "hardened_startup_failure",
+    "recovery_initiated",
+    "recovery_completed",
+    "scheduler_failure",
+    "repeated_failed_verification"
+  ]
+}

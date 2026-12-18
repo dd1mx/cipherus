@@ -1,0 +1,253 @@
+{
+  "balance_after_zatoshis": {
+    "immature": 0,
+    "trusted": 0,
+    "untrusted_pending": 12490000
+  },
+  "balance_before_zatoshis": {
+    "immature": 0,
+    "trusted": 12500000,
+    "untrusted_pending": 0
+  },
+  "blockchain": {
+    "bestblockhash": "0006c153757173b9e91e096576a7653be3a877ca952082d8fb7c598e56d3f810",
+    "blocks": 4745210,
+    "chain": "test",
+    "consensus": {
+      "chaintip": "42e13092",
+      "nextblock": "42e13092"
+    },
+    "upgrades": {
+      "2bb40e60": {
+        "activationheight": 584000,
+        "name": "Blossom",
+        "status": "active"
+      },
+      "37a5165b": {
+        "activationheight": 4134000,
+        "name": "NU6.3",
+        "status": "active"
+      },
+      "42e13092": {
+        "activationheight": 4726000,
+        "name": "NU8",
+        "status": "active"
+      },
+      "4dec4df0": {
+        "activationheight": 3536500,
+        "name": "NU6.1",
+        "status": "active"
+      },
+      "5437f330": {
+        "activationheight": 4052000,
+        "name": "NU6.2",
+        "status": "active"
+      },
+      "5ba81b19": {
+        "activationheight": 207500,
+        "name": "Overwinter",
+        "status": "active"
+      },
+      "76b809bb": {
+        "activationheight": 280000,
+        "name": "Sapling",
+        "status": "active"
+      },
+      "77190ad9": {
+        "activationheight": 4465026,
+        "name": "NU7",
+        "status": "active"
+      },
+      "c2d6d0b4": {
+        "activationheight": 1842420,
+        "name": "NU5",
+        "status": "active"
+      },
+      "c8e71055": {
+        "activationheight": 2976000,
+        "name": "NU6",
+        "status": "active"
+      },
+      "e9ff75a6": {
+        "activationheight": 1028500,
+        "name": "Canopy",
+        "status": "active"
+      },
+      "f5b9230b": {
+        "activationheight": 903800,
+        "name": "Heartwood",
+        "status": "active"
+      }
+    }
+  },
+  "broadcast_requested": true,
+  "confirmation": {
+    "block_hash": "00066a334ef14864e438e8f8efa51b6bbaea64ba7b0ca5d8d2f45dc3440828ed",
+    "block_height": 4745213,
+    "chain_tip": 4745213,
+    "confirmations": 1,
+    "confirmed_at_unix": 1797270641,
+    "pool": "ironwood",
+    "status": "confirmed"
+  },
+  "evidence_kind": "redacted testnet spike evidence; no seed, spending key, RPC password, or age identity",
+  "finished_at_unix": 1797270641,
+  "followup_status": {
+    "block_hash": "00066a334ef14864e438e8f8efa51b6bbaea64ba7b0ca5d8d2f45dc3440828ed",
+    "block_height": 4745213,
+    "chain_tip": 4745216,
+    "checked_at_unix": 1797270737,
+    "confirmations": 4,
+    "note": "The payment output is 10000 zats to the fresh recipient address; 12490000 zats is confirmed change after the 10000 zat ZIP-317 fee.",
+    "trusted_balance_zatoshis": 12490000,
+    "untrusted_pending_zatoshis": 0
+  },
+  "funding": {
+    "amount_taz": "0.125",
+    "claim_id": "5612918f2d835c6b92314aa24ea9f47b",
+    "funding_output_pool": "ironwood",
+    "funding_txid": "e4c21084df2043cc192e68a262f46dfe88bbe32f2f633640cc11887874888f6a",
+    "source": "Valar Group testnet faucet (https://faucet.testnet.valargroup.dev)"
+  },
+  "independent_explorer_check": {
+    "checked_at_unix": 1797270737,
+    "description": "Shielded Zcash transaction confirmed in block #4,745,213. Includes shielded components whose amounts and addresses are not publicly visible.",
+    "explorer": "ZecBlock testnet",
+    "http_status": 200,
+    "title": "Zcash Transaction 1d3732f83b...5601d8 | ZecBlock",
+    "transaction_summary": {
+      "blockHeight": 4745213,
+      "confirmations": 1,
+      "fee": 0.0001,
+      "hasShielded": true,
+      "isCoinbase": false,
+      "orchardActions": 0,
+      "saplingOutputCount": 0,
+      "saplingSpendCount": 0,
+      "status": "confirmed",
+      "timestamp": 1797270603,
+      "txid": "1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8"
+    },
+    "url": "https://testnet.zecblock.com/tx/1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8"
+  },
+  "intent_verification": {
+    "first": "ok",
+    "replay": "duplicate_intent"
+  },
+  "issuer_key_source": "ephemeral-process-key",
+  "issuer_public_key": "J4V1mAAYaqq4mtliYOiwGAgMj-3tXjkU8cRnOxfqtMg",
+  "lightwalletd_upstream": {
+    "protocol_version": "v0.7.0-pq.1",
+    "url": "https://testnet.zec.rocks:443",
+    "vendor": "ECC LightWalletD",
+    "version": "v0.6.3"
+  },
+  "memo": "CIPHERUS-SPIKE-1797270600",
+  "network": "zcash-testnet",
+  "ok": true,
+  "payment_disclosure_note": "The transaction is a shielded self-payment from one diversified address of the test wallet to another fresh address of the same wallet. No third party was paid.",
+  "payment_intent": {
+    "amount": 10000,
+    "asset": "ZEC",
+    "created_at": 1797270600,
+    "expires_at": 1797271500,
+    "intent_id": "e85bd056-9841-45fe-a5e7-8ac15f26b2b9",
+    "invoice_id": "CIPHERUS-SPIKE-1797270600",
+    "issuer_public_key": "J4V1mAAYaqq4mtliYOiwGAgMj-3tXjkU8cRnOxfqtMg",
+    "network": "zcash-testnet",
+    "nonce": "FzGvYvOwbXcpas_qOrJRJMn2g1IffaxXX6WyJuMw_dE",
+    "protocol_version": "1",
+    "purpose": "CIPHERUS testnet shielded self-payment spike",
+    "recipient_address": "utest1vuq0pehg74ftn9xweltr4sfmr0gw3uetym8a694h0fm6j69r8q7a70gl469wyk8rzdshe5q27vver88zldkyaxlkhfnntf9arsgeu75p",
+    "signature": "WnWw8459IoZo1n1cIBA-5F4S4jcfHHmBBmCJGNKdGxubusfiFte2sNJtJjKMhNSirVSCV5plfetRahiev_uMDQ"
+  },
+  "recipient_address": "utest1vuq0pehg74ftn9xweltr4sfmr0gw3uetym8a694h0fm6j69r8q7a70gl469wyk8rzdshe5q27vver88zldkyaxlkhfnntf9arsgeu75p",
+  "recipient_zecd_validation": {
+    "address": "utest1vuq0pehg74ftn9xweltr4sfmr0gw3uetym8a694h0fm6j69r8q7a70gl469wyk8rzdshe5q27vver88zldkyaxlkhfnntf9arsgeu75p",
+    "ismine": true,
+    "isvalid": true,
+    "isvalid_orchard": true,
+    "receiver_types": [
+      "orchard"
+    ]
+  },
+  "rpc_send_enabled_by_env": true,
+  "source_address": "utest1rvlafap7lz2806qtdtyr5gqdvtrgaa53q6as7kp60l7ultu9qu08hnl7ee78aq0xfuy282mas95zfyr5rdtkhdrdhj7y090r6y4wz7ng",
+  "spendable_after_zatoshis": 0,
+  "spendable_before_zatoshis": 12500000,
+  "spike": "cipherus-zcash-testnet-shielded-payment",
+  "started_at_unix": 1797270600,
+  "status": "confirmed_testnet_shielded_payment",
+  "txid": "1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8",
+  "wallet_info_after": {
+    "avoid_reuse": false,
+    "balance": 0.0,
+    "descriptors": false,
+    "enhanced_through": 4745213,
+    "format": "sqlite",
+    "immature_balance": 0.0,
+    "keypoolsize": 1,
+    "keypoolsize_hd_internal": 0,
+    "paytxfee": 0.0,
+    "private_keys_enabled": true,
+    "scanning": false,
+    "txcount": 2,
+    "unconfirmed_balance": 0.1249,
+    "walletname": "default",
+    "walletversion": 169900
+  },
+  "wallet_info_before": {
+    "balance": 0.125,
+    "private_keys_enabled": true,
+    "scanning": false,
+    "txcount": 1,
+    "unconfirmed_balance": 0.0,
+    "walletname": "default"
+  },
+  "wallet_software": {
+    "name": "zecd",
+    "release_asset_sha256": "49347b4f80bb8d92b96c380fa0e3ba8afc81c2c49367ef1e0e08f1e649880c66",
+    "repository": "https://github.com/valargroup/zecd",
+    "version": "0.12.0-rc2"
+  },
+  "wallet_transaction": {
+    "amount": 0.0,
+    "bip125-replaceable": "no",
+    "blockhash": "00066a334ef14864e438e8f8efa51b6bbaea64ba7b0ca5d8d2f45dc3440828ed",
+    "blockheight": 4745213,
+    "blockindex": 1,
+    "blocktime": 1797270603,
+    "confirmations": 1,
+    "details": [
+      {
+        "abandoned": false,
+        "address": "utest1vuq0pehg74ftn9xweltr4sfmr0gw3uetym8a694h0fm6j69r8q7a70gl469wyk8rzdshe5q27vver88zldkyaxlkhfnntf9arsgeu75p",
+        "amount": -0.0001,
+        "category": "send",
+        "fee": -0.0001,
+        "label": "",
+        "memo": "43495048455255532d5350494b452d31373937323730363030",
+        "memoStr": "CIPHERUS-SPIKE-1797270600",
+        "pool": "ironwood",
+        "vout": 1
+      },
+      {
+        "address": "utest1vuq0pehg74ftn9xweltr4sfmr0gw3uetym8a694h0fm6j69r8q7a70gl469wyk8rzdshe5q27vver88zldkyaxlkhfnntf9arsgeu75p",
+        "amount": 0.0001,
+        "category": "receive",
+        "diversifier_index": 4614596536,
+        "label": "",
+        "memo": "43495048455255532d5350494b452d31373937323730363030",
+        "memoStr": "CIPHERUS-SPIKE-1797270600",
+        "pool": "ironwood",
+        "vout": 1
+      }
+    ],
+    "fee": -0.0001,
+    "time": 1797270603,
+    "timereceived": 1797270603,
+    "txid": "1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8",
+    "walletconflicts": []
+  },
+  "zecd_rpc_url": "http://127.0.0.1:18232/"
+}

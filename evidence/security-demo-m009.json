@@ -1,0 +1,79 @@
+{
+  "all_passed": true,
+  "demo": "security-audit-fault-injection",
+  "failed": 0,
+  "hardware_backed": false,
+  "network": "none (local fake wallet only)",
+  "ok": true,
+  "passed": 11,
+  "scenarios": [
+    {
+      "evidence": "{\"reservation\": \"committed\", \"send_calls\": 1, \"status\": \"confirmed\", \"txid\": \"abababababababababababababababababababababababababababababababab\"}",
+      "passed": true,
+      "scenario": "valid_fake_payment",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"payment_records\": 1, \"send_calls\": 1}",
+      "passed": true,
+      "scenario": "duplicate_payment",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"payment_records\": 0, \"rejection_codes\": [\"insufficient_approvals\", \"invalid_signature\", \"not_approved\"], \"send_calls\": 0}",
+      "passed": true,
+      "scenario": "invalid_approval",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"error_code\": \"broadcast_outcome_unknown\", \"reservation\": \"reserved\", \"second_attempt_code\": \"reconciliation_required\", \"send_calls\": 1, \"status\": \"broadcast_unknown\"}",
+      "passed": true,
+      "scenario": "ambiguous_broadcast",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"after_status\": \"confirmed\", \"before_status\": \"broadcast_unknown\", \"reservation\": \"committed\", \"send_calls\": 1, \"txid\": \"abababababababababababababababababababababababababababababababab\"}",
+      "passed": true,
+      "scenario": "safe_reconciliation",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"attempts\": 3, \"rejection_codes\": [\"not_approved\", \"policy_blocked\", \"decision_not_found\"], \"send_calls\": 0}",
+      "passed": true,
+      "scenario": "policy_bypass_attempt",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"audit_valid\": true, \"error_code\": \"key_revoked\", \"payment_records\": 0, \"send_calls\": 0}",
+      "passed": true,
+      "scenario": "revoked_key_attempt",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"rejections\": {\"deep_json_nesting\": \"invalid_json\", \"duplicate_json_key\": \"invalid_json\", \"nan_amount\": \"invalid_json\"}, \"tampered_signature_action\": \"BLOCK\", \"tampered_verification\": \"FAILED\"}",
+      "passed": true,
+      "scenario": "malformed_invoice",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"ai_action\": \"REQUIRE_REVIEW\", \"ai_status\": \"MODEL_UNAVAILABLE\", \"combined_action\": \"BLOCK\", \"deterministic_block_preserved\": true, \"load_error\": \"model_artifact_hash_mismatch\"}",
+      "passed": true,
+      "scenario": "corrupted_fraud_model",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"event_count\": 22, \"head_hash\": \"8aabe8c64ab54c024442add392a054edde4394500aec3d06a9435e2b049bb5bd\", \"healthy_valid\": true, \"tampered_codes\": [\"chain_truncated\", \"checkpoint_event_count_mismatch\", \"checkpoint_head_mismatch\"], \"tampered_valid\": false}",
+      "passed": true,
+      "scenario": "audit_integrity",
+      "status": "PASS"
+    },
+    {
+      "evidence": "{\"canaries_checked\": [\"canary_message\", \"passphrase\", \"raw_key_b64\", \"raw_key_hex\", \"raw_key_material\"], \"hardware_backed\": false, \"leaks_found\": 0, \"security_level\": \"software_encrypted_local\"}",
+      "passed": true,
+      "scenario": "no_secret_leakage",
+      "status": "PASS"
+    }
+  ],
+  "security_level": "software_encrypted_local",
+  "total": 11
+}

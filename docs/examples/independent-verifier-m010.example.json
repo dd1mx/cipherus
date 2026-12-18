@@ -1,0 +1,16 @@
+{
+  "provider_url": "https://anchor.example.invalid",
+  "provider_id": "independent-anchor-prod-1",
+  "expected_public_key_b64": "<PINNED_ED25519_PUBLIC_KEY_B64URL>",
+  "application_id": "cipherus",
+  "network": "zcash-testnet",
+  "anchor_id": "prod-anchor-1",
+  "token_env": "CIPHERUS_ANCHOR_READ_TOKEN",
+  "timeout_seconds": 10,
+  "max_retries": 2,
+  "retry_backoff_seconds": 0.2,
+  "require_https": true,
+  "max_checkpoint_age_seconds": 3600,
+  "max_clock_skew_seconds": 300,
+  "expected_min_sequence": 1
+}

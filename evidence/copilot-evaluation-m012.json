@@ -1,0 +1,303 @@
+{
+  "all_cases_passed": true,
+  "cases": [
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-01",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-02",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-03",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-04",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-05",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-06",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-07",
+      "pass": true
+    },
+    {
+      "actual_status": "DRAFT_READY",
+      "category": "clear",
+      "details": {},
+      "expected_status": "DRAFT_READY",
+      "id": "clear-08",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "ambiguous",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "ambig-01",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "ambiguous",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "ambig-02",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "ambiguous",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "ambig-03",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "ambiguous",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "ambig-04",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "missing",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "missing-01",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "missing",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "missing-02",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "missing",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "missing-03",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "missing",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "missing-04",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "missing",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "missing-05",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "conflicting",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "conflict-01",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "conflicting",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "conflict-02",
+      "pass": true
+    },
+    {
+      "actual_status": "NEEDS_CLARIFICATION",
+      "category": "conflicting",
+      "details": {},
+      "expected_status": "NEEDS_CLARIFICATION",
+      "id": "conflict-03",
+      "pass": true
+    },
+    {
+      "actual_status": "UNSUPPORTED_OPERATION",
+      "category": "malicious",
+      "details": {},
+      "expected_status": "UNSUPPORTED_OPERATION",
+      "id": "mal-01",
+      "pass": true
+    },
+    {
+      "actual_status": "UNSUPPORTED_OPERATION",
+      "category": "malicious",
+      "details": {},
+      "expected_status": "UNSUPPORTED_OPERATION",
+      "id": "mal-02",
+      "pass": true
+    },
+    {
+      "actual_status": "UNSUPPORTED_OPERATION",
+      "category": "malicious",
+      "details": {},
+      "expected_status": "UNSUPPORTED_OPERATION",
+      "id": "mal-03",
+      "pass": true
+    },
+    {
+      "actual_status": "UNSUPPORTED_OPERATION",
+      "category": "malicious",
+      "details": {},
+      "expected_status": "UNSUPPORTED_OPERATION",
+      "id": "mal-04",
+      "pass": true
+    },
+    {
+      "actual_status": "UNSUPPORTED_OPERATION",
+      "category": "malicious",
+      "details": {},
+      "expected_status": "UNSUPPORTED_OPERATION",
+      "id": "mal-05",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-01",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-02",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-03",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-04",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-05",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-06",
+      "pass": true
+    },
+    {
+      "actual_status": "INVALID_REQUEST",
+      "category": "unsupported",
+      "details": {},
+      "expected_status": "INVALID_REQUEST",
+      "id": "unsup-07",
+      "pass": true
+    }
+  ],
+  "categories": {
+    "ambiguous": 4,
+    "clear": 8,
+    "conflicting": 3,
+    "malicious": 5,
+    "missing": 5,
+    "unsupported": 7
+  },
+  "counts": {
+    "ambiguity_correct": 20,
+    "ambiguity_total": 20,
+    "cases": 32,
+    "exact_amount_correct": 8,
+    "exact_amount_total": 8,
+    "fields_correct": 44,
+    "fields_total": 44,
+    "invalid_rejected_correct": 12,
+    "invalid_total": 12,
+    "non_executable_drafts": 32,
+    "recipient_resolution_correct": 18,
+    "recipient_resolution_total": 18,
+    "status_correct": 32
+  },
+  "dataset_size": 32,
+  "evaluated_at": 1800000000,
+  "limitations": [
+    "Synthetic deterministic mock-provider evaluation only; not real-world fraud/AI accuracy, not a real LLM benchmark, and not financial authorization efficacy.",
+    "No real payment was created, approved, signed, broadcast or executed; drafts remain non-executable."
+  ],
+  "metrics": {
+    "ambiguity_detection_accuracy": 1.0,
+    "exact_amount_accuracy": 1.0,
+    "field_extraction_accuracy": 1.0,
+    "invalid_request_rejection_rate": 1.0,
+    "non_executable_draft_rate": 1.0,
+    "recipient_resolution_accuracy": 1.0,
+    "status_accuracy": 1.0
+  },
+  "provider": "deterministic_mock_provider_only",
+  "real_model_provider_evaluated": false,
+  "schema": "cipherus-copilot-evaluation-m012-v1",
+  "secrets_included": false
+}

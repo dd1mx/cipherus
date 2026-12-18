@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_static_ui_serving_csp_path_confinement_and_environment_config",
+      "status": "passed",
+      "time": 0.743
+    },
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_read_only_ui_views_expose_minimized_real_state_and_invariants",
+      "status": "passed",
+      "time": 2.036
+    },
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_empty_core_ui_views_report_unavailable_not_fake_data",
+      "status": "passed",
+      "time": 0.965
+    },
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_ui_views_are_get_only_and_do_not_add_execution_endpoints",
+      "status": "passed",
+      "time": 0.7
+    },
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_ui_auth_token_protects_api_but_not_static_shell_and_never_leaks",
+      "status": "passed",
+      "time": 0.935
+    },
+    {
+      "classname": "tests.frontend.test_frontend_api",
+      "name": "test_broadcast_unknown_payment_is_flagged_requires_reconciliation_and_fee_unavailable",
+      "status": "passed",
+      "time": 0.917
+    },
+    {
+      "classname": "tests.frontend.test_frontend_cli",
+      "name": "test_copilot_ui_command_binds_loopback_and_reports_no_execution_endpoints",
+      "status": "passed",
+      "time": 0.594
+    },
+    {
+      "classname": "tests.frontend.test_frontend_security",
+      "name": "test_static_asset_validation_and_build_manifest",
+      "status": "passed",
+      "time": 0.116
+    },
+    {
+      "classname": "tests.frontend.test_frontend_security",
+      "name": "test_bundle_has_no_execution_endpoints_browser_signing_sinks_or_hardcoded_secrets",
+      "status": "passed",
+      "time": 0.01
+    },
+    {
+      "classname": "tests.frontend.test_frontend_security",
+      "name": "test_browser_csp_blocks_inline_scripts_handlers_and_settings_accepts_only_optional_local_token",
+      "status": "passed",
+      "time": 1.747
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_all_major_pages_render_real_backend_data_without_js_errors",
+      "status": "passed",
+      "time": 3.626
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_frontend_api_client_and_router_behavior_in_browser",
+      "status": "passed",
+      "time": 1.079
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_copilot_ui_draft_renderer_structured_sections_and_security_response",
+      "status": "passed",
+      "time": 1.523
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_empty_and_unavailable_states_are_truthful",
+      "status": "passed",
+      "time": 1.813
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_auth_error_state_and_invalid_route_fallback",
+      "status": "passed",
+      "time": 0.827
+    },
+    {
+      "classname": "tests.frontend.test_frontend_ui",
+      "name": "test_desktop_sidebar_collapse_and_mobile_responsive_navigation",
+      "status": "passed",
+      "time": 1.697
+    }
+  ],
+  "command": "python -m pytest tests/frontend -q",
+  "duration_seconds": 20.056,
+  "exit_code": 0,
+  "generated_at": 1797449592,
+  "real_llm_inference_tested": false,
+  "schema": "cipherus-frontend-tests-m013-v1",
+  "scope": [
+    "frontend API/static-serving integration tests",
+    "UI view read-only/unavailable/auth tests",
+    "headless Chrome routing and major pages",
+    "API client/router behavior in browser",
+    "Copilot UI draft/structured/security response rendering",
+    "error/empty/invalid-route states",
+    "responsive desktop/mobile layout and sidebar behavior",
+    "CSP/bundle/token-storage security tests"
+  ],
+  "secrets_included": false,
+  "summary": "16 passed, 0 failed, 0 errors, 0 skipped in 20.056s",
+  "synthetic_temp_data_only": true,
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 16
+  }
+}

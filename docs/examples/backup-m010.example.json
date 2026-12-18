@@ -1,0 +1,23 @@
+{
+  "databases": {
+    "policy": "C:/cipherus/data/policy.sqlite3",
+    "payments": "C:/cipherus/data/payments.sqlite3",
+    "invoice": "C:/cipherus/data/invoice.sqlite3",
+    "fraud": "C:/cipherus/data/fraud.sqlite3",
+    "keys": "C:/cipherus/data/kms.sqlite3",
+    "trust_recovery": "C:/cipherus/data/trust_state.sqlite3",
+    "trust_config": "C:/cipherus/data/trust_config.sqlite3",
+    "scheduler": "C:/cipherus/data/scheduler.sqlite3"
+  },
+  "provider": {
+    "type": "http",
+    "base_url": "https://anchor.example.invalid",
+    "provider_id": "independent-anchor-prod-1",
+    "token_file": "C:/secure/cipherus/anchor-read-token.txt",
+    "expected_public_key_b64": "<PINNED_ED25519_PUBLIC_KEY_B64URL>",
+    "application_id": "cipherus",
+    "network": "zcash-testnet",
+    "anchor_id": "prod-anchor-1",
+    "require_https": true
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "approvals": {
+    "cryptographic_verification": {
+      "approvals_count": 2,
+      "code": "ok",
+      "roles": [
+        "treasury",
+        "compliance"
+      ],
+      "valid": true
+    },
+    "identities": [
+      "treasury-1",
+      "compliance-1"
+    ],
+    "managed_kms_verification": {
+      "approvals_count": 2,
+      "code": "ok",
+      "roles": [
+        "treasury",
+        "compliance"
+      ],
+      "valid": true
+    },
+    "policy_binding_verified": true,
+    "roles": [
+      "treasury",
+      "compliance"
+    ],
+    "statements": [
+      {
+        "approver_public_key": "tTFCkEMrc2LTzkzSXP8DZSPdUAUa6icdgpR9_uKSiAA",
+        "decided_at": 1800000001,
+        "expires_at": 1800000901,
+        "intent_hash": "b063c8a68c0b1e8f1b9b24dd4e523b81128535e1ff293d4241eb209a900b5c55",
+        "intent_id": "6e33362a-6f46-4c14-a9ba-d65036b0fa09",
+        "policy_decision_id": "pd_9738d85e66af268172df3d782b02e283",
+        "policy_hash": "509722197da3b2d36884499c87ca11f31d291e11635bf747cf4e994496124e8f",
+        "policy_id": "cipherus-treasury",
+        "policy_version": 1,
+        "protocol_version": "2",
+        "required_approvals": 2,
+        "role": "treasury",
+        "signature_present": true,
+        "statement_sha256": "3a9302540786246303dfcd92493acc29fe8b149579e3f525a68ef39af03838e5"
+      },
+      {
+        "approver_public_key": "NCsoG1O-k1dcHsn7UMnHV-3E7tZMZeo6Ak8g5-SNXt0",
+        "decided_at": 1800000001,
+        "expires_at": 1800000901,
+        "intent_hash": "b063c8a68c0b1e8f1b9b24dd4e523b81128535e1ff293d4241eb209a900b5c55",
+        "intent_id": "6e33362a-6f46-4c14-a9ba-d65036b0fa09",
+        "policy_decision_id": "pd_9738d85e66af268172df3d782b02e283",
+        "policy_hash": "509722197da3b2d36884499c87ca11f31d291e11635bf747cf4e994496124e8f",
+        "policy_id": "cipherus-treasury",
+        "policy_version": 1,
+        "protocol_version": "2",
+        "required_approvals": 2,
+        "role": "compliance",
+        "signature_present": true,
+        "statement_sha256": "81629bd61e4a6296a7fc88db5e1046940f9b1e9199c0e97ab32f63dc28959978"
+      }
+    ],
+    "statements_count": 2
+  },
+  "audit_integrity": {
+    "kms_audit": {
+      "valid": true
+    },
+    "payment_store": {
+      "code": null,
+      "valid": true
+    },
+    "policy_store": {
+      "code": null,
+      "valid": true
+    },
+    "trust_state_events": {
+      "code": null,
+      "valid": true
+    }
+  },
+  "backend": {
+    "api_version": "cipherus-zcash-backend-v1",
+    "backend_id": "m015-simulated-zcash",
+    "fee_reporting": false,
+    "provider_type": "simulated_test_double",
+    "send_call_count": 1,
+    "simulated_txid": "abababababababababababababababababababababababababababababababab",
+    "simulated_txid_note": "fixed deterministic test-double txid ('ab'*32); NOT a real testnet transaction",
+    "status_call_count": 2,
+    "supports_send": true,
+    "supports_shielded": true
+  },
+  "checkpoints": {
+    "external_anchor_deployed": false,
+    "independent_external_trust": false,
+    "initial": {
+      "checkpoint_id": "cp_773a27b9a5275555310e10dd",
+      "created_at": 1800000000,
+      "sequence": 1
+    },
+    "local_trust_evaluation_after": "TRUSTED",
+    "post_lifecycle": {
+      "checkpoint_id": "cp_d0c0dd4108de1b30abc464a0",
+      "created_at": 1800000010,
+      "sequence": 2
+    },
+    "provider_type": "deterministic_fake_test_only"
+  },
+  "environment": "temporary local SQLite + real local KMS/Policy/Approval/TrustGate/PaymentOrchestrator services + simulated ZcashBackend test double + deterministic fake local anchor provider (development profile)",
+  "execution": {
+    "approved_record": {
+      "approval_roles": [
+        "treasury",
+        "compliance"
+      ],
+      "approvals_count": 2,
+      "policy_decision_id": "pd_9738d85e66af268172df3d782b02e283",
+      "policy_hash": "509722197da3b2d36884499c87ca11f31d291e11635bf747cf4e994496124e8f",
+      "status": "approved"
+    },
+    "backend_transaction_details": {
+      "confirmations": 2,
+      "simulated": true,
+      "txid_matches": true
+    },
+    "broadcast_record": {
+      "confirmations": 0,
+      "status": "broadcast",
+      "txid": "abababababababababababababababababababababababababababababababab"
+    },
+    "fee": {
+      "configured_fee_policy": {
+        "max_fee_zats": 10000,
+        "source": "m015_configured_safe_fee_policy"
+      },
+      "fee_estimation_available": false,
+      "fee_zats": null,
+      "note": "simulated backend has no fee reporting; no fee value was fabricated"
+    },
+    "final_confirmed_record": {
+      "block_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "block_height": 4746000,
+      "confirmations": 2,
+      "confirmed_at": 1800000005,
+      "send_call_count": 1,
+      "status": "confirmed",
+      "txid": "abababababababababababababababababababababababababababababababab"
+    },
+    "recipient_side_verification": {
+      "note": "single simulated backend test double; no independent recipient wallet",
+      "status": "NOT_SUPPORTED_IN_SINGLE_BACKEND_SIMULATION",
+      "supported": false
+    },
+    "reconciled_record": {
+      "block_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "block_height": 4746000,
+      "confirmations": 2,
+      "status": "confirmed"
+    },
+    "second_execute_idempotent": {
+      "note": "same intent execute returned current record; no second send",
+      "send_calls_after": 1,
+      "status": "broadcast"
+    }
+  },
+  "execution_type": "SIMULATION",
+  "generated_at": 1800000000,
+  "intent": {
+    "amount_zatoshis": 20000,
+    "asset": "ZEC",
+    "expires_at": 1800003600,
+    "intent_hash": "b063c8a68c0b1e8f1b9b24dd4e523b81128535e1ff293d4241eb209a900b5c55",
+    "intent_id": "6e33362a-6f46-4c14-a9ba-d65036b0fa09",
+    "invoice_id": "INV-M015-E2E-1",
+    "issuer_public_key": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+    "network": "zcash-testnet",
+    "recipient_address": "utest19qmlj80tj3z84vgct8pga7zp7wk6r0e2zuss3ylpu9ej2u6jarnzkm5ymaweszu9wqwg05dfcq5ayqc6vfl3kaknla8c3w3z7y95lm8c",
+    "recipient_validation": {
+      "is_shielded": true,
+      "valid": true,
+      "wallet_isvalid": null
+    },
+    "verification": {
+      "code": "ok",
+      "valid": true
+    }
+  },
+  "invoice_context": {
+    "duplicate_outcome": "NO_DUPLICATE",
+    "match_outcome": "MATCH",
+    "risk_level": "LOW",
+    "risk_score": 0,
+    "verification_passed": true
+  },
+  "kms": {
+    "audit_chain": {
+      "valid": true
+    },
+    "external_kms": false,
+    "hardware_backed": false,
+    "provider_id": "local_d5109f5c6a3b4da4",
+    "provider_type": "local_software",
+    "security_level": "software_encrypted_local",
+    "sign_succeeded_events": [
+      {
+        "event_type": "SIGN_SUCCEEDED",
+        "identity_id": "treasury-1",
+        "key_id": "key_9aeaca3cc366478c98dc265b917588a4",
+        "operation_ref": "approval:6e33362a-6f46-4c14-a9ba-d65036b0fa09:treasury",
+        "statement_sha256": "3a9302540786246303dfcd92493acc29fe8b149579e3f525a68ef39af03838e5",
+        "timestamp": 1800000001
+      },
+      {
+        "event_type": "SIGN_SUCCEEDED",
+        "identity_id": "compliance-1",
+        "key_id": "key_fdd51e5cc715459c825b6a8bcd987047",
+        "operation_ref": "approval:6e33362a-6f46-4c14-a9ba-d65036b0fa09:compliance",
+        "statement_sha256": "81629bd61e4a6296a7fc88db5e1046940f9b1e9199c0e97ab32f63dc28959978",
+        "timestamp": 1800000001
+      }
+    ]
+  },
+  "limitations": [
+    "No live Zcash wallet/RPC was used; backend is an injected simulated test double.",
+    "No real testnet broadcast, fee, confirmation or recipient-wallet evidence exists in this evidence.",
+    "Trust anchor is deterministic fake in development profile; local integrity only, no independent external trust.",
+    "KMS is local encrypted software provider (hardware_backed=false), not HSM/external KMS.",
+    "HTTP controlled financial workflow is unavailable; lifecycle was exercised through existing Python services."
+  ],
+  "live_testnet": false,
+  "mainnet_used": false,
+  "network": "zcash-testnet",
+  "policy": {
+    "active_policy_matches_decision": true,
+    "allowed_roles": [
+      "compliance",
+      "risk",
+      "treasury"
+    ],
+    "decision": "REQUIRE_APPROVAL",
+    "decision_hash": "03790ed39beb5ef5dea1ac9a2fdc9b1ce3b161471332c72a21b42cc0225cf181",
+    "decision_id": "pd_9738d85e66af268172df3d782b02e283",
+    "policy_hash": "509722197da3b2d36884499c87ca11f31d291e11635bf747cf4e994496124e8f",
+    "policy_id": "cipherus-treasury",
+    "policy_version": 1,
+    "reason_codes": [
+      "APPROVAL_REQUIRED",
+      "INVOICE_LOW_RISK",
+      "NEW_RECIPIENT"
+    ],
+    "required_approvals": 2,
+    "required_roles": [
+      "compliance",
+      "treasury"
+    ],
+    "reservation_final_status": "committed"
+  },
+  "preflight": {
+    "checks": {
+      "approval_configuration": {
+        "reason": null,
+        "status": "READY"
+      },
+      "audit_storage_integrity": {
+        "reason": null,
+        "status": "READY"
+      },
+      "authentication_and_permissions": {
+        "reason": null,
+        "status": "READY"
+      },
+      "backend_identity": {
+        "reason": null,
+        "status": "READY"
+      },
+      "checkpoint_freshness": {
+        "reason": null,
+        "status": "READY"
+      },
+      "fee_estimation": {
+        "reason": null,
+        "status": "READY"
+      },
+      "kms_availability": {
+        "reason": null,
+        "status": "READY"
+      },
+      "network_isolation": {
+        "reason": null,
+        "status": "READY"
+      },
+      "policy_configuration": {
+        "reason": null,
+        "status": "READY"
+      },
+      "rpc_availability": {
+        "reason": null,
+        "status": "READY"
+      },
+      "testnet_configuration": {
+        "reason": null,
+        "status": "READY"
+      },
+      "trust_gate_status": {
+        "reason": null,
+        "status": "READY"
+      },
+      "wallet_balance": {
+        "reason": null,
+        "status": "READY"
+      },
+      "wallet_connectivity": {
+        "reason": null,
+        "status": "READY"
+      },
+      "wallet_sync_state": {
+        "reason": null,
+        "status": "READY"
+      }
+    },
+    "live_execution_allowed": true,
+    "note": "READY only for this explicitly simulated test-double stack; actual live environment preflight is BLOCKED (see evidence/m015-environment-readiness.json).",
+    "overall_status": "READY"
+  },
+  "real_zcash_transaction": false,
+  "schema": "cipherus-m015-lifecycle-evidence-v1",
+  "secrets_included": false,
+  "trust_gate": {
+    "external_anchor_deployed": false,
+    "hardened_mode_active": false,
+    "local_trust_evaluation_after": "TRUSTED",
+    "note": "development profile with local/fake in-memory anchor; local integrity/checkpoint only, NOT independent external trust",
+    "payment_execute_allowed_after": true,
+    "payment_execute_allowed_before": true,
+    "profile": "development",
+    "security_status": "development_local_only_degraded_trust",
+    "trust_state": "NORMAL"
+  }
+}

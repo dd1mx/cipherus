@@ -1,0 +1,12 @@
+{
+  "runtime_config": "C:/cipherus/config/runtime.json",
+  "state_dir": "C:/cipherus/monitor/supervisor",
+  "max_restarts": 3,
+  "restart_window_seconds": 300,
+  "restart_backoff_seconds": 0.5,
+  "stable_run_seconds": 60,
+  "startup_wait_seconds": 5,
+  "heartbeat_stale_seconds": 30,
+  "stop_timeout_seconds": 10,
+  "worker_module": "cipherus.scheduler_service"
+}

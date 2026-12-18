@@ -1,0 +1,33 @@
+# Secrets and local state — never commit
+.env
+.env.*
+!.env.example
+.state/
+*.sqlite
+*.sqlite3
+*.db
+keys.toml
+identity.txt
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local Zcash tooling/binaries, wallets, logs
+.tools/
+.zcash/
+wallets/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

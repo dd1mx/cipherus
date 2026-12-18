@@ -1,0 +1,147 @@
+{
+  "application_id": "cipherus",
+  "candidate_evaluation": [
+    {
+      "api_auth": "IAM/SigV4",
+      "auditability": "CloudTrail/access logs",
+      "availability": "high",
+      "candidate": "AWS S3 Object Lock (compliance mode) + versioning + separate account",
+      "cost": "paid, not authorized",
+      "deployment_complexity": "moderate-high (bucket lock, legal hold, IAM split)",
+      "enforced_retention": "yes (Object Lock compliance mode)",
+      "independent_admin_control": "yes if separate account/org",
+      "status": "not_deployed_no_credentials_or_paid_authorization",
+      "versioning": "yes"
+    },
+    {
+      "api_auth": "IAM/service account",
+      "auditability": "Cloud Audit Logs",
+      "availability": "high",
+      "candidate": "Google Cloud Storage Bucket Lock + versioning",
+      "cost": "paid, not authorized",
+      "deployment_complexity": "moderate",
+      "enforced_retention": "yes (retention policy lock)",
+      "independent_admin_control": "yes if separate project",
+      "status": "not_deployed_no_credentials_or_paid_authorization",
+      "versioning": "yes"
+    },
+    {
+      "api_auth": "Entra ID/SAS",
+      "auditability": "Azure Monitor/storage logs",
+      "availability": "high",
+      "candidate": "Azure Blob immutable storage (time-based retention/legal hold)",
+      "cost": "paid, not authorized",
+      "deployment_complexity": "moderate-high",
+      "enforced_retention": "yes when policy locked",
+      "independent_admin_control": "yes if separate tenant/subscription",
+      "status": "not_deployed_no_credentials_or_paid_authorization",
+      "versioning": "yes (versioning + immutable policy)"
+    },
+    {
+      "api_auth": "S3-compatible keys",
+      "auditability": "provider logs",
+      "availability": "high",
+      "candidate": "Backblaze B2 / Wasabi S3-compatible object lock",
+      "cost": "paid, not authorized",
+      "deployment_complexity": "moderate",
+      "enforced_retention": "depends on provider/object lock configuration",
+      "independent_admin_control": "yes if separate account",
+      "status": "not_deployed_no_credentials_or_paid_authorization",
+      "versioning": "yes"
+    },
+    {
+      "api_auth": "S3 keys",
+      "auditability": "server logs",
+      "availability": "depends on operator",
+      "candidate": "Self-hosted MinIO/S3-compatible with Object Lock",
+      "cost": "no license cost but requires separate infrastructure",
+      "deployment_complexity": "high (separate host, TLS, admin separation, backup)",
+      "enforced_retention": "yes if object lock configured and separately administered",
+      "independent_admin_control": "only with genuinely separate host/admin domain",
+      "status": "not_deployed_no_independent_host_or_credentials",
+      "versioning": "yes"
+    },
+    {
+      "api_auth": "service auth",
+      "auditability": "inclusion/consistency proofs",
+      "availability": "depends",
+      "candidate": "Transparency log (e.g. Trillian/Rekor-style append-only log)",
+      "cost": "infrastructure",
+      "deployment_complexity": "high",
+      "enforced_retention": "depends on log policy/operator",
+      "independent_admin_control": "yes with independent operator",
+      "status": "not_deployed_not_implemented",
+      "versioning": "append-only log"
+    },
+    {
+      "api_auth": "n/a or test token",
+      "auditability": "local logs only",
+      "availability": "local",
+      "candidate": "LocalAnchorProvider files / loopback RemoteAnchorStub",
+      "cost": "free",
+      "deployment_complexity": "low",
+      "enforced_retention": "no enforced external immutability",
+      "independent_admin_control": "no (same trust domain / test stub)",
+      "status": "local_development_or_test_only_never_claimed_independent",
+      "versioning": "local files"
+    }
+  ],
+  "checkpoint_hash": null,
+  "checkpoint_id": null,
+  "deployment_automation_provided": [
+    "scripts/external_anchor_preflight.py (read-only pinned identity/health/chain readiness check)",
+    "scripts/external_anchor_publish.py (publish one signed checkpoint via configured HTTP provider + independent read-back verification)",
+    "scripts/independent_verify.py and `cipherus trust independent-verify` (read-only remote/offline verification)",
+    "docs/examples/hardened-runtime-m010.example.json and independent-verifier-m010.example.json",
+    "docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md operator checklist"
+  ],
+  "deployment_status": "NOT_DEPLOYED",
+  "discovery": {
+    "available_infrastructure": "local Windows host, WSL2 Ubuntu, zecd 0.12.0-rc2 testnet wallet servers, repository files; no independent administrative domain or external immutable store",
+    "credentials_found": "none for external trust storage or external alert/webhook/SMTP providers (names only checked; values never printed)",
+    "environment_variables_checked": [
+      "AWS_*",
+      "AZURE_*",
+      "GCP/GOOGLE_*",
+      "CLOUD_*",
+      "S3/MINIO/B2/WASABI",
+      "DIGITALOCEAN_*",
+      "TOKEN/SECRET/KEY/WEBHOOK/SMTP/ALERT"
+    ],
+    "tools_checked": {
+      "aws": "missing",
+      "az": "missing",
+      "docker": "missing",
+      "gcloud": "missing",
+      "minio": "missing",
+      "rclone": "missing"
+    }
+  },
+  "external_alerting_deployed": false,
+  "external_anchor_deployed": false,
+  "generated_at": 1797357119,
+  "immutability_status": "NOT_DEPLOYED",
+  "immutability_supporting_evidence": null,
+  "independent_administration_verified": false,
+  "independent_retrieval_result": "not_performed_no_external_deployment",
+  "independent_verification_result": "not_performed_no_external_deployment",
+  "local_tests_only": [
+    "HttpTrustAnchorProvider against tests/infrastructure/remote_anchor_stub.py (loopback HTTP test stub)",
+    "Independent verifier against loopback stub and offline exported bundles",
+    "Retention/immutability metadata is provider-reported in tests; not externally verified"
+  ],
+  "milestone": "M010",
+  "network": "zcash-testnet",
+  "operator_checklist_path": "docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md",
+  "prevented_deployment_reason": "No independently administered external account/service or credentials were available in this environment; only local zecd/testnet wallet RPC credentials exist. Cloud/provider CLIs/SDK credentials were absent, no paid infrastructure was authorized, and running a local loopback HTTP server or local file provider would not provide independent administrative control, enforced immutability/retention, or rollback protection. Therefore no external anchor was deployed and no deployment is claimed.",
+  "provider_account_or_deployment_id": null,
+  "provider_identity": null,
+  "provider_name": null,
+  "publication_timestamp": null,
+  "recommended_future_provider": "S3-compatible object storage with Object Lock in compliance mode + versioning, configured in an independently administered account/project by a different administrator, behind the authenticated /v1 anchor API with server-side monotonic/conflict enforcement and pinned Ed25519 verification key.",
+  "retention_configuration": null,
+  "schema": "cipherus-external-anchor-evidence-m010-v1",
+  "secrets_included": false,
+  "sequence": null,
+  "signature_verification_result": "not_performed_no_external_deployment"
+}

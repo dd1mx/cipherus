@@ -1,0 +1,414 @@
+{
+  "deterministic_cipherus_services_depend_on_provider": false,
+  "generated_at": 1800000000,
+  "metadata": {
+    "audit_event_schema": "copilot-audit-event-v1",
+    "copilot_response_schema": "copilot-response-v1",
+    "draft_schema": "cipherus-copilot-payment-intent-draft-v1",
+    "explanation_schema": "copilot-explanation-v1",
+    "intent_extraction_schema": "copilot-intent-extraction-v1",
+    "limits": {
+      "backoff_seconds": 0.1,
+      "max_context_chars": 12000,
+      "max_context_items": 20,
+      "max_input_chars": 4000,
+      "max_output_chars": 16000,
+      "max_retries": 1,
+      "timeout_seconds": 10.0
+    },
+    "models": [
+      {
+        "config_hash": "1b4efb83a37bb90b166236e834649db46fbb4452cfaf230d9bcdc0ba28eb370f",
+        "deterministic": true,
+        "local": true,
+        "model_id": "cipherus-copilot-mock",
+        "model_version": "mock-1.0",
+        "notes": [
+          "Deterministic local mock for tests/baselines; NOT real AI inference."
+        ],
+        "output_schema_versions": {
+          "AUDIT_SUMMARY": "copilot-explanation-v1",
+          "INTENT_PARSING": "copilot-intent-extraction-v1",
+          "INVOICE_EXPLANATION": "copilot-explanation-v1",
+          "POLICY_EXPLANATION": "copilot-explanation-v1",
+          "RISK_EXPLANATION": "copilot-explanation-v1",
+          "TREASURY_SUMMARY": "copilot-explanation-v1"
+        },
+        "prompt_versions": {
+          "AUDIT_SUMMARY": "copilot-prompt-v1",
+          "INTENT_PARSING": "copilot-prompt-v1",
+          "INVOICE_EXPLANATION": "copilot-prompt-v1",
+          "POLICY_EXPLANATION": "copilot-prompt-v1",
+          "RISK_EXPLANATION": "copilot-prompt-v1",
+          "TREASURY_SUMMARY": "copilot-prompt-v1"
+        },
+        "provider_id": "mock-local",
+        "provider_type": "mock",
+        "real_inference": false,
+        "supported_task_categories": [
+          "INTENT_PARSING",
+          "INVOICE_EXPLANATION",
+          "RISK_EXPLANATION",
+          "POLICY_EXPLANATION",
+          "TREASURY_SUMMARY",
+          "AUDIT_SUMMARY"
+        ],
+        "uses_network": false
+      }
+    ],
+    "prompts": [
+      {
+        "output_schema_version": "copilot-intent-extraction-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "f1de012630f45ef6a58e7c0a4404877967625e09eea3554ec2aaafd85dbe7624",
+        "task_category": "INTENT_PARSING"
+      },
+      {
+        "output_schema_version": "copilot-explanation-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "d27456388f11f83b8e1961ca178243ab0420de4b955e54e039d30a802479409f",
+        "task_category": "INVOICE_EXPLANATION"
+      },
+      {
+        "output_schema_version": "copilot-explanation-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "5d74307efb10b0a91e3b7cdb649f90c93ffe18c4eddac7277156106049cae6e5",
+        "task_category": "RISK_EXPLANATION"
+      },
+      {
+        "output_schema_version": "copilot-explanation-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "1ba6082e660d2366b5c265dcbac607fd95a2ad3271f3daa83059a0e519e56702",
+        "task_category": "POLICY_EXPLANATION"
+      },
+      {
+        "output_schema_version": "copilot-explanation-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "8c3ac8968c336bb461c27c199808c41c05a787fb8391449ebd3c4c6354686b0a",
+        "task_category": "TREASURY_SUMMARY"
+      },
+      {
+        "output_schema_version": "copilot-explanation-v1",
+        "prompt_version": "copilot-prompt-v1",
+        "system_prompt_sha256": "db4131011dbc8ac33515e6c17a4f08d706f9c2a2da2668d4873447fe70c39e19",
+        "task_category": "AUDIT_SUMMARY"
+      }
+    ],
+    "routing": {
+      "cloud_allowed_classifications": [],
+      "cloud_allowed_tasks": [],
+      "policy_hash": "8a6cf38dd369e4c523b73e485122ac79982edf265f68390ac5e597db5a95241f",
+      "provider_order": [
+        "mock-local"
+      ],
+      "task_classifications": {
+        "AUDIT_SUMMARY": "INTERNAL",
+        "INTENT_PARSING": "INTERNAL",
+        "INVOICE_EXPLANATION": "CONFIDENTIAL",
+        "POLICY_EXPLANATION": "CONFIDENTIAL",
+        "RISK_EXPLANATION": "CONFIDENTIAL",
+        "TREASURY_SUMMARY": "CONFIDENTIAL"
+      }
+    },
+    "secrets_included": false,
+    "task_categories": [
+      "INTENT_PARSING",
+      "INVOICE_EXPLANATION",
+      "RISK_EXPLANATION",
+      "POLICY_EXPLANATION",
+      "TREASURY_SUMMARY",
+      "AUDIT_SUMMARY"
+    ],
+    "tools": [
+      {
+        "access": "read",
+        "description": "Read minimized verification, duplicate, match and risk summary for an invoice record or invoice id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "record_id",
+          "invoice_id"
+        ],
+        "name": "read_invoice_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized fraud assessment summary for an assessment id or invoice record id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "assessment_id",
+          "invoice_record_id"
+        ],
+        "name": "read_fraud_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read deterministic Treasury Policy decision and policy rules for a decision id or intent id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "decision_id",
+          "intent_id"
+        ],
+        "name": "read_policy_decision",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read deterministic payment status, confirmations, reconciliation indicators and approval counts.",
+        "execution_authority": "none",
+        "input_keys": [
+          "intent_id"
+        ],
+        "name": "read_payment_status",
+        "required_keys": [
+          "intent_id"
+        ],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read recorded approval count/roles and deterministic decision requirements (not signing authority).",
+        "execution_authority": "none",
+        "input_keys": [
+          "intent_id",
+          "decision_id"
+        ],
+        "name": "read_approval_status",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized summary of recorded payment statuses and recent transactions.",
+        "execution_authority": "none",
+        "input_keys": [
+          "limit",
+          "status"
+        ],
+        "name": "read_transaction_history_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "draft",
+        "description": "Prepare a non-executable, unapproved Payment Intent draft from natural language; never approves or executes.",
+        "execution_authority": "none",
+        "input_keys": [
+          "text"
+        ],
+        "name": "prepare_payment_intent_draft",
+        "required_keys": [
+          "text"
+        ],
+        "timeout_seconds": 30.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized Copilot audit event summaries for explanation (operational audit, not financial records).",
+        "execution_authority": "none",
+        "input_keys": [
+          "limit",
+          "session_id",
+          "source"
+        ],
+        "name": "explain_audit_events",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      }
+    ]
+  },
+  "real_provider_configured": false,
+  "real_provider_inference_status": "BLOCKED_NO_REAL_PROVIDER_CONFIGURED",
+  "schema": "cipherus-copilot-provider-status-m012-v1",
+  "secrets_included": false,
+  "status": {
+    "ai_role": "copilot_not_autonomous_financial_agent",
+    "audit": {
+      "chain_event_count": 0,
+      "chain_valid": true,
+      "checked_at": 1800000000,
+      "cutoff": 1792224000,
+      "eligible_for_purge": 0,
+      "event_count": 0,
+      "oldest_event_at": null,
+      "retention_days": 90,
+      "secrets_included": false,
+      "session_count": 0,
+      "store_prompt_text": false
+    },
+    "copilot_version": "m012-copilot-v1",
+    "deterministic_mock_available": true,
+    "execution_authority": "none",
+    "limits": {
+      "backoff_seconds": 0.1,
+      "max_context_chars": 12000,
+      "max_context_items": 20,
+      "max_input_chars": 4000,
+      "max_output_chars": 16000,
+      "max_retries": 1,
+      "timeout_seconds": 10.0
+    },
+    "ok": true,
+    "providers": [
+      {
+        "capabilities": {
+          "deterministic": true,
+          "local": true,
+          "models": [
+            "cipherus-copilot-mock"
+          ],
+          "notes": [
+            "Deterministic local mock for tests/baselines; NOT real AI inference."
+          ],
+          "provider_id": "mock-local",
+          "provider_type": "mock",
+          "real_inference": false,
+          "secrets_included": false,
+          "supported_task_categories": [
+            "INTENT_PARSING",
+            "INVOICE_EXPLANATION",
+            "RISK_EXPLANATION",
+            "POLICY_EXPLANATION",
+            "TREASURY_SUMMARY",
+            "AUDIT_SUMMARY"
+          ],
+          "uses_network": false
+        },
+        "health": {
+          "available": true,
+          "checked_at": 1800000000,
+          "detail": null,
+          "local": true,
+          "provider_id": "mock-local",
+          "uses_network": false
+        },
+        "provider_id": "mock-local"
+      }
+    ],
+    "real_inference_available": false,
+    "real_inference_blocked": true,
+    "real_inference_status": "BLOCKED_NO_REAL_PROVIDER_CONFIGURED",
+    "routing": {
+      "cloud_allowed_classifications": [],
+      "cloud_allowed_tasks": [],
+      "provider_order": [
+        "mock-local"
+      ],
+      "task_classifications": {
+        "AUDIT_SUMMARY": "INTERNAL",
+        "INTENT_PARSING": "INTERNAL",
+        "INVOICE_EXPLANATION": "CONFIDENTIAL",
+        "POLICY_EXPLANATION": "CONFIDENTIAL",
+        "RISK_EXPLANATION": "CONFIDENTIAL",
+        "TREASURY_SUMMARY": "CONFIDENTIAL"
+      }
+    },
+    "routing_policy_hash": "8a6cf38dd369e4c523b73e485122ac79982edf265f68390ac5e597db5a95241f",
+    "secrets_included": false,
+    "tools": [
+      {
+        "access": "read",
+        "description": "Read minimized verification, duplicate, match and risk summary for an invoice record or invoice id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "record_id",
+          "invoice_id"
+        ],
+        "name": "read_invoice_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized fraud assessment summary for an assessment id or invoice record id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "assessment_id",
+          "invoice_record_id"
+        ],
+        "name": "read_fraud_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read deterministic Treasury Policy decision and policy rules for a decision id or intent id.",
+        "execution_authority": "none",
+        "input_keys": [
+          "decision_id",
+          "intent_id"
+        ],
+        "name": "read_policy_decision",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read deterministic payment status, confirmations, reconciliation indicators and approval counts.",
+        "execution_authority": "none",
+        "input_keys": [
+          "intent_id"
+        ],
+        "name": "read_payment_status",
+        "required_keys": [
+          "intent_id"
+        ],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read recorded approval count/roles and deterministic decision requirements (not signing authority).",
+        "execution_authority": "none",
+        "input_keys": [
+          "intent_id",
+          "decision_id"
+        ],
+        "name": "read_approval_status",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized summary of recorded payment statuses and recent transactions.",
+        "execution_authority": "none",
+        "input_keys": [
+          "limit",
+          "status"
+        ],
+        "name": "read_transaction_history_summary",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      },
+      {
+        "access": "draft",
+        "description": "Prepare a non-executable, unapproved Payment Intent draft from natural language; never approves or executes.",
+        "execution_authority": "none",
+        "input_keys": [
+          "text"
+        ],
+        "name": "prepare_payment_intent_draft",
+        "required_keys": [
+          "text"
+        ],
+        "timeout_seconds": 30.0
+      },
+      {
+        "access": "read",
+        "description": "Read minimized Copilot audit event summaries for explanation (operational audit, not financial records).",
+        "execution_authority": "none",
+        "input_keys": [
+          "limit",
+          "session_id",
+          "source"
+        ],
+        "name": "explain_audit_events",
+        "required_keys": [],
+        "timeout_seconds": 5.0
+      }
+    ]
+  }
+}

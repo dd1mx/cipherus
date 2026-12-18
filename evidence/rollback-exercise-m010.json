@@ -1,0 +1,121 @@
+{
+  "exercise": {
+    "executed_at": 1800000100,
+    "exercise_schema": "cipherus-rollback-exercise-v1",
+    "external_anchor_deployed": false,
+    "infrastructure": "deterministic_simulation_loopback_http_anchor_stub_plus_temporary_sqlite",
+    "label": "SIMULATED (loopback anchor stub; not a real external anchor deployment)",
+    "later_payment_intent_id": "839fe679-4bb0-46fc-aa83-2f7010f42d00",
+    "live_testnet_used": false,
+    "ok": true,
+    "old_backup_checkpoint_sequence": 1,
+    "secrets_included": false,
+    "steps": [
+      {
+        "checkpoint_id": "cp_e9924c3e3ac2f2155b047135",
+        "checkpoint_sequence": 1,
+        "name": "valid_current_state_and_remote_checkpoint",
+        "ok": true,
+        "step": 1
+      },
+      {
+        "checkpoint_sequence": 1,
+        "databases": [
+          "fraud",
+          "invoice",
+          "keys",
+          "payments",
+          "policy",
+          "scheduler",
+          "trust_config",
+          "trust_recovery"
+        ],
+        "manifest_schema": "cipherus-backup-manifest-v1",
+        "name": "backup_before_later_financial_operation",
+        "ok": true,
+        "step": 2
+      },
+      {
+        "automatic_financial_resume": false,
+        "name": "restore_old_backup",
+        "ok": true,
+        "restored_to_separate_dir": true,
+        "step": 3
+      },
+      {
+        "error": {
+          "code": "startup_trust_verification_failed",
+          "message": "hardened startup requires local state consistent with the trusted checkpoint; got STALE_LOCAL_STATE: local financial record journals are behind the trusted checkpoint"
+        },
+        "name": "hardened_startup_fails_closed",
+        "ok": true,
+        "step": 4
+      },
+      {
+        "evaluation_outcome": "STALE_LOCAL_STATE",
+        "name": "external_checkpoint_comparison",
+        "ok": true,
+        "remote_checkpoint_sequence": 2,
+        "restored_state_sequence": 1,
+        "step": 5
+      },
+      {
+        "name": "rollback_detection",
+        "ok": true,
+        "outcome": "STALE_LOCAL_STATE",
+        "restore_validation_valid": false,
+        "step": 6
+      },
+      {
+        "blocked_code": "operation_blocked_by_trust_state",
+        "name": "quarantine",
+        "ok": true,
+        "step": 7,
+        "trust_state": "QUARANTINED"
+      },
+      {
+        "gate_allows_payment_execute": false,
+        "gate_allows_read": true,
+        "name": "blocking_new_financial_execution",
+        "ok": true,
+        "read_only_allowed": true,
+        "step": 8
+      },
+      {
+        "begin_approvals": 1,
+        "complete_approvals": 2,
+        "completion_verification_outcome": "TRUSTED",
+        "execution_log_valid": true,
+        "final_trust_state": "NORMAL",
+        "name": "interrupted_and_authorized_recovery",
+        "ok": true,
+        "post_interrupt_state": "RECOVERY_PENDING",
+        "quorum_distinct_admins": [
+          "admin-primary",
+          "admin-secondary"
+        ],
+        "recovery_events_valid": true,
+        "step": 9
+      },
+      {
+        "name": "successful_verification_and_resumption",
+        "ok": true,
+        "read_only_evidence_preserved": true,
+        "resumed_payment_status": "confirmed",
+        "resumed_payment_txid_recorded": true,
+        "step": 10,
+        "trust_state": "NORMAL"
+      }
+    ],
+    "trusted_checkpoint": {
+      "checkpoint_hash": "0ab18007515c42f1ba4fc094d98425a9f02d10e43f8a7ab1e4fa5c4a2e9a7f14",
+      "checkpoint_id": "cp_0ab18007515c42f1ba4fc094",
+      "sequence": 2
+    }
+  },
+  "external_anchor_deployed": false,
+  "generated_at": 1797357119,
+  "milestone": "M010",
+  "schema": "cipherus-rollback-exercise-evidence-m010-v1",
+  "secrets_included": false
+}

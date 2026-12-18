@@ -1,0 +1,53 @@
+{
+  "build": {
+    "file_count": 20,
+    "findings": [],
+    "manifest_sha256": "2e3fdda3d1171cd377bff4bf4fb90f7a37f3582be8a01979c952934143aa1971",
+    "ok": true,
+    "total_bytes": 260081,
+    "validation_ok": true
+  },
+  "frontend_auth_mode_tested": "local_dev_sessions (opt-in; legacy mode preserved for existing M001-M013 tests)",
+  "generated_at": 1800000000,
+  "new_pages": [
+    "login (local-dev session)",
+    "Operations / Operations detail",
+    "Infrastructure (wallet/Zcash backend/RPC/alerting/scheduler/supervisor/KMS/Copilot)",
+    "Trust & Checkpoints",
+    "Settings operator session/logout"
+  ],
+  "schema": "cipherus-m014-frontend-integration-v1",
+  "screenshots": [
+    {
+      "bytes": 75081,
+      "file": "screenshots/m014-login.png",
+      "page": "login",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 132152,
+      "file": "screenshots/m014-operations-desktop.png",
+      "page": "operations",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 350444,
+      "file": "screenshots/m014-infrastructure-desktop.png",
+      "page": "infrastructure",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 311069,
+      "file": "screenshots/m014-trust-desktop.png",
+      "page": "trust",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 146267,
+      "file": "screenshots/m014-infrastructure-mobile.png",
+      "page": "infrastructure",
+      "viewport": "390x844-mobile"
+    }
+  ],
+  "secrets_included": false
+}

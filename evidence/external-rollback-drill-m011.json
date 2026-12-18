@@ -1,0 +1,28 @@
+{
+  "blocked_reason": "Real external trust anchor is not deployed; drill cannot be performed against an actual independently deployed external provider. M010 10-step rollback exercise used disposable data + loopback anchor stub and remains explicitly SIMULATED; it is not counted as M011 external drill completion.",
+  "drill_completed": false,
+  "evidence_schema": "cipherus-external-rollback-drill-evidence-m011-v1",
+  "external_anchor_deployed": false,
+  "external_provider_used": false,
+  "external_rollback_drill_passed": false,
+  "generated_at": 1797359600,
+  "milestone": "M011",
+  "reference_implementation": "tests/infrastructure/m010_helpers.py::run_rollback_exercise (simulation only) and scripts/m011_external_rollback_drill.py (requires real external provider config and explicit confirmation; refuses loopback as external)",
+  "required_scenario_steps_not_executed_against_external_provider": [
+    "publish valid checkpoint to external anchor",
+    "independently verify checkpoint",
+    "create coordinated backup",
+    "advance state and publish newer checkpoints",
+    "restore older backup into isolated disposable environment",
+    "start hardened mode",
+    "detect stale local state vs external anchor",
+    "block new financial operations",
+    "verify read-only audit/reconciliation remain available",
+    "execute authorized recovery workflow",
+    "publish/verify recovery checkpoint",
+    "confirm safe resumption",
+    "confirm no automatic payment rebroadcast"
+  ],
+  "secrets_included": false,
+  "status": "BLOCKED"
+}

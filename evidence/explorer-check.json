@@ -1,0 +1,21 @@
+{
+  "explorer": "ZecBlock testnet",
+  "url": "https://testnet.zecblock.com/tx/1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8",
+  "http_status": 200,
+  "checked_at_unix": 1797270737,
+  "title": "Zcash Transaction 1d3732f83b...5601d8 | ZecBlock",
+  "description": "Shielded Zcash transaction confirmed in block #4,745,213. Includes shielded components whose amounts and addresses are not publicly visible.",
+  "transaction_summary": {
+    "status": "confirmed",
+    "txid": "1d3732f83b3f83e1def962fecb2a01603d7d2516c89519b7ecb481a27b5601d8",
+    "blockHeight": 4745213,
+    "timestamp": 1797270603,
+    "confirmations": 1,
+    "isCoinbase": false,
+    "hasShielded": true,
+    "orchardActions": 0,
+    "saplingSpendCount": 0,
+    "saplingOutputCount": 0,
+    "fee": 0.0001
+  }
+}

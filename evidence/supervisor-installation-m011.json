@@ -1,0 +1,30 @@
+{
+    "evidence_schema":  "cipherus-supervisor-installation-evidence-m011-v1",
+    "generated_at":  "2026-12-15T18:48:56Z",
+    "task_name":  "CIPHERUS-Scheduler-Supervisor",
+    "installed":  false,
+    "lifecycle_verified":  false,
+    "dry_run":  true,
+    "status":  "NOT_INSTALLED_DRY_RUN",
+    "blocked":  [
+                    "EXPLICIT_USER_APPROVAL_REQUIRED_FOR_INSTALLATION"
+                ],
+    "task_action":  "powershell.exe",
+    "task_arguments":  "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"D:\\hackathon\\cipherus\\scripts\\run_supervisor.ps1\" -SupervisorConfig \"docs\\examples\\supervisor-m010.example.json\" -PythonExecutable \"D:\\hackathon\\cipherus\\.venv\\Scripts\\python.exe\" -ProjectRoot \"D:\\hackathon\\cipherus\"",
+    "python_executable":  "D:\\hackathon\\cipherus\\.venv\\Scripts\\python.exe",
+    "project_root":  "D:\\hackathon\\cipherus",
+    "working_directory":  "D:\\hackathon\\cipherus",
+    "supervisor_config":  "D:\\hackathon\\cipherus\\docs\\examples\\supervisor-m010.example.json",
+    "env_file_configured":  false,
+    "env_file_path":  null,
+    "trigger":  "AtLogOn (current user; starts automatically after reboot/logon)",
+    "user":  "User",
+    "run_level":  "Limited (non-elevated)",
+    "restart_policy":  "Supervisor bounded restarts + Task Scheduler RestartCount=3 RestartInterval=1m; failed hardened startup is not auto-restarted",
+    "health_status_command":  "python -m cipherus supervisor --config \u003csupervisor.json\u003e status",
+    "stop_command":  "python -m cipherus supervisor --config \u003csupervisor.json\u003e stop",
+    "secrets_in_task_arguments":  false,
+    "payment_rebroadcast":  false,
+    "fail_closed":  true,
+    "evidence_source":  "scripts/install_windows_scheduled_task.ps1"
+}

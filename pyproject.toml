@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cipherus"
+version = "0.1.0"
+description = "CIPHERUS Zcash testnet feasibility spike: signed payment intents and a thin Zingo testnet adapter"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=46,<47", "requests>=2.32,<3", "pypdf>=6.21,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+cipherus = "cipherus.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cipherus*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "m015: Milestone 015 end-to-end operational validation",
+    "m015_integration: M015 execution type INTEGRATION",
+    "m015_simulation: M015 execution type SIMULATION",
+    "m015_mock: M015 execution type MOCK",
+    "m015_live_testnet: M015 execution type LIVE_TESTNET (not executed without explicit authorization)",
+]

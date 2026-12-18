@@ -1,0 +1,23 @@
+{
+  "evidence_schema": "cipherus-deployment-evidence-m011-v1",
+  "generated_at": 1800000000,
+  "milestone": "M011",
+  "external_anchor_deployed": false,
+  "external_anchor_immutable": false,
+  "independent_verification_passed": false,
+  "external_alerting_deployed": false,
+  "external_alert_delivery_verified": false,
+  "persistent_supervisor_installed": false,
+  "external_rollback_drill_passed": false,
+  "hardware_backed_kms": false,
+  "blocked": [
+    "EXAMPLE_ONLY_NOT_DEPLOYED",
+    "EXPLICIT_OPERATOR_AUTHORIZATION_REQUIRED"
+  ],
+  "details": {
+    "milestone_status": "PARTIALLY_COMPLETE",
+    "production_ready": false,
+    "note": "Template only; update only from real external deployment/lifecycle/drill evidence. Never set true from config intent or loopback tests."
+  },
+  "secrets_included": false
+}

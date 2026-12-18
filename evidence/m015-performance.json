@@ -1,0 +1,91 @@
+{
+  "blockchain_confirmation_time": "NOT_MEASURED_SIMULATION_ONLY",
+  "environment": "local temporary SQLite + local software KMS + deterministic fake local anchor + simulated ZcashBackend test double; single local process",
+  "errors_observed": 0,
+  "execution_type": "INTEGRATION",
+  "generated_at": 1800000000,
+  "limitations": [
+    "No network or blockchain latency was measured; only local in-process service processing.",
+    "Measurements are environment-specific (Windows host, local temp SQLite, local software KMS with reduced test scrypt cost) and must not be compared to live testnet/production.",
+    "Memory is tracemalloc Python peak for a small workload, not full process RSS.",
+    "Fake backend returns immediate statuses; confirmation wait is not measured."
+  ],
+  "live_testnet": false,
+  "measurement_classification": "local_process_processing_latency_only",
+  "metrics": {
+    "api_readonly_overview_response": {
+      "max_ms": 485.3741,
+      "mean_ms": 420.3577,
+      "median_ms": 406.6884,
+      "min_ms": 364.0215,
+      "samples": 20,
+      "unit": "milliseconds"
+    },
+    "approval_verification": {
+      "max_ms": 2.2815,
+      "mean_ms": 1.7291,
+      "median_ms": 1.6982,
+      "min_ms": 1.6264,
+      "samples": 20,
+      "unit": "milliseconds"
+    },
+    "broadcast_request_simulated_backend": {
+      "max_ms": 32.6315,
+      "mean_ms": 31.61,
+      "median_ms": 32.0054,
+      "min_ms": 30.5964,
+      "samples": 5,
+      "unit": "milliseconds"
+    },
+    "confirmation_waiting_time": {
+      "measured": false,
+      "reason": "no real blockchain confirmation wait; simulated backend status transitions are immediate"
+    },
+    "fee_estimation_latency": {
+      "measured": false,
+      "reason": "backend fee_reporting=false; no fee estimator exists"
+    },
+    "kms_signing": {
+      "max_ms": 20.5475,
+      "mean_ms": 13.2312,
+      "median_ms": 12.5816,
+      "min_ms": 10.6821,
+      "samples": 20,
+      "unit": "milliseconds"
+    },
+    "memory_python_peak": {
+      "bytes": 28532,
+      "current_bytes_after_workload": 10452,
+      "method": "tracemalloc Python allocations during intent+policy+two approval signs+verification; not process RSS",
+      "mib": 0.0272,
+      "workload_completed": true
+    },
+    "payment_intent_creation": {
+      "max_ms": 0.4026,
+      "mean_ms": 0.339,
+      "median_ms": 0.3676,
+      "min_ms": 0.1996,
+      "samples": 30,
+      "unit": "milliseconds"
+    },
+    "policy_evaluation": {
+      "max_ms": 19.7703,
+      "mean_ms": 13.1308,
+      "median_ms": 11.557,
+      "min_ms": 9.4319,
+      "samples": 30,
+      "unit": "milliseconds"
+    },
+    "reconciliation_simulated_backend": {
+      "max_ms": 27.6295,
+      "mean_ms": 22.908,
+      "median_ms": 23.3467,
+      "min_ms": 18.5049,
+      "samples": 5,
+      "unit": "milliseconds"
+    }
+  },
+  "network_request_time": "NOT_MEASURED_SIMULATION_ONLY",
+  "schema": "cipherus-m015-performance-v1",
+  "secrets_included": false
+}

@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "benchmark": "security-local-performance-m007",
+  "environment": {
+    "python": "3.10.11",
+    "implementation": "CPython",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "sqlite": "3.40.1"
+  },
+  "notes": [
+    "Local synthetic benchmark; no network, no real wallet, no real credentials.",
+    "SQLite writes include local filesystem durability behavior and vary by disk/OS.",
+    "Fraud model is trained on synthetic data only; latency does not imply real-world accuracy.",
+    "All results are measured at run time; timings are not a scalability guarantee."
+  ],
+  "results": {
+    "approval_crypto": {
+      "create_legacy_approval": {
+        "iterations": 400,
+        "repeats": 3,
+        "median_total_seconds": 0.082348,
+        "mean_ms_per_operation": 0.2059,
+        "ops_per_second": 4857.45
+      },
+      "verify_legacy_approval": {
+        "iterations": 400,
+        "repeats": 3,
+        "median_total_seconds": 0.051504,
+        "mean_ms_per_operation": 0.1288,
+        "ops_per_second": 7766.42
+      }
+    },
+    "policy_engine": {
+      "evaluate_new_intent_sqlite": {
+        "iterations": 200,
+        "repeats": 1,
+        "median_total_seconds": 1.159668,
+        "mean_ms_per_operation": 5.7983,
+        "ops_per_second": 172.46
+      }
+    },
+    "payment_state_machine": {
+      "execute_approved_payment_sqlite_fake_wallet": {
+        "iterations": 100,
+        "repeats": 1,
+        "median_total_seconds": 1.089265,
+        "mean_ms_per_operation": 10.8926,
+        "ops_per_second": 91.81,
+        "send_calls": 100
+      }
+    },
+    "kms_signing": {
+      "kms_sign_with_key_sqlite_audit": {
+        "iterations": 150,
+        "repeats": 1,
+        "median_total_seconds": 0.906702,
+        "mean_ms_per_operation": 6.0447,
+        "ops_per_second": 165.43,
+        "audit_chain_valid": true,
+        "audit_event_count": 172
+      },
+      "verify_audit_chain": {
+        "iterations": 5,
+        "repeats": 1,
+        "median_total_seconds": 0.017971,
+        "mean_ms_per_operation": 3.5942,
+        "ops_per_second": 278.22
+      }
+    },
+    "invoice_pipeline": {
+      "parse_verify_risk_persist_invoice_json": {
+        "iterations": 40,
+        "repeats": 1,
+        "median_total_seconds": 0.504824,
+        "mean_ms_per_operation": 12.6206,
+        "ops_per_second": 79.24,
+        "records_stored": 40
+      }
+    },
+    "fraud_scoring": {
+      "fraud_model_assess_features": {
+        "iterations": 500,
+        "repeats": 3,
+        "median_total_seconds": 0.697666,
+        "mean_ms_per_operation": 1.3953,
+        "ops_per_second": 716.68,
+        "model_status": "ASSESSED",
+        "risk_score": 71
+      }
+    }
+  }
+}

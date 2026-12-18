@@ -1,0 +1,76 @@
+{
+  "provider": {
+    "type": "http",
+    "base_url": "https://anchor.example.invalid",
+    "provider_id": "independent-anchor-prod-1",
+    "token_file": "C:/secure/cipherus/anchor-token.txt",
+    "expected_public_key_b64": "<PINNED_ED25519_PUBLIC_KEY_B64URL>",
+    "application_id": "cipherus",
+    "network": "zcash-testnet",
+    "anchor_id": "prod-anchor-1",
+    "publish": false,
+    "require_https": true,
+    "timeout_seconds": 10,
+    "max_retries": 2
+  },
+  "state_paths": {
+    "policy": "C:/cipherus/data/policy.sqlite3",
+    "payments": "C:/cipherus/data/payments.sqlite3",
+    "invoice": "C:/cipherus/data/invoice.sqlite3",
+    "fraud": "C:/cipherus/data/fraud.sqlite3",
+    "keys": "C:/cipherus/data/kms.sqlite3"
+  },
+  "security_profile": {
+    "profile": "security_hardened",
+    "application_id": "cipherus",
+    "network": "zcash-testnet",
+    "anchor_id": "prod-anchor-1",
+    "require_independent_anchor": true,
+    "require_immutable_storage": true,
+    "require_retention_verified": true,
+    "require_startup_checkpoint": true,
+    "require_startup_verification": true,
+    "require_fresh_checkpoint_at_startup": true,
+    "max_checkpoint_age_seconds": 3600,
+    "max_verification_age_seconds": 900,
+    "recovery_db": "C:/cipherus/data/trust_state.sqlite3",
+    "config_store_db": "C:/cipherus/data/trust_config.sqlite3",
+    "status_file": "C:/cipherus/monitor/status.json"
+  },
+  "scheduler": {
+    "state_db": "C:/cipherus/data/scheduler.sqlite3",
+    "interval_seconds": 300,
+    "retry_base_seconds": 5,
+    "retry_max_seconds": 300,
+    "lock_lease_seconds": 120,
+    "max_checkpoint_age_seconds": 3600,
+    "max_time_since_publication_seconds": 3600,
+    "max_verification_age_seconds": 900,
+    "max_consecutive_publication_failures": 3
+  },
+  "alerts": {
+    "enabled": true,
+    "required": true,
+    "provider": "webhook",
+    "webhook_url_env": "CIPHERUS_ALERT_WEBHOOK_URL",
+    "webhook_token_env": "CIPHERUS_ALERT_WEBHOOK_TOKEN",
+    "store_path": "C:/cipherus/data/alerts.sqlite3",
+    "dedup_window_seconds": 300,
+    "storm_window_seconds": 60,
+    "max_per_type_in_storm_window": 5,
+    "max_attempts": 3,
+    "retry_base_seconds": 1,
+    "retry_max_seconds": 30
+  },
+  "kms": {
+    "provider_type": "local_software",
+    "security_level": "software_encrypted_local",
+    "hardware_backed": false
+  },
+  "independent_verifier": "independent-verifier-m010.example.json",
+  "allowed_admins": [
+    "admin-primary",
+    "admin-secondary"
+  ],
+  "deployment_evidence_file": "C:/cipherus/evidence/deployment-readiness.json"
+}

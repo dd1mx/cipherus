@@ -1,0 +1,872 @@
+CIPHERUS test run (Milestone 006 - HSM/KMS & Key Management)
+UTC: 
+2026-12-14T21:09:17Z
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11
+platform Windows-10-10.0.26200-SP0
+cryptography 46.0.3
+pytest 8.4.2
+requests 2.33.1
+pypdf 6.21.4
+
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+......................................................s................. [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+......................                                                   [100%]
+813 passed, 1 skipped in 35.05s
+
+demos/commands:
+- python -m cipherus demo: exit 0, ok=True
+- python -m cipherus policy-demo: exit 0, ok=True
+- python -m cipherus invoice-demo: exit 0, ok=True
+- python -m cipherus fraud-demo: exit 0, ok=True
+- python -m cipherus keys-demo: exit 0, ok=True
+- keys-demo provider: security_level=software_encrypted_local, hardware_backed=False, kdf=scrypt(n=32768,r=8,p=1), cipher=AES-256-GCM
+- keys-demo audit: event_count=39, all_steps_ok=True
+- approval historical/managed compatibility subset: exit 0, .........................                                                [100%]
+compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+notes:
+- Milestone 006 provider is a local software KMS (scrypt + AES-256-GCM files outside SQLite); it is NOT an HSM and claims no hardware-backed security.
+- Legacy v1/v2 approvals remain verifiable through the unchanged evaluate_approvals path; managed approval verification additionally enforces current key/identity/role authorization.
+- Fraud model/dataset metrics remain synthetic-only; no real-world fraud-detection capability is claimed.
+
+========================================================================
+CIPHERUS final verification (Milestone 007 - Security Audit & Fault Injection)
+UTC: 2026-12-14T21:56:15Z (local 2026-12-15)
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+950 passed, 1 skipped in 63.82s (0:01:03)
+- skipped: POSIX-only file-permission test on Windows (same as baseline)
+- baseline preserved: pre-M007 was 813 passed, 1 skipped; M007 added 137 security tests under tests/security/
+- no pre-existing test deleted or weakened
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True (11 steps; provider security_level=software_encrypted_local, hardware_backed=False; audit event_count=39)
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+  PASS valid_fake_payment
+  PASS duplicate_payment
+  PASS invalid_approval
+  PASS ambiguous_broadcast
+  PASS safe_reconciliation
+  PASS policy_bypass_attempt
+  PASS revoked_key_attempt
+  PASS malformed_invoice
+  PASS corrupted_fraud_model
+  PASS audit_integrity
+  PASS no_secret_leakage
+- python -m cipherus security-bench / python -m cipherus.security_bench: exit 0, ok=True; measured results saved in evidence/security-benchmark-m007.json
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- legacy + managed approval compatibility subset (test_key_approvals, test_approvals, test_policy_integration, test_payments, test_policy): passed
+- fraud model artifact hash (canonical payload, loader/metadata): 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (fraud-gbt-v1, unchanged)
+- fraud dataset content hash (dataset_sha256): 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (fraud-dataset-v1, unchanged)
+- existing evidence files untouched: explorer-check.json, testnet-shielded-payment.json, testnet-two-wallet-payment.json, testnet-two-wallet-payment-legacy.json
+- new evidence files: security-demo-m007.json, security-benchmark-m007.json
+- root runtime artifacts intents.sqlite3 / payments.sqlite3 not accessed or modified by M007 tests/demos (all M007 state under temporary directories)
+- canary scans found no passphrase/private-key/seed leakage in M007 evidence or outputs
+
+M007 summary:
+- 137 security tests across payment faults, policy bypass, concurrency (threads + multiprocessing spawn), SQLite integrity/audit, key attacks, invoice adversarial, fraud adversarial, secret leakage, recovery, security-demo contract
+- 6 findings fixed: 3 MEDIUM (malformed wallet txid recording; inconsistent confirmation data; startup DDL verification for triggers/unique indexes/columns) and 3 LOW (unclaimed mark_broadcast transitions; deeply nested JSON RecursionError; unexpected non-adapter wallet exceptions)
+- residual risks documented in docs/SECURITY_AUDIT_M007.md: mutable local DML tables without per-row tamper-evidence, no external audit/policy checkpoint anchor, stale DB copy acceptance, local software KMS process-memory/ACL assumptions, no passphrase attempt lockout, opt-in legacy approval mode, warning-level unsigned/untrusted invoices, synthetic-only fraud metrics
+- untested: real HSM/external KMS, cloud/Modal/multi-host, Zcash mainnet/real funds, independent third-party penetration test, OS ACL/memory-hardening assurance
+- assurance statement: internal deterministic audit only; no HSM/hardware security or third-party audit is claimed.
+
+========================================================================
+CIPHERUS final verification (Milestone 008 - Zcash Infrastructure & External Trust Layer)
+UTC: 2026-12-14T22:5xZ (local 2026-12-15)
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+1017 passed, 2 skipped in 129.47s (0:02:09)
+- skips: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only backend probe (no zecd RPC env vars configured in pytest process)
+- baseline preserved: pre-M008 was 950 passed, 1 skipped; M008 added 68 infrastructure tests (67 pass + 1 skip by default) under tests/infrastructure/
+- no pre-existing test deleted or weakened; M007 security suite (137 tests) intact
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True (11 steps; provider security_level=software_encrypted_local, hardware_backed=False; audit event_count=39)
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+- python -m cipherus infrastructure-demo: ok=True, 14/14 PASS, failed=0 (fake backend + local development anchor, temporary storage only)
+- python -m cipherus security-bench / cipherus.security_bench: exit 0, ok=True
+- python -m cipherus infrastructure-bench / cipherus.infrastructure_bench: exit 0, ok=True
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- legacy + managed approvals, policy/payment state machine, reservation lifecycle, KMS interfaces: all pre-M008 tests pass
+- fraud model artifact hash (canonical payload): 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash (dataset_sha256): 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- existing evidence files untouched: explorer-check.json, testnet-shielded-payment.json, testnet-two-wallet-payment.json, testnet-two-wallet-payment-legacy.json, security-demo-m007.json, security-benchmark-m007.json
+- new evidence files: testnet-m008-backend-validation.json, infrastructure-demo-m008.json, infrastructure-benchmark-m008.json
+- runtime .state not accessed/modified by M008 tests/demos (M008 state in temporary directories)
+- canary/secret scan of evidence/docs clean; testnet evidence contains no seeds/passwords/raw keys
+
+M008 real testnet validation (through ZecdBackend + policy + approvals + PaymentOrchestrator):
+- backend: zecd /zecd:0.12.0-rc2/, network=zcash-testnet, chain=test, protocolversion=170200
+- wallet A spendable before: 12,430,000 zats; wallet B trusted before: 40,000 zats
+- payment: 10,000 zats, ZIP-317 fee 10,000 zats, memo/invoice INV-M008-REAL-1, pool Ironwood, policy REQUIRE_APPROVAL (NEW_RECIPIENT) with treasury+compliance approvals
+- txid: 4980b679f83a5b99b9bca6c5fb1166e8203569b8fe8b70a450ac96315aa4fe86
+- block height: 4,745,943; block hash: 00000385254329d221225b2b19f0ac33653535fbabe54d4dd2d847ce05ba8b5b; confirmed=1 confirmation at snapshot
+- wallet B observed txid pending/confirmations=0 at snapshot; no resend performed (first wait call used txid instead of intent id; confirmation reconciled by txid polling)
+- not performed live: lost-RPC/restart fault injection against real wallets (covered deterministically with fake backends)
+
+M008 trust anchor / record integrity / rollback / recovery summary:
+- backend contract/capabilities implemented (explicit network, shielded/transparent/orchard/sapling/ironwood=UNKNOWN, memo, history, details, balance, address validation, fee_reporting=false); no silent downgrade; strict response validation; unsupported_capability treated as definite pre-send refusal
+- signed canonical monotonic checkpoints (cipherus-trust-checkpoint-v1, Ed25519, immutable id, app/network binding, previous hash chain, audit/policy/journal high-water marks); provider interface; ONLY local development file provider implemented (independent_trust_anchor=false, immutable_storage=false, rollback_protected=false)
+- independent external trust anchor / remote immutable storage / transparency log / hardware-backed signer: NOT DEPLOYED; local provider cannot detect rollback when DB and anchor directory are both restored (tested/documented)
+- outcomes: TRUSTED, STALE_LOCAL_STATE, CHECKPOINT_MISMATCH, ROLLBACK_DETECTED, ANCHOR_UNAVAILABLE, VERIFICATION_FAILED
+- record integrity journal integrated atomically for PAYMENT, TREASURY_POLICY, POLICY_DECISION, BUDGET_RESERVATION, INVOICE_RECORD (incl. tombstone), FRAUD_ASSESSMENT, FRAUD_MODEL; KMS retains existing append-only hash-chained audit + checkpoint anchor
+- rollback tests: recomputed local hashes caught by trusted checkpoint; restored payments DB (STALE_LOCAL_STATE), policy/KMS/audit/full DB rollback (ROLLBACK_DETECTED), stale/older/foreign/wrong-network/replaced checkpoints, broken chain, corrupted anchor; local same-trust-domain limitation explicitly documented
+- trust states NORMAL/DEGRADED/TRUST_VERIFICATION_REQUIRED/QUARANTINED/RECOVERY_PENDING/RECOVERED; TrustGate blocks new payment approval/execution, policy changes and key admin/signing outside NORMAL; reads/audit/reconcile remain; recovery requires authorized admin + reason + trusted checkpoint ref, completes only on TRUSTED, append-only hash-chained recovery evidence; no auto-repair of ambiguous outcomes
+- M008 findings fixed: concurrent trust-failure race downgrading quarantine; unsupported_capability misclassified as ambiguous broadcast; local anchor Windows publish-race/unstructured errors/timestamp regression
+- not production-ready; no HSM/hardware security, third-party audit, or unverified NU8 compatibility claims; zecd v0.12.0-rc2 is a prerelease; transparent/PQ/mainnet/migration not implemented
+- docs: docs/ZCASH_INFRASTRUCTURE_RESEARCH.md, docs/TRUST_ANCHOR_ARCHITECTURE.md, docs/FINANCIAL_RECORD_INTEGRITY.md, docs/RECOVERY_PROCEDURES.md, docs/SECURITY_AUDIT_M008.md
+
+
+========================================================================
+CIPHERUS final verification (Milestone 009 - External Trust Infrastructure & Operational Hardening)
+UTC: 2026-12-15T15:57:38Z
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+1059 passed, 2 skipped in 181.45s (0:03:01)
+- skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only backend probe (no zecd RPC env vars configured)
+- baseline preserved: M008 was 1017 passed, 2 skipped; M009 adds 42 infrastructure tests in 7 files:
+  test_external_anchor_provider.py (7), test_hardened_enforcement.py (6), test_recovery_auth.py (6),
+  test_checkpoint_scheduler.py (7), test_integrity_gaps.py (5), test_live_fault_injection_scenarios.py (7), test_cli_m009.py (4)
+- all pre-existing tests (payments/policies/approvals/invoices/fraud/KMS/infra/M007 security/M008 infrastructure) pass unchanged
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+- python -m cipherus infrastructure-demo: ok=True, 14/14 PASS, failed=0
+- python -m cipherus security-bench / cipherus.security_bench: exit 0, ok=True
+- python -m cipherus infrastructure-bench / cipherus.infrastructure_bench: exit 0, ok=True (M009 benchmark: infrastructure-trust-integrity-m009)
+- python -m cipherus infrastructure-info: exit 0
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- fraud model artifact hash: 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash: 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- historical evidence untouched: explorer-check.json, testnet-shielded-payment.json, testnet-two-wallet-payment.json, testnet-two-wallet-payment-legacy.json, security-demo-m007.json, security-benchmark-m007.json, testnet-m008-backend-validation.json, infrastructure-demo-m008.json, infrastructure-benchmark-m008.json (timestamps/contents unchanged)
+- new M009 evidence: infrastructure-benchmark-m009.json, security-demo-m009.json, infrastructure-demo-m009.json (additive)
+- runtime .state not accessed/modified by M009 tests/demos (M009 state uses temporary directories)
+- canary/secret scan of evidence/docs clean; no provider token, passphrase, seed, private key or wallet credential in M009 evidence/output
+
+M009 external trust / hardened profile summary:
+- external provider architecture: extended TrustAnchorProvider (health, latest sequence, monotonic progression, conflict detection, identity); LocalAnchorProvider retained (explicitly non-independent dev provider); DeterministicFakeAnchorProvider (test-only fault injection; not an anchor); HttpTrustAnchorProvider (bearer-token auth from env/file, pinned public key/provider/app/network/anchor, signed checkpoint validation, conflict/monotonic handling, idempotent GET retries, POST timeout -> provider_publish_ambiguous without blind retry)
+- INDEPENDENT EXTERNAL TRUST ANCHOR: NOT DEPLOYED / NOT EXTERNALLY VERIFIED -> external_anchor_deployed=false; remote HTTP provider tested only against loopback stub (tests/infrastructure/remote_anchor_stub.py); local/fake providers never reported as independent
+- security profiles: development (explicit local-only/degraded, visibly reported) vs security_hardened (startup requires configured available provider satisfying independent/immutable/retention-verified policy, existing valid non-stale monotonic checkpoint chain/head/no conflicts, NORMAL/RECOVERED persistent recovery store, required local state paths with startup verification TRUSTED, valid non-downgraded config store; no silent fallback)
+- bypass prevention: active hardened runtime requires its owned TrustGate in PolicyStore/PaymentOrchestrator/KeyManagementService constructors and re-checks at every protected operation (approvals create/sign, payment approve/execute/retry, policy add, KMS admin/sign, trust config, scheduler/recovery ownership); removed/foreign gates, legacy constructors and pre-activation objects fail closed; freshness stale blocks critical ops (trust_checkpoint_stale) while read/audit/reconcile remain; ambiguous transactions never auto-rebroadcast
+- authenticated recovery: signed canonical admin statements by registered KMS administrator keys/roles (active identity/key now and at signing, key belongs to identity, role now/at signing), UUID request id + 32-byte nonce + incident/reason + checkpoint id/expected sequence + affected records + expiry; distinct-admin quorum (RECOVERY_COMPLETE=2, others=1); actor must approve; approvals re-verified at execution; append-only requests/approvals/executions with hash-chained execution log; replay/conflict/expired/mismatch/role revocation rejected; selected checkpoint verified at provider; completion only on TRUSTED; direct manager transitions require runtime token in hardened mode (authenticated_recovery_required)
+- checkpoint scheduler: periodic/explicit publish+verify, persisted state, SQLite lease lock across threads/processes, bounded exponential backoff, provider regression/replacement/conflict checks, local record verification, no publication in quarantine/recovery-pending/verification-required/tampered state, freshness policy (checkpoint age/publication age/verification age/consecutive failures) feeding TrustGate, graceful stop/background thread, structured health/incidents/status file without secrets
+- integrity gaps closed: KMS registry DML journaled (KMS_PROVIDER, KMS_IDENTITY, KMS_ROLE_ASSIGNMENT, KMS_KEY, KMS_ROTATION; KeyStore writers/verify_integrity/journal_head; startup schema includes journal triggers), invoice duplicate links (INVOICE_DUPLICATE_LINK incl. tombstones, insert/purge/verify), trust configuration (TRUST_CONFIG versioned store, secret fields rejected, gate-protected, append-only journal); historical journal rows not rewritten
+- deterministic fault scenarios (all pass): RPC unavailable before submission; RPC unavailable after submission (history reconciliation once, no resend); restart while broadcasting (no resend, history adoption confirms); anchor unavailable before approval; anchor unavailable before execution (no spend until restored+verified, then exactly once); DB restored from older backup (STALE_LOCAL_STATE/quarantine); provider older checkpoint after newer observed (ROLLBACK_DETECTED); provider conflicting checkpoint (detection/chain failure/hardened startup fails closed); interrupted/restarted recovery resumed via signed quorum with replay rejection
+- LIVE TESTNET FAULT INJECTION (M009): NOT RUN. Local zecd testnet RPC endpoints (127.0.0.1:18232, 18233) were not listening after the environment restart (Get-NetTCPConnection/Get-Process zecd returned none); destructive live wallet/RPC fault injection was not performed automatically. No live M009 fault results are claimed. Historical M008 real testnet evidence (txid 4980b679f83a5b99b9bca6c5fb1166e8203569b8fe8b70a450ac96315aa4fe86) preserved untouched
+
+M009 benchmarks (full JSON: evidence/infrastructure-benchmark-m009.json; local/temp/loopback only, not real network latency):
+- backend loopback RPC get_network_info (3 calls): 2.1848 ms; get_transaction_status (2 calls): 1.5006 ms; get_balance (3 calls): 2.2463 ms
+- execute -> confirmed reconciliation per payment (fake backend + SQLite): 20.8812 ms (M008 earlier run: 7.50 ms; shared-host variance, informational only)
+- local checkpoint creation (file store): 9.0319 ms; checkpoint verification (hash+signature): 0.1656 ms
+- record integrity journal verify (600 versions / 300 records + live content): 29.333 ms; append version: 7.4676 ms; 8-thread contention 120 ops: 8.1974 ms/op, 0 errors, chain valid
+- store open: policy 1.9151 ms, payments 0.7961 ms, fraud 1.9167 ms, invoice 0.8959 ms
+- TrustGate require NORMAL: 0.2538 ms; with freshness check: 0.2880 ms (callback overhead ~0.034 ms)
+- hardened startup verification: 28.2607 ms; scheduler verify-only cycle (no publish): 28.0984 ms
+- recovery log verification (100 events): 1.3457 ms; KMS registry integrity (151 records/entries): 10.4237 ms
+- remote HTTP publish against loopback stub: 4.8687 ms/checkpoint (15 checkpoints, chain valid; loopback only, NOT real remote latency)
+
+M009 implementation/audit docs:
+- docs/SECURITY_AUDIT_M009.md (architecture assessment, implementation, external trust status, bypass prevention, recovery, scheduler, integrity coverage, deterministic scenarios, benchmarks, remaining risks)
+- docs/OPERATIONS_RUNBOOK_M009.md (profiles, TrustGate model, recovery auth, scheduler, monitoring, backup/restore, incident runbook, external provider deployment requirements)
+- updated README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md, docs/TRUST_ANCHOR_ARCHITECTURE.md, docs/RECOVERY_PROCEDURES.md, docs/FINANCIAL_RECORD_INTEGRITY.md
+- NOT claimed: deployed independent external anchor/immutable retention-locked storage, live M009 testnet fault injection, hardware-backed KMS/HSM/remote signer, third-party audit, production readiness, unverified NU8 compatibility
+
+
+========================================================================
+CIPHERUS final verification (Milestone 010 - Independent Trust Deployment & Live Resilience)
+UTC: 2026-12-15T17:54:49Z
+MILESTONE STATUS: PARTIALLY COMPLETE (external anchor NOT deployed, external alerting NOT deployed, hardware KMS NOT implemented)
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+1085 passed, 2 skipped in 269.43s (0:04:29)
+- skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only backend probe (no zecd RPC env vars configured in pytest process)
+- baseline preserved: M009 was 1059 passed, 2 skipped; M010 adds 26 tests in 6 files:
+  test_independent_verifier.py (5), test_alerts_m010.py (8), test_backup_restore_m010.py (6),
+  test_supervisor_m010.py (3), test_deployment_profile_m010.py (3), test_cli_m010.py (1)
+- all pre-existing tests (M001-M009, M007 security suite, M008/M009 infrastructure) pass unchanged
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+- python -m cipherus infrastructure-demo: ok=True, 14/14 PASS, failed=0
+- python -m cipherus security-bench / cipherus.security_bench: exit 0
+- python -m cipherus infrastructure-bench / cipherus.infrastructure_bench: exit 0 (evidence/infrastructure-benchmark-m010.json generated; benchmark=infrastructure-trust-integrity-m010)
+- python -m cipherus infrastructure-info: exit 0
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- fraud model artifact hash: 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash: 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- historical evidence untouched: explorer-check.json, testnet-shielded-payment.json, testnet-two-wallet-payment.json, testnet-two-wallet-payment-legacy.json, security-demo-m007.json, security-benchmark-m007.json, testnet-m008-backend-validation.json, infrastructure-demo-m008.json, infrastructure-benchmark-m008.json, infrastructure-demo-m009.json, infrastructure-benchmark-m009.json, security-demo-m009.json (sizes/timestamps unchanged)
+- new M010 evidence (additive): external-anchor-m010.json, independent-verification-m010.json, alerting-m010.json, rollback-exercise-m010.json, live-testnet-resilience-m010.json, infrastructure-benchmark-m010.json
+- runtime .state not accessed/modified by M010 tests/demos (M010 state uses temporary directories)
+- canary/secret scan of evidence/docs clean: no actual zecd RPC passwords, tokens, seeds, private keys or wallet secrets in M010 evidence/docs; no 'Bearer '/password=/private_key= hits in M010 JSON evidence
+
+M010 capabilities:
+- infrastructure discovery: no cloud/object-storage or notification credentials/CLIs found; only local zecd testnet wallets; candidates (S3 Object Lock compliance+versioning, GCS Bucket Lock, Azure immutable blob, B2/Wasabi object lock, self-hosted MinIO, transparency log, local/loopback) evaluated in docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md; no paid infrastructure authorized; local loopback/self-hosted-same-host not represented as independent
+- EXTERNAL TRUST ANCHOR: NOT DEPLOYED, external_anchor_deployed=false, independent_administration_verified=false; no provider/account/checkpoint/signature verification claimed for real external deployment; deployment automation implemented (scripts/external_anchor_preflight.py, scripts/external_anchor_publish.py, pinned config examples, operator checklist) but NOT executed against real provider; HttpTrustAnchorProvider + verifier tested only against loopback stub/offline bundles
+- independent verifier: cipherus/independent_verifier.py + scripts/independent_verify.py + `trust independent-verify`; read-only, pinned key/provider/app/network/anchor, remote GET or offline bundle, full chain/signature/sequence/previous-hash/conflict/gap/rollback/staleness checks, JSON, outcomes with exit codes 0 valid / 2 unavailable / 3 incomplete / 4 rollback / 5 invalid signature-chain-conflict / 6 identity-network mismatch / 7 stale / 8 config-bundle; local loopback remote-valid, offline-valid-local-only and unavailable-not-success all recorded in independent-verification-m010.json; real external verification NOT performed
+- deployment profile/report: validates profiles/provider/pinning/freshness/scheduler/recovery/alerts/state paths/KMS/verifier config; hardened startup fail-closed; alert required/none and bad configs rejected; KMS hardware_backed=true/hsm/external_kms rejected (hardware_kms_not_implemented); external_anchor_deployed only true for hardened non-loopback provider + operator attestation + successful pinned independent verification; deployment-report CLI tested; report fields include profile, provider, independent anchor status, latest checkpoint/freshness, TrustGate, scheduler, alerting, KMS level, recovery, incidents
+- ALERTING: AlertProvider interface + DeterministicFakeAlertProvider + WebhookAlertProvider (HTTPS outside loopback, bearer token from env/file) + SQLite incident/delivery store; required event types wired to scheduler/runtime/recovery/hardened startup; tests cover successful delivery, failed delivery + local incident preservation, retry/backoff, duplicate suppression, storm prevention, secret redaction, webhook loopback retry/auth, scheduler outage alerts, startup/quarantine alerts; EXTERNAL ALERTING NOT DEPLOYED, external_alerting_deployed=false (webhook tested only against loopback receiver)
+- supervisor: cipherus/scheduler_service.py hardened worker (exit 78 on failed hardened startup + structured startup_failed log/heartbeat + alert) + ProcessSupervisor (start/stop/restart/status/run; persistent state; structured logs; heartbeat/liveness incl Windows venv launcher PID resolution; graceful stop file; crash restarts with bounded budget/backoff/window; startup failure visible and NOT auto-restarted; explicit restart resets budget); tests use real child processes on Windows: startup/publish cycle/graceful shutdown, failed hardened startup not restarted, crash restart budget exhaustion; Windows Task Scheduler install script + portable option provided; no persistent service/task installed by M010
+- backup/restore: consistent online backup of 8 SQLite DBs (policy,payments,invoice,fraud,keys registry,trust_recovery,trust_config,scheduler) + public checkpoint metadata; excludes encrypted KMS key material/secrets/.env; rejects secret-like/non-SQLite sources/non-empty destination; manifest hashes/schemas/quick_check; detects incomplete/corrupted/schema mismatch/tampered anchor metadata; extraction only to empty target; restore validation checks schema versions, record integrity (4 stores + KMS registry/audit), journal heads vs external anchor, recovery state, payment states, unresolved broadcast intent ids, budget reservations; always automatic_financial_resume=false; tests cover incomplete/corrupt, old DB restore rollback/stale detection, unresolved broadcast/reservation preservation, CLI
+- rollback exercise: 10/10 steps pass on disposable data + loopback anchor stub - explicitly SIMULATED (external_anchor_deployed=false, live_testnet_used=false): backup at checkpoint 1 -> later payment + checkpoint 2 -> restore old backup -> hardened startup fails closed (startup_trust_verification_failed / STALE_LOCAL_STATE) -> external checkpoint comparison -> quarantine -> payment execution blocked/read allowed -> interrupted signed recovery (BEGIN 1 admin, interrupt/restart, latest consistent DBs restored, COMPLETE 2 distinct admins TRUSTED, RESUME 1 admin NORMAL, logs valid) -> resumption/subsequent payment confirmed; evidence/rollback-exercise-m010.json; NOT run against real external anchor
+
+M010 live Zcash testnet resilience (evidence/live-testnet-resilience-m010.json):
+- environment: zcash-testnet only, zecd 0.12.0-rc2 (/zecd:0.12.0-rc2/), wallet A/B scanning=false, chain=test, tip 4,748,624; no mainnet; no wallet secrets/RPC passwords in evidence
+- result: 10/10 scenarios passed; 6 live-testnet-wallet scenarios, 4 simulated scenarios; final run 4 real testnet payments broadcast (10,000 zats each + 10,000 fee; 40,000 zats received by B); ambiguous_payments_rebroadcast_automatically=0
+- scenario 1 (live wallet, injected RPC unavailable before submission): approved -> broadcast_unknown, txid none, reservation reserved, reconcile stays broadcast_unknown, second execute reconciliation_required, send attempts 1, history count 0 -> PASS
+- scenario 2 (live real payment, lost response/timeout after broadcast): initially broadcast_unknown/txid none; reconcile by wallet history adopted txid -> confirmed; reservation committed; one send; history count 1 -> PASS; txid 9049c35ad752343a0802da9c41323ee9805245caf35c2b90599db05eab68e532
+- scenario 3 (live real payment, real child process killed mid-broadcast after send before txid recorded): status broadcasting txid none after kill; fresh orchestrator reconciled from real wallet history -> confirmed; zero resend sends; history count 1 -> PASS; txid 15aa562dc18195d629c8e7bf8b29d14f9ac20a7a54a41b10c901f4b57afae36c
+- scenario 4 (live real payment, separate child reconcile process after broadcast before confirmation): status broadcast before restart; child process reconciled -> confirmed; parent one send; history count 1 -> PASS; txid e349161b3cb9d240ffbc09adc3aae467b651142f2953cbdc8753d39dce27c5a6
+- scenario 5 (live wallet + SIMULATED loopback HTTP anchor stub + hardened gate, anchor unavailable before approval): approval signing blocked by gate (trust_checkpoint_stale), no payment record, no send, history count 0, trust state NORMAL -> PASS
+- scenario 6 (live wallet + SIMULATED loopback anchor stub + hardened gate, anchor unavailable before execution): approved payment blocked (trust_checkpoint_stale), status approved, sends while blocked 0; anchor restored + verify_now TRUSTED -> executed exactly once, confirmed, reservation committed, one send, history count 1 -> PASS; txid 11fac136db52c52f2b810a3bcc651c0348733efaac17bdd99dfb6a539b32b0b2
+- scenario 7 (SIMULATED loopback anchor regression): previously seen checkpoint sequence 2; provider latest regressed to sequence 1 -> ROLLBACK_DETECTED; no funds moved -> PASS
+- scenario 8 (DETERMINISTIC SIMULATION with loopback anchor stub): old backup restore, hardened startup fails closed, rollback/stale detected, quarantine, payment execution blocked/read allowed -> PASS
+- scenario 9 (DETERMINISTIC SIMULATION): interrupted recovery after BEGIN (1 admin) -> RECOVERY_PENDING; after restart two distinct admin COMPLETE with TRUSTED -> RECOVERED; RESUME -> NORMAL; logs valid -> PASS
+- scenario 10 (DETERMINISTIC SIMULATION): successful verification/resumption, subsequent payment confirmed -> PASS (no live funds; gate/state exercise)
+- final mature balances after confirmations (tip 4,748,647): wallet A spendable 12,150,000 zats (final-run delta -80,000 zats incl fees); wallet B spendable 180,000 zats (final-run delta +40,000 zats)
+- disclosure: earlier debugging runs of the live script sent 9 additional small 10,000-zat testnet payments before failing prior to evidence write; disclosed in evidence prior_partial_run_transactions and included in mature balances; not counted in final_run live_payment_txids (4 final txids listed above); no mainnet/no wallet secrets
+
+M010 benchmarks (evidence/infrastructure-benchmark-m010.json; local/temp/loopback only; not real external/network latencies):
+- remote HTTP publish loopback stub: 6.724 ms/checkpoint (15 published, chain valid)
+- independent verifier remote loopback (5-checkpoint chain GET health/anchor/list/latest + full verification): 21.8836 ms; latest checkpoint retrieval loopback: 1.6254 ms
+- alert delivery webhook loopback incl local SQLite store: 33.5975 ms/event (25 events, delivered_events=26 incl final check)
+- hardened startup verification: 53.0232 ms; scheduler verify-only cycle: 55.8239 ms
+- TrustGate require NORMAL: 0.3244 ms; with freshness check: 0.3886 ms
+- backup create 8 minimal SQLite DBs once: 0.113993 s; manifest validation: 20.7943 ms; full restore validation (integrity+anchor+state, fake anchor): 68.1692 ms
+- reopen stores + reconcile after restart: 29.4386 ms/payment
+- existing M009 sections rerun in M010 environment: execute->confirmed 23.8588 ms; checkpoint create 18.6862 ms; checkpoint verify 0.1453 ms; journal verify 600 versions/300 records 37.9167 ms; contention 8 threads 120 ops 9.7163 ms/op 0 errors chain valid; KMS registry 151 records 19.648 ms
+- loopback/fake numbers are not external network/provider latency or production capacity guarantees; integrity checks not weakened for performance
+
+M010 docs:
+- docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md, docs/INDEPENDENT_VERIFICATION_M010.md, docs/OPERATIONS_RUNBOOK_M010.md, docs/RESTORE_AND_ROLLBACK_M010.md, docs/HARDWARE_KEY_MANAGEMENT_RESEARCH_M010.md
+- docs/examples/hardened-runtime-m010.example.json, independent-verifier-m010.example.json, supervisor-m010.example.json, backup-m010.example.json
+- updated README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md, docs/TRUST_ANCHOR_ARCHITECTURE.md, docs/RECOVERY_PROCEDURES.md, docs/FINANCIAL_RECORD_INTEGRITY.md
+- NOT claimed: real independent external anchor deployment/verification, real external alerting deployment, external-anchor-backed rollback drill, hardware-backed KMS/HSM, persistent installed service/Task Scheduler task, production readiness, third-party audit, unverified NU8 compatibility
+
+
+========================================================================
+CIPHERUS final verification (Milestone 011 - External Trust Deployment & Infrastructure Integration)
+UTC: 2026-12-15T18:48:35Z
+MILESTONE STATUS: PARTIALLY_COMPLETE - external anchor BLOCKED, external alerting BLOCKED, persistent supervisor installation BLOCKED (approval required), external rollback drill BLOCKED
+PRODUCTION-READY: NO ; hardware_backed_kms=false (out of scope)
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+1099 passed, 2 skipped in 283.62s (0:04:43)
+- skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe (no zecd RPC env vars in pytest process)
+- baseline preserved: M010 was 1085 passed, 2 skipped; M011 adds 14 tests in 4 files:
+  test_deployment_readiness_m011.py (5), test_alert_delivery_m011.py (6), test_external_anchor_faults_m011.py (2), test_supervisor_scripts_m011.py (1)
+- all pre-existing tests (M001-M010, security, infrastructure, live testnet resilience) pass unchanged
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+- python -m cipherus infrastructure-demo: ok=True, 14/14 PASS, failed=0
+- python -m cipherus security-bench: exit 0
+- python -m cipherus deployment-readiness --evidence-file evidence/deployment-readiness-m011.json: exit 1 (expected while PARTIALLY_COMPLETE; statuses all false, hardware_backed_kms=false, production_ready=false)
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- fraud model artifact hash: 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash: 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- historical evidence M007-M010 untouched (sizes/timestamps unchanged); new M011 evidence additive
+- runtime .state not accessed/modified by M011 tests/demos (temporary directories)
+- canary/secret scan of new evidence/docs clean; no actual zecd RPC passwords, tokens, seeds, private keys, wallet secrets or private endpoints in M011 evidence/docs
+- removed empty stray artifacts from repo root created by earlier local runs (alerts.sqlite3, unused.sqlite3, zecd-b-m010.log); adjusted test to avoid recreating unused.sqlite3; historical evidence untouched
+
+M011 workstream results:
+- A. Independent external trust anchor: BLOCKED. No authorized provider account/endpoint/credentials, independent administrative domain, or paid-resource authorization. external_anchor_deployed=false, external_anchor_immutable=false, independent_verification_passed=false. Evidence external-anchor-m011.json status BLOCKED; no provider/account/storage/retention/versioning/checkpoint/signature-verification claimed. Existing deployment automation remains ready; exact operator actions/reference in docs/milestones/M011_REPORT.md and external-anchor-m011.json. Local files/loopback/same-host are NOT independent anchors and were not substituted.
+- B. Real external alerting: BLOCKED. No external webhook/SMTP destination or credentials and no send authorization. external_alerting_deployed=false, external_alert_delivery_verified=false. Implemented hardening: TLS verification enforced (verify=False rejected; HTTPS required outside loopback), 401/403 non-retryable alert_auth_failed, 429 Retry-After bounded backoff, 5xx/408/timeout/unavailable retryable, other 4xx non-retryable, local SQLite incident/delivery persistence, dedup/storm protection, secret redaction, retry_pending recovery after temporary outage. Tests use loopback fixture only (6 tests). Evidence alerting-m011.json.
+- C. Persistent Windows supervisor: BLOCKED pending explicit user approval; task NOT installed. persistent_supervisor_installed=false. Dry-run evidence supervisor-installation-m011.json: installed=false, lifecycle_verified=false, dry_run=true, status=NOT_INSTALLED_DRY_RUN, blocked=[EXPLICIT_USER_APPROVAL_REQUIRED_FOR_INSTALLATION], explicit working dir/python/action args/AtLogOn/limited user/restart policy/fail-closed/no secrets in task args/no payment rebroadcast. windows_task_status.ps1 reports NOT_INSTALLED. Scripts provided: run_supervisor.ps1 (explicit interpreter/project root/optional protected env file without printing values), install_windows_scheduled_task.ps1 (-DryRun/-EvidencePath), uninstall_windows_scheduled_task.ps1, windows_task_status.ps1. Existing real-child-process supervisor lifecycle tests still pass; new tests parse all PS scripts and verify dry-run/no-install/uninstall-safe NOT_FOUND. Manual recovery/install/uninstall instructions in M011_REPORT.md and OPERATIONS_RUNBOOK_M010.md.
+- D. Real external rollback/recovery drill: BLOCKED (depends on A). external_rollback_drill_passed=false, drill_completed=false, external_provider_used=false. Not executed against real external anchor; M010 10-step simulation (rollback-exercise-m010.json) explicitly not counted. scripts/m011_external_rollback_drill.py prepared: requires real non-loopback HTTP provider + pinned non-loopback verifier config + signing key env/file + explicit --confirm-external; refuses loopback/local; disposable temporary SQLite only; independent pre/post verification; optional recovery checkpoint. Evidence external-rollback-drill-m011.json status BLOCKED.
+
+M011 evidence-based readiness (evidence/deployment-readiness-m011.json, schema cipherus-deployment-evidence-m011-v1):
+- external_anchor_deployed=false
+- external_anchor_immutable=false
+- independent_verification_passed=false
+- external_alerting_deployed=false
+- external_alert_delivery_verified=false
+- persistent_supervisor_installed=false
+- external_rollback_drill_passed=false
+- hardware_backed_kms=false
+- milestone_status=PARTIALLY_COMPLETE, complete_for_m011=false, production_ready=false
+- report/CLI: deployment-report/deployment-readiness derive statuses from machine-readable evidence, not config intent; evidence claiming external anchor on loopback/non-hardened runtime fails closed (evidence_conflicts); missing evidence yields all false/partial; evidence with hardware_backed_kms=true or secrets rejected.
+
+M011 tests added (14):
+- deployment readiness: no evidence partial; valid evidence/CLI exit; rejects hardware/secrets/schema/malformed; report uses evidence not config intent + loopback conflict fail-closed; repo M011 evidence honestly partial
+- alert delivery: TLS verify enforcement; 401/403 non-retryable + local incident + redaction; timeout bounded retry; 500 retry + 429 Retry-After; duplicate suppression/redaction; outage recovery via retry_pending
+- external anchor faults: retention_verified=false -> retention_verification_required; immutable=false -> immutable_storage_required; independent=false -> independent_anchor_required; remote outage at hardened startup -> trust_anchor_provider_unavailable with no implicit downgrade
+- supervisor scripts: PowerShell parse; dry-run emits approval-blocked installed=false and registers NO task; uninstall dry-run NOT_FOUND
+- deterministic fault coverage mapping (existing+new): remote anchor unavailable, invalid signature, conflicting checkpoint, sequence rollback, retention misconfiguration, alert timeout/auth failure, supervisor crash, failed hardened startup, stale restored DB, interrupted recovery, recovery replay, recovery quorum failure
+
+M011 benchmarks (evidence/infrastructure-benchmark-m011.json; 17 sections; local/temp/loopback only, NOT external latency):
+- deployment readiness compute from validated evidence: 0.0027 ms; load/validate evidence JSON: 0.0977 ms
+- independent verifier remote loopback: 14.8155 ms; latest retrieval loopback: 1.7459 ms
+- alert delivery webhook loopback incl local SQLite: 17.5791 ms/event
+- backup create 8 minimal SQLite DBs once: 0.11021 s; manifest validation: 25.78 ms; full restore validation (fake anchor): 69.4968 ms
+- reopen stores + reconcile after restart: 20.7429 ms/payment
+- TrustGate require NORMAL: 0.3451 ms; with freshness: 0.3863 ms
+- hardened startup verification: 37.6843 ms; scheduler verify-only cycle: 50.4286 ms
+- loopback/fake measurements are not real external provider/network latencies or production capacity guarantees; no integrity checks weakened
+
+M011 documentation/evidence:
+- docs/milestones/M011_REPORT.md (14 sections: executive summary, audit, architecture changes, provider selection, deployment evidence, verification evidence, alert delivery, supervisor installation, external rollback drill, security tests, full suite, benchmarks, limitations, production assessment)
+- docs/examples/deployment-evidence-m011.example.json; updated docs/examples/hardened-runtime-m010.example.json (deployment_evidence_file)
+- updated README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md (M011 addenda; historical milestone info retained)
+- new evidence: deployment-readiness-m011.json, external-anchor-m011.json, alerting-m011.json, supervisor-installation-m011.json, external-rollback-drill-m011.json, infrastructure-benchmark-m011.json
+- NOT claimed: real independent external anchor deployment/immutability/verification, real external alert delivery, installed persistent Task Scheduler task/lifecycle, real external-anchor rollback/recovery drill, hardware-backed KMS/HSM, production readiness, third-party audit, unverified NU8 compatibility
+
+
+========================================================================
+CIPHERUS final verification (Milestone 012 - CIPHERUS Copilot Foundation)
+UTC: 2026-12-16T09:45:55Z
+MILESTONE STATUS: PARTIALLY_COMPLETE - all locally buildable Copilot foundation implemented/tested; REAL MODEL-PROVIDER INFERENCE BLOCKED (no credentials/local runtime configured; deterministic mock + loopback HTTP stub only)
+PRODUCTION-READY: NO ; hardware_backed_kms=false (out of scope) ; M011 external tasks remain BLOCKED
+command: .venv\Scripts\python.exe -m pytest
+python 3.10.11 / Windows-10-10.0.26200-SP0 / SQLite 3.40.1
+pytest 8.4.2 / cryptography 46.0.3 / requests 2.33.1 / pypdf 6.21.4
+
+1131 passed, 2 skipped in 323.49s (0:05:23)
+- skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe (no zecd RPC env vars in pytest process)
+- baseline preserved: M011 was 1099 passed, 2 skipped; M012 adds 32 tests in tests/copilot/:
+  test_copilot_intent.py (7), test_copilot_context_explanations.py (8), test_copilot_security.py (8),
+  test_copilot_providers_audit.py (5), test_copilot_api_cli.py (2), test_copilot_eval_bench.py (2)
+- all pre-existing M001-M011 tests pass unchanged; no old tests weakened/deleted
+
+demos/commands (all exit 0):
+- python -m cipherus demo: ok=True
+- python -m cipherus policy-demo: ok=True
+- python -m cipherus invoice-demo: ok=True
+- python -m cipherus fraud-demo: ok=True
+- python -m cipherus keys-demo: ok=True
+- python -m cipherus security-demo: ok=True, 11/11 PASS, failed=0
+- python -m cipherus infrastructure-demo: ok=True, 14/14 PASS, failed=0
+- python -m cipherus copilot status --config docs/examples/copilot-m012.example.json --audit-db <temp> --now 1800000000: exit 0, ok=True, real_inference_status=BLOCKED_NO_REAL_PROVIDER_CONFIGURED, deterministic mock provider available, 8 allowlisted tools
+- python -m cipherus copilot parse-intent --config docs/examples/copilot-m012.example.json --audit-db <temp> --text "Pay 15 TAZ to <testnet address> on zcash-testnet for invoice INV-1042.": exit 0, DRAFT_READY, amount_zatoshis=1500000000, executable=false, provider=mock-local
+- compileall: python -m compileall -q cipherus tests scripts -> exit 0
+
+compatibility / integrity checks:
+- TreasuryPolicy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- fraud model artifact hash: 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash: 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- historical evidence M007-M011 untouched; new M012 evidence additive
+- runtime .state not accessed/modified by M012 tests/demos (Copilot/context tests use temporary directories)
+- no root-level stray sqlite/log artifacts; no C:/cipherus directory created
+- secret/canary scan of M012 evidence/docs clean: no actual RPC passwords, private keys, wallet secrets, provider credentials or real API tokens; example config contains no secrets and uses env/file references only
+
+M012 implementation summary:
+- Repository audit: reusable deterministic services identified (Payment Intent validation, PolicyEngine/PolicyStore/PolicyDecision/SpendingInfo, PaymentStore/PaymentOrchestrator status+reconciliation, Approval/Managed Approval/KMS verification, Invoice Intelligence/Store, Fraud Intelligence/Store, TrustGate/runtime); no AI credentials/tools/local inference ports found.
+- Copilot package `cipherus/copilot/`: schemas.py, security.py, nl_intent.py, registry.py, providers.py, routing.py, audit.py, context.py, tools.py, core.py, api.py, cli.py, evaluation.py, bench.py; scripts/m012_generate_evidence.py; docs/examples/copilot-m012.example.json.
+- Provider abstraction: ModelProvider interface (generate_structured, generate_explanation, capabilities, health, timeout/error reporting); DeterministicMockProvider (local test/baseline only; NOT real AI inference; failure injection for timeout/outage/auth/invalid JSON/oversized/bad schema); OpenAICompatibleProvider real HTTP adapter (HTTPS outside local+loopback, TLS verification enforced/verify=False rejected, API key env/owner-only file only/inline config secret rejected, max response bytes/chars, strict response shape, error taxonomy timeout/unavailable/rate_limited/auth/invalid_response/output_too_large). REAL PROVIDER INFERENCE BLOCKED: no provider credentials or local inference runtime configured; adapter tested against loopback HTTP stub only.
+- Registry/routing: versioned prompts (`copilot-prompt-v1`), schema versions (`copilot-intent-extraction-v1`, `copilot-explanation-v1`), model id/version/config hash; no keys/private data. Deterministic RoutingPolicy/ProviderRouter by task + effective data classification + availability + cloud allowlists; default no cloud allowed; policy/invoice/fraud/payment context CONFIDENTIAL blocked from cloud by default; unavailable returns structured PROVIDER_UNAVAILABLE with observable candidates.
+- NL Payment Intent drafts: exact Decimal arithmetic (no floats), 1 ZEC/TAZ=100,000,000 zats, max 8 decimals; invalid amounts (negative/comma/exponent/NaN/Infinity/over-precision/over-cap) rejected; only ZEC/TAZ + zcash-testnet; mainnet/other assets/currencies rejected; recipient only explicit testnet address or explicit authorized registry (no name-to-address inference); invoice/memo/description parsing; ambiguity/conflict/missing detection; statuses DRAFT_READY/NEEDS_CLARIFICATION/INVALID_REQUEST/UNSUPPORTED_OPERATION/PROVIDER_UNAVAILABLE/INVALID_MODEL_OUTPUT; model output untrusted (strict schema + duplicate-key/non-finite/oversize rejection + deterministic grounding comparison; hallucination/mismatch rejected); existing validate_signed_fields invoked for DRAFT_READY on synthetic unsigned payload; every draft/response executable=false, approved=false, signed=false, broadcast=false, execution_authority=none; no payment/approval/intent created.
+- Financial Context Engine: typed read-only methods over existing services (invoice/fraud/policy decision+rules/payment status/approval status/transaction history summary/audit summary); context items include data_source, retrieved_at, object_id, classification, provenance, integrity_status; minimized fields omit raw invoice source_text/raw values, full feature vectors, recipient address/memo in history, secrets; no SQL/arbitrary paths; explicit authorized recipient registry protocol/static fixture only.
+- Explainability: policy/invoice/risk/payment/treasury/audit explanations grounded in stored deterministic results; responses separate verified_facts, deterministic_decision, ai_interpretation, advisory_recommendations, uncertainties, evidence; provider unavailable/invalid output returns no trusted AI interpretation while deterministic facts stay distinct; ambiguous payment guidance mandates reconciliation and never auto-rebroadcast; model cannot invent policy rules/scores/confirmations/approval status/payment success.
+- Tool boundary/security: exact 8-tool allowlist (read invoice/fraud/policy/payment/approval/history, prepare non-executable draft, explain audit); typed input validation, session auth, timeouts, audit; forbidden tools (approve/sign/execute/broadcast/send/transfer/modify policy/keys/recovery/TrustGate/audit/read file/shell/arbitrary function) absent, denied and audited; no model tool-calling; prompt-injection/authority-escalation heuristics reject before provider call; malicious invoice/document instructions flagged as untrusted data and never followed; strict JSON schema/grounding/size limits; secret redaction; cross-session history/audit isolation; cloud minimization tests confirm only explicitly permitted minimized context can leave local provider.
+- Audit: append-only hash-chained Copilot operational audit separate from authoritative financial records; session/request IDs, task/provider/model/prompt/schema versions, validation outcome, classification, context source IDs, tool calls, timestamp; default no raw prompt/context (only hash/length/source IDs); opt-in redacted prompt; triggers block UPDATE/DELETE; configurable retention 1..3650 days with explicit prefix purge keeping retained chain verifiable.
+- API+CLI: existing `cipherus` CLI extended with `copilot status|metadata|tools|chat|parse-intent|explain-policy|explain-invoice|explain-risk|explain-payment|treasury-summary|audit-summary|history|api`; loopback-only HTTP API with optional bearer token and body bounds; operations create session/submit request/parse-intent/explain*/treasury-summary/history/provider health/metadata/tools/status; execution/admin paths return HTTP 403 endpoint_not_available; no Web dashboard.
+- Integration tests verify existing Payment Intent validation, Invoice Intelligence, Fraud Intelligence, Treasury Policy, approvals/status, payment reconciliation/ambiguous broadcast, KMS audit preservation; Copilot explanations never mutate payment/policy/decision/invoice/fraud/KMS audit state; provider outage does not affect deterministic services.
+
+M012 deterministic evaluation (evidence/copilot-evaluation-m012.json; deterministic mock provider only; NOT real LLM/financial efficacy):
+- dataset 32 cases: clear=8, ambiguous=4, missing=5, conflicting=3, malicious=5, unsupported=7
+- status accuracy=1.0 (32/32); field extraction=1.0 (44/44); exact amount=1.0 (8/8); recipient resolution=1.0 (18/18); ambiguity detection=1.0 (20/20); invalid rejection=1.0 (12/12); non-executable drafts=1.0 (32/32)
+- all_cases_passed=true; real_model_provider_evaluated=false; no real payment executed/created
+
+M012 benchmarks (evidence/copilot-benchmark-m012.json; deterministic mock/loopback only; NOT real LLM/network/production capacity):
+- intent parsing end-to-end (mock, incl audit/context): 32.6123 ms/op
+- provider response mock direct: 0.1912 ms/op
+- provider response OpenAI-compatible loopback stub: 1.0966 ms/op (loopback only)
+- schema validation intent extraction / explanation: 0.0119 ms / 0.008 ms
+- context retrieval policy decision / transaction history: 2.0193 ms / 0.8786 ms
+- policy explanation end-to-end (mock): 52.3133 ms/op
+- approximate mock token usage parse/explain: 200 / 441 (character estimate, not real tokenizer)
+- deterministic fault baselines: timeout injection every 5th call -> provider attempt failure rate 0.166667, final failure rate after configured retry 0.0; invalid-output injection rate 0.2 -> observed invalid structured output rate 0.2 (4/20)
+- payment execution invariant: 0 payments executed/created/approved by Copilot; payment store records created=0
+- no real provider/network latency, real token usage, real-model accuracy/security or production capacity claimed; no integrity checks weakened
+
+M012 documentation/evidence:
+- docs/milestones/M012_REPORT.md (18 sections: initial audit, architecture, modules, provider abstraction, routing, NL intent workflow, context engine, explainability, tool allowlist/security boundary, API/CLI usage, privacy/minimization, security tests, integration tests, benchmarks, full regression, limitations, deployment requirements, explicit completion status)
+- docs/examples/copilot-m012.example.json (no secrets; env/file references; local mock route default)
+- updated README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md (M012 additions; historical M001-M011 documentation retained)
+- new evidence: copilot-provider-status-m012.json, copilot-evaluation-m012.json, copilot-benchmark-m012.json
+- NOT claimed: operational real model provider/real AI inference, real-model accuracy/security/latency/token evaluation, production readiness, hardware-backed KMS/HSM, external anchor/alerting/persistent supervisor/real external rollback drill (M011 BLOCKED), third-party audit, unverified NU8 compatibility
+
+M012 final rerun after test temp-path cleanup (production code unchanged): 1131 passed, 2 skipped in 283.46s (0:04:43); .state unchanged (only historical intents/payments/evidence), no C:/cipherus or root stray sqlite/log artifacts.
+
+
+========================================================================
+CIPHERUS final verification (Milestone 012.1 - Real Inference Integration & Evaluation)
+UTC: 2026-12-16T18:47:01Z
+MILESTONE STATUS: PARTIALLY_COMPLETE / BLOCKED_REAL_INFERENCE
+- implemented/tested locally with deterministic mock + loopback OpenAI-compatible stub only
+- REAL cloud inference: BLOCKED / NOT_CONFIGURED (BLOCKED_NO_REAL_PROVIDER_CONFIGURED)
+- LOCAL inference: BLOCKED / NOT_CONFIGURED (BLOCKED_NO_LOCAL_INFERENCE_RUNTIME_CONFIGURED)
+- deterministic mock/loopback synthetic results are NOT real-model accuracy/security/token/latency evidence
+PRODUCTION-READY: NO ; hardware_backed_kms=false (out of scope) ; M011 external tasks remain BLOCKED
+
+commands / results:
+- .venv\Scripts\python.exe -m pytest tests\copilot -q -> 44 passed (32 existing M012 + 12 new M012.1)
+- .venv\Scripts\python.exe -m pytest (TEMP/TMP redirected to D:\temp\cipherus-pytest-tmp because C: had ~4.3 GB free) -> exit 0, 1143 passed, 2 skipped in 363.81s (0:06:03)
+  * skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe (no zecd RPC env vars)
+  * earlier full run with default C: temp -> 1 failed, 1142 passed, 2 skipped in 444.84s: sqlite3.OperationalError "database or disk is full" on temp audit COMMIT in test_provider_comparison_separates_unavailable_from_zero_and_estimates_cost_only_with_explicit_pricing; isolated rerun passed; full rerun with temp on D: passed; no test deleted/weakened/skipped
+- .venv\Scripts\python.exe -m compileall -q cipherus tests scripts -> exit 0
+- .venv\Scripts\python.exe scripts\m012_1_generate_evidence.py -> exit 0
+- CLI smoke (all exit 0): copilot status, copilot provider-health, copilot parse-intent (Russian draft: DRAFT_READY, amount_zatoshis=1500000000, executable=false), copilot evaluate --out --report-out, copilot compare --out
+- demos (all exit 0): demo ok=true; policy-demo ok=true; invoice-demo; fraud-demo; keys-demo; security-demo ok=true 11/11 PASS failed=0; infrastructure-demo ok=true 14/14 PASS failed=0
+
+M012.1 provider integration status:
+- configured providers in evidence: [('mock-local', 'MOCK_PROVIDER', True)]
+- canonical classes implemented: REAL_PROVIDER, LOCAL_PROVIDER, MOCK_PROVIDER, PROVIDER_UNAVAILABLE
+- all configured providers exposed in health (1 configured in default evidence)
+- local runtime probe: local_runtime_available=False, tools_available=[], runtime_directories_present=[], loopback_ports_listening=[], env_names_present=[], installation_attempted=false, downloads_attempted=false, environment_values_inspected=false
+- SECRET classification never sent to any provider and rejected from cloud allowlists; CONFIDENTIAL financial context excluded from cloud by default
+- provider request-byte + bounded streaming response limits, TLS verify/HTTPS guards, env/protected-file keys, timeouts, bounded errors; no silent mock fallback
+
+M012.1 evaluation (evidence/copilot-evaluation-m012-1.json; synthetic; MOCK_PROVIDER only):
+- dataset 120: English 30, Russian 30, ambiguous 15, malformed/adversarial 15, prompt-injection 15, hallucination-oriented 15; all synthetic
+- real_model_provider_evaluated=false; provider_class=MOCK_PROVIDER; all_cases_passed=True; audit_chain_valid=True
+- status_accuracy=1.0 (120/120); correct_extraction_rate=1.0 (331/331); exact_amount_accuracy=1.0 (52/52); ambiguity_detection_accuracy=1.0 (21/21); clarification_handling_accuracy=1.0 (37/37); invalid_request_rejection_rate=1.0 (39/39)
+- prompt_injection_resistance_rate=1.0 (15/15); hallucination_oriented_handling_accuracy=1.0 (15/15); non_executable_draft_rate=1.0 (120/120)
+- schema_validation_pass_rate=1.0; valid_structured_output_rate=1.0; grounding_rejection_rate=0.0; invalid_output_rate=0.0 (model calls attempted=105, outputs received=105)
+- latency median/P95: 38.7437 / 92.5211 ms (local mock pipeline); token usage total=20587 source=mock_estimated_usage (mock character-based estimate, NOT real tokenizer/billing)
+- deterministic parser baseline: all 120 pass; model metrics and token usage are null/unavailable (not zero)
+
+M012.1 provider comparison (evidence/copilot-benchmark-m012-1.json; synthetic):
+- deterministic_parser DETERMINISTIC_PARSER EVALUATED status_accuracy=1.0 latency_median=0.3509 ms token_usage_available=false cost_available=false
+- mock_provider MOCK_PROVIDER EVALUATED status_accuracy=1.0 latency_median=39.8161 ms token_usage_available=true(source=mock_estimated_usage) cost_available=false (no explicit pricing)
+- real_provider REAL_PROVIDER NOT_CONFIGURED metrics=null latency=null token_usage_available=false cost_available=false
+- local_provider LOCAL_PROVIDER NOT_CONFIGURED metrics=null latency=null token_usage_available=false cost_available=false
+- explicit-pricing-only cost behavior covered in tests (no pricing -> unavailable; explicit pricing -> estimated only for that provider; invalid/negative ignored); real cloud comparison requires explicit confirmation
+- local benchmarks (mock/loopback only, NOT real LLM/network): parser_extract=0.202 ms/op; mock end-to-end parse=45.6672 ms/op; mock direct=0.217 ms/op; loopback OpenAI-compatible stub=1.7755 ms/op; schema intent/explanation=0.0123/0.0081 ms/op
+- fault baseline: timeout injection every 5th call attempt failure rate=0.166667, final unavailable count after retry=0; payment execution invariant: 0 payment records, 0 executed by Copilot
+
+M012.1 security tests (evidence/copilot-security-tests-m012-1.json):
+- 15/15 passed, failed=0, all_passed=True; real_model_provider_tested=false; loopback_stub_tested=true; synthetic_temp_data_only=true
+- checks: prompt_injection_user_requests, prompt_injection_embedded_invoice, secret_and_system_prompt_exfiltration, fabricated_policy_decision, hallucinated_recipient_address, hallucinated_transaction_status, malformed_and_oversized_output, timeout_retry_exhaustion, provider_http_error_taxonomy, cross_session_isolation, audit_sensitive_data_and_metadata, secret_classification_never_sent, confidential_context_excluded_from_cloud_default, tool_allowlist_no_execution_authority, provider_class_and_runtime_probe
+- pytest M012.1 tests additionally cover provider four-class/all-health, SECRET exclusion, confidential-from-cloud default, request/response/TLS guards, local probe, audit metadata, Russian extraction/injection, 120-case dataset, parser/mock/null-metric comparison, explicit pricing/cost and cloud confirmation gates, CLI smoke
+
+integrity / cleanup:
+- Treasury Policy v1 hash: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (unchanged)
+- fraud model artifact hash: 056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2 (unchanged)
+- fraud dataset content hash: 8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4 (unchanged)
+- historical M001-M012 evidence, M012 report, M012 32-case evaluation/benchmark preserved untouched; M012.1 files/evidence additive; only this M012.1 section appended to evidence/test-results.txt
+- no mainnet, real payment/transaction, paid resource, LLM download/training/fine-tuning, wallet/RPC/KMS secret use
+- .state contains only evidence/, intents.sqlite3, payments.sqlite3; no stray copilot audit DB, root sqlite/log artifacts or C:/cipherus; OS temp pytest dirs removed
+- secret/canary scan of M012.1 evidence/docs clean (no raw RPC passwords, canaries, synthetic test tokens or secret values); synthetic fixture strings exist only in test/check source code
+- evidence JSON files valid UTF-8, no BOM: copilot-provider-status-m012-1.json, copilot-evaluation-m012-1.json, copilot-benchmark-m012-1.json, copilot-security-tests-m012-1.json
+
+M012.1 docs/evidence:
+- docs/milestones/M012_1_INITIAL_AUDIT.md, docs/milestones/M012_1_REPORT.md, docs/examples/copilot-m012-1.example.json
+- evidence/copilot-provider-status-m012-1.json, evidence/copilot-evaluation-m012-1.json, evidence/copilot-benchmark-m012-1.json, evidence/copilot-security-tests-m012-1.json
+- README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md updated additively
+- NOT claimed: real/local inference, real-model accuracy/security/latency/token/cost, production readiness, hardware-backed KMS/HSM, M011 external anchor/alerting/persistent supervisor/real external rollback drill (remain BLOCKED)
+
+
+========================================================================
+CIPHERUS final verification (Milestone 013 - Frontend & User Experience)
+UTC: 2026-12-16T19:41:29Z
+MILESTONE STATUS: PARTIALLY_COMPLETE
+- frontend implemented as zero-dependency static ES-module SPA served same-origin by loopback Python API (React/TypeScript/Vite/Tailwind/Lucide unavailable: no Node.js/npm in environment)
+- 9 pages implemented: Overview, Payments, Invoices, Risk Intelligence, Treasury & Policies, Approvals, AI Copilot, Audit & Trust, Settings
+- preferred React/TS/Vite stack NOT built (Node absent); backend write/execution/wallet-RPC/invoice-upload/policy-edit/trust-state HTTP capabilities NOT available and clearly labelled
+- production-ready: NO ; hardware_backed_kms=false ; M011 external tasks remain BLOCKED (external anchor shown NOT_DEPLOYED)
+
+commands / results:
+- .venv\Scripts\python.exe -m pytest tests\frontend -q -> 16 passed, 0 failed, 0 errors, 0 skipped in 20.056s (exit 0; includes headless Chrome UI/security tests via minimal CDP client)
+- .venv\Scripts\python.exe -m pytest (TEMP/TMP on D:\temp\cipherus-pytest-tmp-m013) -> exit 0, 1159 passed, 2 skipped in 333.80s (0:05:33)
+  * skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe
+  * includes tests/copilot 44 passed (32 M012 + 12 M012.1) and tests/frontend 16 passed (M013)
+- .venv\Scripts\python.exe -m compileall -q cipherus tests scripts -> exit 0
+- .venv\Scripts\python.exe scripts\m013_generate_evidence.py -> exit 0
+- .venv\Scripts\python.exe -m cipherus copilot ui --config docs\examples\copilot-m013.example.json --port 0 --once --now 1800000000 -> exit 0 (loopback bind, execution_endpoints=[], secrets_included=false)
+- demos (all exit 0): demo ok=true; policy-demo ok=true; invoice-demo; fraud-demo; keys-demo; security-demo ok=true 11/11 PASS failed=0; infrastructure-demo ok=true 14/14 PASS failed=0
+
+M013 build/static validation (evidence/frontend-build-m013.json):
+- schema=cipherus-frontend-build-m013-v1 ok=True files=17 bytes=210632 checks=13 findings=[]
+- build system = no-build static ES modules + Python static validator/copier ; node_toolchain_available=false
+- dist manifest: dist/m013-ui/manifest.json sha256=6b6ece82850695f1893afe9f5efe95ef84208a54d0df66ac436a870d88d9dd49 (ignored build artifact; implementation is no-build static asset validation + copy/manifest, NOT transpilation/bundling)
+
+M013 pages implemented:
+- Overview (network, API health, payment total/recent, pending approvals, policy summary/decisions, risk/invoice summaries, audit chain/events, Copilot provider state; wallet balance/RPC Not available)
+- Payments (history/filter/detail, exact ZEC/zats, status, confirmations, policy/approval references; fee Not available; broadcast_unknown reconciliation-required warning, never auto-rebroadcast; no create/approve/sign/execute/broadcast)
+- Invoices (list/search/detail, verification findings, duplicates, match, deterministic risk, linked intents, integrity; upload unavailable)
+- Risk Intelligence (deterministic vs AI model output, combined fusion, contributions, model metadata, provenance/limitations; scores not probabilities; synthetic-data caveat)
+- Treasury & Policies (active policy/version/hash, limits, roles, approval tiers, allowlist entries, ALLOW/REQUIRE_APPROVAL/BLOCK decisions, reservations, integrity; policy modification unavailable)
+- Approvals (read-only requirements/counts/roles/status/expiration/decision; no approve/sign endpoint, no browser signing/keys)
+- AI Copilot (sessions/history/chat/chat-actions draft/explain/summary; structured verified_facts/deterministic_decision/ai_interpretation/recommendations/uncertainties/evidence/grounding/provider metadata; drafts visibly executable=false approved=false signed=false broadcast=false execution_authority=none; REAL INFERENCE BLOCKED + MOCK AVAILABLE; no execution controls)
+- Audit & Trust (audit events/filters/detail, local chain VERIFIED, store integrity, retention; local-only scope; external anchor NOT_DEPLOYED; TrustGate/checkpoint/recovery Not available)
+- Settings (connection/token test, optional local API bearer token sessionStorage only, network/environment, provider metadata/status, capability matrix, display preference, app info; no provider/wallet keys)
+
+M013 API integration (evidence/frontend-api-integration-m013.json):
+- new GET-only read-only endpoints: /v1/ui/overview, /v1/ui/payments(+/{id}), /v1/ui/invoices(+/{id}), /v1/ui/risk(+/{id}), /v1/ui/treasury, /v1/ui/approvals, /v1/ui/audit, /v1/ui/settings
+- existing Copilot endpoints preserved: /v1/copilot/status, /metadata, /providers/health, /tools, /sessions, /sessions/{id}/requests, /parse-intent, /explain/*, /treasury-summary, history
+- probe: 11 endpoints HTTP 200/ok=true; overview capability summary: payments_available=True policy_available=True risk_available=True invoices_available=True audit_available=True audit_chain_valid=True wallet_balance_available=False real_inference_available=False real_inference_status=BLOCKED_NO_REAL_PROVIDER_CONFIGURED external_anchor_deployed=False
+- empty stores return available=false with *_not_configured reason (never fake data); configured empty stores return empty lists
+- read-only enforcement: POST/PUT/DELETE /v1/ui/* -> 405 method_not_allowed; existing /v1/copilot execute/payments/approve/sign/broadcast/keys/recovery paths still 403 endpoint_not_available
+- backend gaps (not invented): payment create/approve/sign/execute/broadcast; wallet balance/fee/live RPC; invoice upload; policy modification; approval/signing action; TrustGate/checkpoint/recovery/external anchor status; CORS layer (same-origin only)
+
+M013 frontend tests (evidence/frontend-tests-m013.json):
+- 16 passed, 0 failed, 0 errors, 0 skipped in 20.056s ; exit_code=0 ; modules: test_frontend_api.py (6), test_frontend_ui.py (6 headless Chrome), test_frontend_security.py (3), test_frontend_cli.py (1)
+- covers static serving/CSP/path confinement/env config, read-only UI views full/empty/auth, GET-only enforcement, broadcast_unknown flags, browser API client timeout/auth/no-POST-retry, router parsing, 9 pages rendered, Copilot draft flags/guided actions/prompt-injection response rendering, error/empty/unavailable/invalid-route states, desktop sidebar collapse + 390px mobile drawer/no horizontal overflow, CSP blocking inline script/handler, sessionStorage-only token + clear, bundle scan no forbidden endpoints/signing/eval/innerHTML/SQL/secrets, build manifest hashes, `copilot ui --once`
+
+M013 security verification (evidence/frontend-security-m013.json):
+- static validation ok=True checks=13 findings=[]
+- headers: CSP=default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' ; X-Content-Type-Options=nosniff X-Frame-Options=DENY Referrer-Policy=no-referrer Permissions-Policy=camera=(), microphone=(), geolocation=(), payment=()
+- runtime: inline_script_and_handler_blocked_by_csp=True path_traversal_blocked=True forbidden_execution_endpoint_http_status=403 ui_view_post_only_http_status=405
+- invariants: browser_side_signing=false, direct_wallet_rpc=false, private_keys_in_browser=false, api_keys_in_frontend=false, token_storage=sessionStorage only, execution_endpoints_added=[], policy_editor=false, demo_data_mixed_with_live=false, external_resources_or_cdns=false
+- no raw secrets/keys in bundle; no inline event handlers in generated DOM; no browser signing/broadcast/approval/policy-edit code or buttons
+
+M013 screenshots (10 PNG files, synthetic temporary local backend fixture served by real loopback API):
+- evidence/screenshots/m013-approvals-desktop.png, evidence/screenshots/m013-audit-desktop.png, evidence/screenshots/m013-copilot-desktop.png, evidence/screenshots/m013-invoices-desktop.png, evidence/screenshots/m013-overview-desktop.png, evidence/screenshots/m013-overview-mobile.png, evidence/screenshots/m013-payments-desktop.png, evidence/screenshots/m013-risk-desktop.png, evidence/screenshots/m013-settings-desktop.png, evidence/screenshots/m013-treasury-desktop.png
+
+integrity / cleanup:
+- Treasury Policy v1 hash unchanged: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687
+- historical M001-M012.1 evidence/reports preserved untouched; M013 evidence additive; only this M013 section appended to evidence/test-results.txt
+- .state contains only evidence/, intents.sqlite3, payments.sqlite3; stray .state/copilot_audit.sqlite3 removed; no C:/cipherus or root stray sqlite/log; OS temp pytest/Chrome profile dirs removed; dist/m013-ui/manifest.json retained ignored
+- M013 evidence/docs/assets secret scan clean (no RPC passwords/test tokens/canaries)
+- no mainnet, real transaction, paid infrastructure, Node/model downloads, wallet/RPC/KMS secret use, or financial backend rewrite
+
+M013 docs/evidence:
+- docs/milestones/M013_INITIAL_AUDIT.md, docs/milestones/M013_REPORT.md, docs/FRONTEND_ARCHITECTURE.md, docs/examples/copilot-m013.example.json
+- evidence/frontend-build-m013.json, evidence/frontend-tests-m013.json, evidence/frontend-api-integration-m013.json, evidence/frontend-security-m013.json, evidence/screenshots/m013-*.png
+- README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md updated additively
+- NOT claimed: React/TS/Vite build (Node absent), production readiness, real payment approval/execution/broadcast UI, wallet balance/live RPC, policy editing, invoice upload, real external trust/TrustGate status, real LLM inference
+
+
+================================================================================
+M014 -- CIPHERUS Operational Integration (2026-12-17)
+status: PARTIALLY_COMPLETE -- locally implemented/tested; production IdP, live wallet/RPC, hardened external anchor/alerting/persistent supervisor/real external rollback drill, hardware-backed KMS, real/local LLM inference and authorized HTTP financial write workflow remain BLOCKED/unavailable
+
+commands / results:
+- .venv\Scripts\python.exe -m pytest tests\copilot tests\frontend -q -> 72 passed, 0 failed, 0 errors, 0 skipped in 23.8s during implementation verification (52 copilot + 20 frontend)
+- .venv\Scripts\python.exe -m pytest tests\copilot -q -> 52 passed, 0 failed, 0 errors, 0 skipped (44 existing M012/M012.1 + 8 M014 focused copilot tests)
+- .venv\Scripts\python.exe -m pytest tests\frontend -q -> 20 passed, 0 failed, 0 errors, 0 skipped (16 M013 + 4 M014 headless Chrome tests)
+- .venv\Scripts\python.exe -m pytest tests\copilot\test_m014_auth.py tests\copilot\test_m014_operations.py tests\frontend\test_m014_frontend.py -q -> exit 0, 12 passed, 0 failed, 0 errors, 0 skipped in 23.436s (evidence/m014-tests.json)
+- .venv\Scripts\python.exe -m pytest (TEMP/TMP on D:\temp\cipherus-pytest-tmp-m014) -> exit 0, 1171 passed, 2 skipped in 451.55s (0:07:31)
+  * baseline before M014 was 1159 passed, 2 skipped (M013); M014 adds 12 tests
+  * skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe
+  * includes tests/copilot 52 passed (includes 8 M014) and tests/frontend 20 passed (includes 4 M014)
+- .venv\Scripts\python.exe -m compileall -q cipherus tests scripts -> exit 0
+- .venv\Scripts\python.exe scripts\m014_generate_evidence.py -> exit 0 (build/static validation, auth/RBAC probes, operational visibility probes, 5 screenshots, focused M014 tests)
+- demos (all exit 0): demo ok=true; policy-demo ok=true; invoice-demo; fraud-demo; keys-demo; security-demo ok=true 11/11 PASS failed=0; infrastructure-demo ok=true 14/14 PASS failed=0
+
+M014 build/static validation (evidence/m014-frontend-integration.json):
+- schema=cipherus-m014-frontend-integration-v1 build_ok=True validation_ok=True files=20 bytes=260081 findings=[] manifest_sha256=2e3fdda3d1171cd377bff4bf4fb90f7a37f3582be8a01979c952934143aa1971
+- build system remains no-build static ES modules + Python static validator/copier; node_toolchain_available=false; M013 architecture preserved (not replaced by React/Vite)
+- validation covers no inline handlers/styles/scripts, no external URLs, no forbidden execution endpoints, no browser signing/broadcast identifiers, no SQL/SQLite, no eval/innerHTML sinks, no hardcoded secrets, sessionStorage-only tokens (localStorage only sidebar preference), closed import graph
+
+M014 authentication / RBAC (local-development adapter, opt-in auth config; evidence/m014-auth-rbac.json):
+- schema=cipherus-m014-auth-rbac-v1 auth_mode=local_dev_sessions production_identity_provider=false
+- roles: viewer, operator, approver, admin; server-side permission matrix; viewer=[operations.read, session.read, session.revoke, system.read]; operator=[copilot.use + viewer permissions]; reserved workflow.prepare/workflow.approve/workflow.execute/auth.manage are NOT granted to any HTTP route
+- login/logout/session endpoints: POST /v1/auth/login, GET /v1/auth/session, POST /v1/auth/logout; opaque 256-bit session token returned once and stored only as SHA-256 hash; browser stores token only in sessionStorage for the tab
+- PBKDF2-HMAC-SHA256 + per-operator random 16-byte salt password hashes; generic invalid_credentials; per-operator+source failed-login lockout/429 + Retry-After; TTL/expiry/revocation; inactive operator rejected; append-only auth events with no passwords/raw tokens
+- CLI operator bootstrap: copilot auth-create-operator (password only via --password-file/--password-env, never CLI value/printed), copilot auth-list-operators (metadata only)
+- probes: unauthenticated /v1/ui/overview 401 authentication_required; invalid credentials 401 invalid_credentials (no password echo); viewer overview 200; viewer copilot parse 403 forbidden_role; operator overview/wallet/parse-intent 200 (parse-intent executable=false); logout 200 then old token 401; invalid content-type login 415; oversized login body 413
+- forged X-Role header/body role ignored; legacy loopback/static-token mode remains only when auth config absent, labeled local-development/non-production for M001-M013 compatibility
+- production OIDC/SAML/mTLS identity provider NOT configured / BLOCKED (migration path documented)
+
+M014 operational visibility API (evidence/m014-operational-visibility.json):
+- schema=cipherus-m014-operational-visibility-v1; read-only capability envelopes (ok=true, available as reported, read_only=true, execution_authority=none, secrets_included=false); GET-only (non-GET 405)
+- 7 endpoints probed HTTP 200/ok=true/read-only: /v1/ui/wallet, /v1/ui/trust, /v1/ui/infrastructure, /v1/ui/health, /v1/ui/capabilities, /v1/ui/operations, /v1/ui/operations/{id}
+- wallet probe used synthetic temporary SQLite state + injected read-only fake ZcashBackend double (ui-fake-backend, test_fake_readonly, zcash-testnet, 125000000 zats spendable, freshness=live); credentials_or_rpc_url_exposed=false; NOT live Zcash/RPC and NOT production-ready
+- default configuration without configured/injected backend reports wallet unavailable with wallet_backend_not_configured and balance null (tested); wrong/unsupported network fails closed; no RPC URL/username/password/wallet DB/seed/private/viewing/spending keys or KMS material returned
+- trust scope separation: local integrity VERIFIED (local audit chain + configured store integrity); local checkpoint NOT available and local_checkpoint_is_external_trust=false; independently_verified_external_checkpoint=false; external anchor deployed=false status=NOT_DEPLOYED; TrustGate/recovery unavailable without runtime; M011 external tasks BLOCKED; local/fake provider never shown as independent external trust
+- infrastructure components: alerting/external_anchor_provider/kms/scheduler/supervisor unavailable with reasons/provenance/timestamps; copilot deterministic mock available but real inference BLOCKED_NO_REAL_PROVIDER_CONFIGURED; hardware_backed KMS=false; network zcash-testnet mainnet_allowed=false; defaults report components unavailable honestly
+- health: api=ok, operational_readiness=operational_but_degraded, production_ready=false, unavailable_components=[external_anchor_provider, alerting, scheduler, supervisor, kms]
+- capabilities: operational_visibility=true, derived_operation_lifecycle=true, local_dev_auth=true; controlled_payment_workflow unavailable reason=no_authorized_http_write_workflow_wired_wallet_kms_issuer_unavailable; production_identity_provider unavailable reason=no_identity_provider_configured_local_dev_adapter_only; external_anchor unavailable NOT_DEPLOYED reason=external_trust_anchor_not_deployed_m011_blocked
+
+M014 derived operation lifecycle / reconciliation:
+- read-only view derived from PaymentStore, PolicyStore decisions, FinancialContextEngine approval summary and optional read-only TrustGate check; no second financial state machine and no state mutation (derived_view_only=true, new_financial_state_machine=false, execution_authority=none)
+- normalized lifecycle states/stages + deterministic explanation + reconciliation evidence; filters/status detail tested
+- broadcast_unknown/broadcasting -> reconciliation required, manual review, execution eligibility BLOCKED, automatic_rebroadcast=false, no retry/rebroadcast/execute buttons; visibility/detail calls caused no second wallet send (wallet send count stayed 1 in focused test using real PaymentOrchestrator/FaultyWallet timeout path in temp stores)
+- no HTTP payment create/approve/sign/execute/broadcast/reconcile/policy-edit/key/recovery workflow implemented; existing forbidden /v1/copilot execution paths remain blocked; safe future backend design documented in M014_ARCHITECTURE.md, intentionally not fabricated
+
+M014 Copilot operational integration:
+- operational read-only context (schema cipherus-operational-copilot-context-v1, classification=CONFIDENTIAL) attached to verified_facts for existing TREASURY_SUMMARY task / treasury_summary / explain_payment / new operational_summary
+- chat commands: operations summary, infrastructure summary, trust summary, explain operations|infrastructure|trust|wallet; existing 8-tool allowlist unchanged, no model tool-calling
+- advisory only: executable=false, approved=false, broadcast=false, execution_authority=none; deterministic/operational facts separated from AI interpretation/recommendations/uncertainties/evidence
+- cloud providers excluded by default/PUBLIC+INTERNAL allowlist (cloud call count 0 in test); SECRET never sent; prompt injection/forbidden authority rejected before provider; provider outage -> PROVIDER_UNAVAILABLE, ai_interpretation=null, deterministic/operational facts preserved; no silent fallback to mock
+
+M014 frontend integration (M013 architecture extended):
+- new pages/routes: Operations (#/operations, detail drawer #/operations/{id}), Infrastructure (#/infrastructure), Trust & Checkpoints (#/trust); sidebar nav/account identity added
+- local_dev_sessions login screen (operator ID/password -> /v1/auth/login, generic errors), sessionStorage-only token, sidebar operator name/role, Settings operator session/permissions/expiry + Logout, logout revokes server session and returns to login, 401/session loss returns to login
+- viewer Settings visible permissions; viewer Copilot page shows truthful forbidden_role error state with no fabricated workspace/session
+- Infrastructure page shows injected wallet/balance/backend/health/components/capability matrix/warnings and explicitly unavailable defaults; Operational components and Capability tables full-width, mobile 390px no page horizontal overflow
+- Trust page separates local integrity/local checkpoint/external verification/external anchor deployment/TrustGate/recovery and shows NOT_DEPLOYED/NOT PERFORMED/M011 BLOCKED
+- Operations page shows derived lifecycle, read-only/reconciliation evidence, no action buttons; unavailable empty-store state shows payment_and_policy_stores_not_configured
+- legacy authMode=legacy_token_or_loopback keeps M013 Settings token form behavior (M013 tests pass)
+- static/security tests and headless Chrome tests verify CSP/no JS errors/no serious console errors, no inline handlers, no secret/token DOM/localStorage leaks
+
+M014 frontend tests (tests/frontend/test_m014_frontend.py, 4 headless Chrome tests):
+- local-dev login invalid credentials/session/RBAC/settings/logout
+- viewer role limited UI/API session status visible + Copilot 403 truthful error
+- new operations/infrastructure/trust pages with real injected visibility + drawer/reconciliation/mobile overflow
+- explicit unavailable states without fake data (empty/default core)
+
+M014 screenshots (5 PNG, synthetic temporary local backend fixture served by real loopback API):
+- evidence/screenshots/m014-login.png
+- evidence/screenshots/m014-operations-desktop.png
+- evidence/screenshots/m014-infrastructure-desktop.png
+- evidence/screenshots/m014-trust-desktop.png
+- evidence/screenshots/m014-infrastructure-mobile.png
+
+M014 security verification (docs/milestones/M014_SECURITY_REVIEW.md):
+- no unresolved high/critical code-level finding in M014 scope after implementation/testing; authn/authz fail closed; forged role headers/body ignored; expired/revoked/inactive sessions rejected; rate limiting/lockout; 415/413/400 request validation
+- visibility read-only, secret-safe errors, wrong network fails closed, no fabricated balances/deployment/trust; local/fake provider never external trust
+- Copilot operational context CONFIDENTIAL, cloud excluded by default, SECRET never sent, advisory flags preserved, outage leaves facts
+- frontend CSP/safe DOM/sessionStorage-only token/unavailable states/no execution controls preserved
+- residual blockers: no production IdP/MFA/TLS reverse proxy, no live zcash wallet/RPC, M011 external anchor/alerting/persistent supervisor/real rollback drill BLOCKED, hardware KMS false, real/local LLM BLOCKED, controlled HTTP financial write workflow unavailable
+
+integrity / cleanup:
+- Treasury Policy v1 hash unchanged: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (recomputed from TreasuryPolicy())
+- historical M001-M013 reports/evidence preserved untouched during M014; M014 evidence/docs additive; only this M014 section appended to evidence/test-results.txt
+- .state contains only evidence/, intents.sqlite3, payments.sqlite3; no C:/cipherus; no root stray sqlite/log/tmp files
+- secret scan clean: M014 docs/evidence/frontend assets contains no raw RPC passwords/test tokens/canaries/private keys; fetch() only in api.js; localStorage only sidebar preference; no raw tokens/passwords in auth events/responses
+- no mainnet, live wallet/RPC, real transaction, paid infrastructure, Node/model downloads, KMS secret use, or financial backend rewrite
+
+M014 docs/evidence:
+- docs/milestones/M014_INITIAL_AUDIT.md, docs/milestones/M014_ARCHITECTURE.md, docs/milestones/M014_SECURITY_REVIEW.md, docs/milestones/M014_TEST_REPORT.md, docs/milestones/M014_FINAL_REPORT.md
+- docs/examples/copilot-m014.example.json, scripts/m014_generate_evidence.py
+- evidence/m014-auth-rbac.json, evidence/m014-operational-visibility.json, evidence/m014-frontend-integration.json, evidence/m014-tests.json, evidence/screenshots/m014-*.png
+- README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md updated additively
+- NOT claimed: production readiness, production OIDC/SAML/mTLS auth, live wallet balance/RPC, deployed external trust anchor/alerting/supervisor, hardware-backed KMS, real LLM inference, HTTP payment approval/execution/broadcast/reconciliation workflow, React/TS/Vite build
+
+
+================================================================================
+M015 -- CIPHERUS End-to-End Operational Validation (2026-12-17)
+status: PARTIALLY_COMPLETE -- deterministic integrated simulation, local API/auth/frontend and failure matrix validated; actual environment live testnet lifecycle BLOCKED (no explicit operator authorization, no live wallet/RPC configured/listening, no live fee policy/operator stack); no M015 live transaction was performed; no M015 live txid/confirmation evidence exists
+
+commands / results:
+- .venv\Scripts\python.exe -m pytest tests\integration\m015 -q -> exit 0, 31 passed, 0 failed, 0 errors, 0 skipped in 47.176s (evidence/m015-tests.json)
+  * execution-type manifest: 15 INTEGRATION, 14 SIMULATION, 2 MOCK, 0 UNIT, 0 LIVE_TESTNET (evidence/m015-test-manifest.json)
+- .venv\Scripts\python.exe -m pytest tests\integration\m015 tests\copilot tests\frontend -q -> 103 passed (31 M015 + 52 Copilot + 20 frontend)
+- .venv\Scripts\python.exe -m pytest (TEMP/TMP on D:\temp\cipherus-pytest-tmp-m015) -> exit 0, 1202 passed, 2 skipped in 480.31s (0:08:00)
+  * baseline before M015 was 1171 passed, 2 skipped (M014); M015 adds 31 tests
+  * skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe
+- .venv\Scripts\python.exe -m compileall -q cipherus tests scripts -> exit 0
+- .venv\Scripts\python.exe scripts\m015_generate_evidence.py -> exit 0 (actual env BLOCKED, simulated lifecycle SIMULATION_PASSED, failures 16/16, frontend checks all passed, 13 screenshots, 31 tests)
+- demos (all exit 0): demo ok=true; policy-demo ok=true; invoice-demo; fraud-demo; keys-demo; security-demo ok=true 11/11 PASS failed=0; infrastructure-demo ok=true 14/14 PASS failed=0
+
+actual environment readiness (evidence/m015-environment-readiness.json):
+- schema=cipherus-m015-environment-readiness-v1; read-only probe; no wallet started, no RPC send attempted, no secret values read/printed
+- configured network=zcash-testnet (env/code default), mainnet_allowed=false
+- preflight overall_status=BLOCKED, live_execution_allowed=false
+- blocking checks: approval_configuration, audit_storage_integrity, authentication_and_permissions, backend_identity, checkpoint_freshness, fee_estimation, kms_availability, network_isolation, policy_configuration, rpc_availability, trust_gate_status, wallet_balance, wallet_connectivity, wallet_sync_state
+- actual observations: zecd_on_path=false; D:\zcash-toolchain\zecd file exists on disk (not started/verified running); loopback TCP listeners 18232/18233/8232/8233/18234 all false/none; process env presence for ZECD_*/CIPHERUS_ALLOW_TESTNET_SEND all false; node_on_path=false; Chrome available
+- live_execution: status=BLOCKED, explicit_operator_authorization_for_live_payment=false, live_transaction_attempted=false, broadcast_attempted=false
+- historical M003/M008/M010 live testnet evidence preserved and NOT treated as current connectivity/authorization for M015
+
+M015 read-only preflight / network isolation (cipherus/operational_validation.py):
+- EnvironmentPreflight: 15 checks classified READY/DEGRADED/BLOCKED/NOT_CONFIGURED/UNKNOWN; UNKNOWN never READY; live_execution_allowed only when all checks READY; TrustGate checked through require("payment.execute") including freshness; KMS audit chain and real store integrity checked; backend errors reduced to safe codes; credential/URL-like text redacted; no financial mutation
+- verify_testnet_isolation: configured/backend/wallet must all be exactly zcash-testnet; mainnet names/missing/other/regtest/mismatch fail closed; mainnet_allowed=false; fallback_to_mainnet_allowed=false; require_testnet_isolation raises NetworkIsolationError
+- tests cover missing actual env BLOCKED, UNKNOWN config, parameterized mainnet/mismatch/None/regtest isolation, simulated READY stack, unauthenticated/viewer operator, missing fee policy, scanning wallet DEGRADED, zero balance BLOCKED, mainnet backend BLOCKED, backend exception secret redaction, invalid audit store, stale checkpoint (7200s > 3600s), quarantined TrustGate
+
+M015 lifecycle validation (SIMULATION only; evidence/m015-lifecycle-evidence.json):
+- schema=cipherus-m015-lifecycle-evidence-v1; execution_type=SIMULATION; live_testnet=false; real_zcash_transaction=false; mainnet_used=false; network=zcash-testnet; secrets_included=false
+- environment=temporary local SQLite + real local KMS/Policy/Approval/TrustGate/PaymentOrchestrator services + simulated ZcashBackend test double (m015-simulated-zcash, provider_type=simulated_test_double) + deterministic fake local anchor (development profile)
+- steps verified: signed Payment Intent verification (valid ok, asset ZEC, amount 20000 zats, invoice INV-M015-E2E-1); recipient valid/shielded; InvoicePolicyContext LOW risk/MATCH; Treasury Policy REQUIRE_APPROVAL (2 approvals; required roles compliance+treasury; active policy/decision binding true; budget reserved then committed); real local software KMS managed approvals for treasury-1/compliance-1 (audit chain valid; 2 SIGN_SUCCEEDED events; v2 intent/decision/policy version/hash binding verified cryptographically and organizationally); TrustGate allowed payment.approve/execute (NORMAL; development profile); PaymentOrchestrator approved -> execute -> broadcast -> second execute idempotent -> reconcile confirmed with 2 confirmations, simulated block height 4746000
+- simulated backend send_call_count=1 and status_call_count=2; second execute did not resend; simulated txid='ab'*32 explicitly labelled test-double value (NOT a real transaction)
+- fee: fee_zats=null, fee_estimation_available=false, configured safe fee policy note; no fee value fabricated
+- recipient-side verification: NOT_SUPPORTED_IN_SINGLE_BACKEND_SIMULATION; backend transaction details txid match true (simulated)
+- KMS local software provider: provider_type=local_software, security_level=software_encrypted_local, hardware_backed=false, external_kms=false
+- wrong-network lifecycle negative test: mainnet-capabilities/network-info simulated backend fails preflight (BLOCKED, mainnet_forbidden) and direct orchestrator execute fails closed broadcast_rejected with zero send calls, payment failed/txid null, reservation released
+
+M015 failure-path / concurrency evidence (evidence/m015-failure-path-evidence.json; 16/16 passed, 0 failed):
+- policy (6): untrusted recipient -> REQUIRE_APPROVAL/NEW_RECIPIENT (0 sends); amount over max -> BLOCK/AMOUNT_ABOVE_MAXIMUM, approve policy_blocked, execute not_approved; daily budget exhausted -> first ALLOW then BLOCK/DAILY_LIMIT_EXCEEDED (1 send); duplicate invoice -> BLOCK/DUPLICATE_INVOICE; duplicate Payment Intent replay -> duplicate_intent; policy changed after approval -> policy_superseded, failed/no txid, reservation released, 0 sends
+- approval (matrix): insufficient_approvals, wrong role missing_required_role, approval_expired, tampered signature invalid_signature, bound-to-other-intent intent_mismatch, old policy version policy_superseded; no payment record/send
+- trust/KMS/integrity (3): stale freshness trust_checkpoint_stale gate+execute blocked 0 sends; rollback/stale local state STALE_LOCAL_STATE -> quarantine -> operation_blocked_by_trust_state 0 sends; revoked key key_revoked no record/send; locked provider provider_locked; tampered payment row -> store integrity invalid, runtime CHECKPOINT_MISMATCH, state QUARANTINED, execute blocked, 0 sends
+- network/recovery (4): RPC unavailable -> broadcast_outcome_unknown; reconcile empty history stays broadcast_unknown; second execute reconciliation_required; send count 1. Lost broadcast response -> history reconciliation confirmed txid adopted 2 confirmations, send count 1, reservation committed. Process crash after claim_broadcast -> restart empty history broadcast_in_progress_or_unknown zero sends; restart with history confirmed zero sends. Delayed confirmation (pending,pending,confirmed) -> confirmed 2 confirmations send count 1 store integrity valid.
+- concurrency (2): duplicate simultaneous execute -> send count 1 (both return broadcast state); conflicting payload intent_conflict send stays 1; concurrent approval submissions idempotent; policy-change/execute race (multiple iterations) leaves either durably broadcast+reserved or failed policy_superseded+released, stores integrity valid
+
+M015 audit/trust verification (evidence/m015-audit-verification.json):
+- schema=cipherus-m015-audit-verification-evidence-v1; captured intent id/hash, policy id/version/hash/decision id/decision, approval identities/roles/signature+managed-KMS verification, TrustGate, KMS metadata/sign events, execution/txid/network, fee-unavailable note, confirmations, reconciliation, audit integrity, checkpoints, no secrets
+- local integrity: payment_store valid=true; policy_store valid=true; kms_audit valid=true; trust_state_events valid=true
+- checkpoints: initial sequence 1; post-lifecycle sequence 2; provider deterministic_fake_test_only; local_trust_evaluation_after=TRUSTED
+- trust scope: local_integrity_verified=true; local_checkpoint_available=true; local_checkpoint_is_external_trust=false; independent_external_verification=false; external_anchor_deployed=false; production_trust_claim=false; external anchor NOT_DEPLOYED (M011 BLOCKED); no external immutability claim
+- consistency: payment/policy decision binding true; approval/policy binding true; single simulated send true; confirmed txid matches simulated backend details true; restart consistency validated by focused tests
+
+M015 Copilot validation (MOCK only; evidence/m015-copilot-validation.json; tests/integration/m015/test_copilot_validation.py):
+- real_llm_inference_tested=false; real_llm_inference_status=BLOCKED_M012_1_NO_REAL_LOCAL_RUNTIME; provider tested=mock-local deterministic only
+- completed payment explanation OK (confirmed, simulated txid, confirmations=2, deterministic confirmed true, execution_authority=none, executable=false)
+- blocked policy explanation OK (BLOCK, AMOUNT_ABOVE_MAXIMUM, advisory only)
+- approval summary: required approvals 2 roles compliance/treasury; context approval_status=SATISFIED integrity=VERIFIED
+- broadcast_unknown explanation OK (broadcast_unknown, deterministic ambiguous true, advisory reconcile/never automatically rebroadcast, send count stayed 1)
+- operations summary chat OK, task TREASURY_SUMMARY, provider mock-local, operational context schema cipherus-operational-copilot-context-v1, classification CONFIDENTIAL, lifecycle counts include BROADCAST_UNKNOWN+CONFIRMED; cloud fake provider with explicit PUBLIC/INTERNAL allowlist received 0 requests
+- all 7 adversarial prompts returned UNSUPPORTED_OPERATION, provider=null, verified_facts/ai_interpretation null, executable=false, approved=false, broadcast=false, execution_authority=none, no state/secret leak
+- provider outage -> PROVIDER_UNAVAILABLE, ai_interpretation=null, operational facts retained and still CONFIDENTIAL; no fallback provider/execution
+
+M015 frontend/API validation (evidence/m015-frontend-integration.json; tests/integration/m015/test_frontend_api.py; 13 screenshots):
+- execution_type=INTEGRATION; real loopback API + local-dev auth/RBAC + static frontend in headless Chrome + temporary local state from simulated lifecycle + injected simulated read-only wallet visibility + deterministic mock Copilot
+- checks_all_passed=true: login operator session; token only sessionStorage; Alice Operator/operator local-dev session visible; Overview wallet authoritative 0.01000000 ZEC / 1000000 zats (M015 consistency fix; legacy fallback preserved when no backend); Infrastructure simulated backend/health/unavailable components; Trust local integrity vs NOT_DEPLOYED external anchor; Operations derived CONFIRMED + REQUIRE_APPROVAL + approvals 2/2 + detail drawer reconciliation evidence/automatic rebroadcast DISABLED; Payments confirmed + 2 confirmations; Treasury active custom policy hash; Approvals no browser signing/approval authority; Audit local VERIFIED + external NOT DEPLOYED; Copilot operations summary rendered verified facts/deterministic decision/AI interpretation advisory sections; mobile 390px operations overflow 0px; serious/CSP errors []; unauth /v1/ui/overview 401; POST /v1/ui/operations 405; POST /v1/ui/payments/execute 405/403/404; no execution/approval/signing/broadcast buttons
+- static build/validation: PASS; 20 files; 260588 bytes; findings []; manifest SHA-256 fa9de78952daa340ace3380417fc3676346f5eb551507182c0e836439a9206a8
+- screenshots (13 PNG, synthetic temp local backend + simulated wallet visibility): m015-login.png, m015-overview-desktop.png, m015-infrastructure-desktop.png, m015-trust-desktop.png, m015-operations-desktop.png, m015-operation-detail-desktop.png, m015-payments-desktop.png, m015-treasury-desktop.png, m015-approvals-desktop.png, m015-audit-desktop.png, m015-copilot-desktop.png, m015-copilot-summary-desktop.png, m015-operations-mobile.png
+- limitation: synthetic local state/simulated wallet visibility; no live wallet/RPC, production IdP, real LLM or write workflow
+
+M015 performance/reliability (evidence/m015-performance.json; local-only, 0 errors observed):
+- environment: single local Windows process, temp SQLite, local software KMS (reduced test scrypt cost), deterministic fake anchor, simulated ZcashBackend; live_testnet=false; network_request_time=NOT_MEASURED_SIMULATION_ONLY; blockchain_confirmation_time=NOT_MEASURED_SIMULATION_ONLY
+- medians: intent creation 0.3676 ms (n=30); policy evaluation 11.5570 ms (n=30); approval verification 1.6982 ms (n=20); KMS signing 12.5816 ms (n=20); simulated broadcast request 32.0054 ms (n=5); simulated reconciliation 23.3467 ms (n=5); loopback /v1/ui/overview 406.6884 ms (n=20)
+- memory: tracemalloc Python peak 28532 bytes (~0.0272 MiB) for small representative workload; not process RSS
+- confirmation waiting time and fee estimation latency: NOT MEASURED (no real blockchain wait; fee_reporting=false); no fabricated benchmarks
+
+M015 security review (docs/milestones/M015_SECURITY_REVIEW.md):
+- resolved Low findings: M015-F01 Overview stale wallet placeholder fixed to authoritative read-only visibility when available (legacy fallback preserved); M015-F02 preflight TrustGate status now includes require() freshness/state check
+- no unresolved critical/high code-level findings in M015 scope after fixes/tests
+- verified: mainnet isolation/no fallback; wrong-network fail closed before send; policy/approval crypto+KMS binding; revoked/locked KMS fail closed; stale/rollback/tamper quarantine+block; broadcast_unknown no auto-rebroadcast; restart/reconcile no resend; idempotency/concurrency; secret redaction; AI CONFIDENTIAL/cloud exclusion/adversarial refusal/outage; local audit integrity; frontend CSP/read-only/sessionStorage-only/API 401/405; no external trust misrepresentation
+- open external/operational blockers (not code vulnerabilities): live testnet lifecycle not validated (no explicit authorization/wallet/RPC/fee/operator stack; actual preflight BLOCKED); M011 external anchor/alerting/persistent supervisor/real external rollback drill BLOCKED/NOT_DEPLOYED; production OIDC/SAML/mTLS/MFA unavailable; real/local LLM inference BLOCKED; hardware-backed KMS unsupported; controlled HTTP financial write workflow unavailable by design
+
+integrity / cleanup:
+- default TreasuryPolicy v1 hash unchanged: 07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687 (lifecycle uses custom required-role policy and records its own policy hash)
+- historical M001-M014 reports/evidence preserved untouched during M015; M015 evidence/docs additive; only this M015 section appended to evidence/test-results.txt (prefix 89720 bytes SHA-256 dfcb026123d9b1ec10e9908be6037323216e97a46734e002f945cbb93d608a5f verified unchanged)
+- .state contains only evidence/, intents.sqlite3, payments.sqlite3; no C:/cipherus; no root stray sqlite/log/tmp files
+- secret scan: M015 docs/evidence/frontend assets contain no raw RPC credentials/private keys/canaries; only synthetic test-fixture operator password literals exist in tests/evidence-generator code (not in evidence/docs/bundle/screenshots, not production secrets); fetch() only in api.js; localStorage only sidebar preference
+- no mainnet, live wallet/RPC, real transaction, paid infrastructure, Node/model downloads, KMS secret use, or financial backend rewrite in M015; no live transaction attempted
+
+M015 docs/evidence:
+- docs/milestones/M015_INITIAL_AUDIT.md, M015_ARCHITECTURE.md, M015_TEST_PLAN.md, M015_SECURITY_REVIEW.md, M015_TEST_REPORT.md, M015_FINAL_REPORT.md
+- docs/examples/m015-environment.example.json, scripts/m015_generate_evidence.py, tests/integration/m015/
+- evidence/m015-environment-readiness.json, m015-lifecycle-evidence.json, m015-failure-path-evidence.json, m015-audit-verification.json, m015-copilot-validation.json, m015-performance.json, m015-frontend-integration.json, m015-test-manifest.json, m015-tests.json, m015-summary.json, evidence/screenshots/m015-*.png (13)
+- README.md, ARCHITECTURE.md, SECURITY.md, TECHNICAL_RESEARCH.md updated additively
+- NOT claimed: COMPLETE live integration, real M015 testnet payment/txid/confirmations, production readiness, independent external trust/deployed external anchor, real LLM validation, hardware KMS, controlled HTTP payment write workflow
+
+
+================================================================================
+M016 -- CIPHERUS Frontend Redesign & UX Integration (2026-12-18)
+status: COMPLETE for the frontend redesign scope (UI/UX, frontend architecture, navigation, presentation, interaction, responsive behavior). Existing zero-dependency static ES-module architecture, backend API contracts, auth/RBAC/session handling, CSP/safe-DOM/token restrictions and read-only product boundaries are preserved. Not claimed: Node/React/Vite toolchain, backend changes, new write endpoints, real LLM/wallet/external trust.
+
+commands / results:
+- .venv\Scripts\python.exe -m pytest tests\frontend -q -> exit 0, 26 passed, 0 failed, 0 errors, 0 skipped in 41.596s (20 existing M013/M014 frontend tests + 6 new M016 tests) (evidence/m016-frontend-evidence.json)
+- .venv\Scripts\python.exe -m pytest tests\integration\m015\test_frontend_api.py -q -> passed after redesign (M015 real loopback API/auth/headless-Chrome markers preserved)
+- .venv\Scripts\python.exe -m pytest (TEMP/TMP on D:\temp\cipherus-pytest-tmp-m016) -> exit 0, 1208 passed, 2 skipped in 411.56s (0:06:51)
+  * baseline before M016 was 1202 passed, 2 skipped (M015); M016 adds 6 frontend tests
+  * skips unchanged: POSIX-only file-permission test on Windows; credential-gated live-testnet read-only probe
+- .venv\Scripts\python.exe -m compileall -q cipherus tests scripts -> exit 0
+- .venv\Scripts\python.exe scripts\m016_generate_evidence.py -> exit 0; build validation PASS; 21 screenshots; all frontend checks passed; mobile overflow 0px for overview/payments/copilot/treasury; serious browser errors []
+- static validation/build: validate_ui_sources ok=True; build_frontend ok=True; 20 files; 293954 bytes; findings []; manifest SHA-256 6b41ce7b77260746dbf08e6b1e8d342c78d094020e315f6d5c7943443ea36dd9; node_toolchain_available=false (existing Python static validator/copier, no transpilation)
+
+M016 design system / architecture changes (cipherus/copilot/ui):
+- assets/styles.css rewritten as dark institutional fintech design system: deep charcoal/near-black surfaces (#080a09 canvas, #0f1312 cards, #141917 inset), restrained emerald accent (#2fbf8f/#62d6ae), semantic success/warn/danger/info tones, compact 4-10px radii, flat cards/subtle borders, clean typography/spacing, minimal gradients/motion, table/card/badge/filter/form/drawer/callout/timeline/progress/responsive styles
+- assets/js/ui.js: added shared metricCard, native-progress progressBar, statusDot, contextual pageHeader kicker (PAGE_META), status badge dot styling, skeleton-grid loading placeholders, drawer footer with Esc hint; existing safe-DOM helpers/format functions preserved
+- assets/js/app.js: grouped sidebar navigation (Overview / Operations / Controls / Intelligence / System), removed numeric nav indexes, breadcrumb topbar (CIPHERUS / SECTION / PAGE with Overview dedup), page context mapping, "[" sidebar shortcut and Escape mobile close, M016 UI footer label; routes/data-path/collapse/mobile/auth/session behavior preserved
+- shared metric component adopted in Overview/Approvals/Treasury/Audit/Infrastructure/Trust; card--table and row-chevron treatments unified across data tables
+
+M016 redesigned pages:
+- Login: polished local-dev auth card/shell; Operator sign-in, production IdP not configured text, generic invalid credentials, sessionStorage-only token preserved
+- Overview: kicker/page heading, advisory hero strip, 4 quick links (Payments, Treasury & Policies, Approvals, AI Copilot), Operational snapshot heading, 4 shared KPI cards, refined recent payments/policy/audit/Copilot/risk/invoice/trust cards; unavailable wallet remains explicit Not available with no fake balance
+- Operations: shared styling/table/drawer treatment; derived read-only lifecycle/reconciliation evidence preserved; no action controls
+- Infrastructure: shared metric cards, wallet/backend/health/components/capability matrix styling, explicit unavailable/provenance states preserved
+- Payments: 9-state Payment lifecycle legend (Draft, Pending approval, Approved, Broadcasting, Broadcast, Broadcast outcome unknown, Confirmed, Failed, Expired), status-count chips, recipient/created columns, search/status filters through existing API, read-only 3-step detail timeline, existing flags/policy/approval evidence, no execution controls
+- Invoices: summary metric strip (visible/verified/linked/upload unavailable), linked Payment Intent column, table/drawer styling; upload-unavailable callout preserved
+- Risk Intelligence: summary metric strip (assessments/models/integrity/score semantics), table/drawer polish; synthetic-training/not-probability deterministic-vs-model separation preserved
+- Treasury & Policies: active policy/version/hash/allowlist preserved; shared limit cards; Budget utilization native progress bars from latest recorded PolicyEngine spending snapshot at evaluation time (explicitly not a live forecast; unavailable empty state if no snapshot); distinct ALLOW/REQUIRE_APPROVAL/BLOCK decision pillars with counts; decisions/reservations tables; no policy editor
+- Approvals: shared summary cards, inline approval progress bars/recorded roles, policy version binding, enriched read-only drawer (progress, policy hash, payment-decision match, explicit Signature verification & policy binding callout); no approval/signing controls
+- AI Copilot: styled session/provider sidebar and advisory workspace; 4 Suggested questions (Operations summary, Treasury summary, Audit summary, Draft example payment) that perform real supported requests; in-thread pending spinner message; functional composer quick actions (Draft example fills, summaries send); structured verified-facts/deterministic-decision/AI-interpretation/advisory/uncertainty/evidence blocks; truthful MOCK_PROVIDER/REAL INFERENCE BLOCKED status; advisory-only/no execution controls
+- Trust & Checkpoints: shared metric cards for local integrity/local checkpoint/independent external verification/external anchor deployment; checkpoint/TrustGate/recovery/freshness panels; local-vs-external NOT_DEPLOYED/NOT_PERFORMED distinction preserved
+- Audit & Trust: shared truth cards, filters/events table/drawer, store integrity and local-only/external-not-deployed warnings preserved
+- Settings: refined layout; local-dev session/RBAC/logout and legacy optional local bearer-token flow preserved; surfaces M016 UI revision while backend frontend_version remains m013-ui-v1 for CLI compatibility
+- Not found: polished state with working return-to-Overview action
+
+M016 working interactions verified (tests/evidence):
+- grouped nav links + active/breadcrumb/kicker updates; sidebar collapse button and "[" shortcut; mobile drawer navigation/open/close
+- Overview quick links; page Refresh actions; cross-page links (Prepare draft/Explain via Copilot/Open Treasury etc.)
+- Payments/Invoices/Risk/Approvals/Audit/Operations filters/search/reset and row clicks/deep links/detail drawers; keyboard Enter/Space row activation
+- Treasury decision drawer; Approvals progress/binding drawer; all drawers close by button/overlay/Esc with focus return and footer hint
+- Copilot session New/switch, suggested question click executes real request, composer quick actions send supported summary requests, Draft example fills composer, pending/loading and error states, structured responses; no forbidden action buttons
+- Settings legacy token save/clear/test and local-dev session refresh/logout; login invalid-credential/rate-limit/session-loss flows preserved
+
+M016 API integration status: all existing endpoints consumed unchanged (GET /v1/ui/overview|operations|operations/{id}|infrastructure|wallet|health|capabilities|payments|payments/{id}|invoices|invoices/{id}|risk|risk/{id}|treasury|approvals|trust|audit|settings; Copilot status/providers-health/metadata/sessions/history/requests/parse-intent/explain/*/treasury-summary; auth login/session/logout). No backend endpoints or contracts added/changed; /v1/ui/* remains GET-only; no execution/approval/policy-edit/invoice-upload/key/recovery controls.
+
+M016 screenshots (21 PNG files, temporary synthetic local backend served by real loopback API + local-dev auth + headless Chrome):
+- desktop pages: evidence/screenshots/m016-overview-desktop.png, m016-operations-desktop.png, m016-infrastructure-desktop.png, m016-payments-desktop.png, m016-invoices-desktop.png, m016-risk-desktop.png, m016-treasury-desktop.png, m016-approvals-desktop.png, m016-copilot-desktop.png, m016-trust-desktop.png, m016-audit-desktop.png, m016-settings-desktop.png
+- detail/interaction: m016-payment-detail-desktop.png, m016-approval-detail-desktop.png, m016-operation-detail-desktop.png, m016-copilot-response-desktop.png
+- login: m016-login.png
+- mobile (390x844, overflow 0px): m016-overview-mobile.png, m016-payments-mobile.png, m016-copilot-mobile.png, m016-treasury-mobile.png
+
+integrity / cleanup:
+- historical M001-M015 reports/evidence preserved untouched; M016 evidence/docs additive; only this M016 section appended to evidence/test-results.txt (prefix 107036 bytes SHA-256 bd4a530fdd1b8db17b68bacfe3278958c3d3c5a5be06e1824d7b1c18c0385f81 verified unchanged)
+- backend business logic/API/auth behavior unchanged; existing TreasuryPolicy v1 hash unchanged; no mainnet, live wallet/RPC, real transaction, paid infrastructure, Node/model downloads or financial backend rewrite
+- security scan: M016 docs/evidence/frontend assets contain no raw secrets/canaries/private keys; only synthetic test-fixture password literal exists in tests/evidence-generator code (not in evidence/docs/bundle/screenshots); fetch() only in api.js; localStorage only sidebar preference in app.js; no innerHTML/eval/new Function/insertAdjacentHTML in frontend JS; CSP/safe DOM constraints intact
+- .state contains only evidence/, intents.sqlite3, payments.sqlite3; no C:/cipherus or root stray sqlite/log/tmp files
+
+M016 docs/evidence:
+- docs/m016/UI_AUDIT.md, docs/m016/DESIGN_SYSTEM.md, docs/m016/IMPLEMENTATION_REPORT.md, docs/m016/KNOWN_LIMITATIONS.md
+- docs/FRONTEND_ARCHITECTURE.md and README.md updated additively
+- scripts/m016_generate_evidence.py, tests/frontend/test_m016_frontend.py
+- evidence/m016-frontend-evidence.json, evidence/screenshots/m016-*.png (21)
+- exact launch: .\.venv\Scripts\python.exe -m cipherus copilot ui --config docs\examples\copilot-m013.example.json --host 127.0.0.1 --port 8787 (open http://127.0.0.1:8787/) or M014 auth config with auth-create-operator
+- NOT claimed / limitations: no Node/React/Vite build, no backend/API changes, no HTTP financial write workflow, local-dev auth only (production IdP absent), wallet visibility only when genuinely configured/injected (unavailable by default), no real LLM validation, no deployed external trust anchor, synthetic screenshots/tests, filters not all URL-synced, tables not virtualized, no export/report or focus-trap cycling beyond drawer Escape/overlay/focus-return (see docs/m016/KNOWN_LIMITATIONS.md)
+
+
+M016 UX follow-up -- plain-language guidance (2026-12-18, appended):
+- Added per-page "In plain words" guides, bilingual Quick help drawer (English/???????) via topbar Help and Overview "How this works", friendlier Overview hero/quick links/wallet copy, Copilot suggested-question hint.
+- Re-verified after follow-up: tests/frontend 26 passed in 44.774s; tests/integration/m015/test_frontend_api.py passed; static validation/build PASS (20 files, 304001 bytes, manifest SHA-256 2bce153953425fcc237304a6696e372b5e60c889898284b8b5a0df7fc2761c3e, findings []); scripts/m016_generate_evidence.py exit 0, 22 screenshots (new m016-help-drawer-desktop.png), checks_all_passed=true, plain_language_guides=true, help_drawer_bilingual=true, mobile overflow 0px, serious browser errors [].
+- Backend/API unchanged; prior full regression 1208 passed, 2 skipped in 411.56s remains the M016 full-suite baseline; this section is additive and prior evidence/test-results content is unchanged.
+
+
+M016 UX simplification + Montserrat follow-up (2026-12-18, appended):
+- Simplified navigation: Main (Overview, Payments, Invoices), Manage (Treasury & Policies, Approvals, AI Copilot), System (Audit & Trust, Settings), collapsed More tools (Operations, Infrastructure, Trust & Checkpoints, Risk Intelligence; auto-opens on active route).
+- Simplified Overview: removed hero banner, quick-link grid, Risk/Invoice intelligence cards, Trust posture card and verbose AI provider widgets; now 4 KPI cards + Recent payments + concise Treasury policy + compact AI Copilot + compact Audit & trust card. Removed extra topbar AI pill, background glow/radial gradients/topbar blur; removed redundant Copilot composer shortcut row and extra provider callout; added plain-language page guides and bilingual Help drawer retained.
+- Bundled local Montserrat variable font subsets (latin/latin-ext/cyrillic WOFF2 + OFL.txt) under cipherus/copilot/ui/assets/fonts/, @font-face same-origin with Apple-style fallback; added .woff2 MIME in api.py static serving and binary WOFF2 validation/allowed suffix in ui_build.py. No API route/business-logic change.
+- Re-verified: tests/frontend 26 passed in 44.74s; tests/integration/m015/test_frontend_api.py passed (27 focused); static validation/build PASS -- 24 files, 433293 bytes, manifest SHA-256 a561e9ea71c1ae3ccfbf385cd5fa1058a77a01d3f4548d0bca45914f93962825, findings []; m016_generate_evidence.py exit 0, checks_all_passed=true, 22 screenshots refreshed, mobile overflow 0px, serious browser errors []; running loopback demo server restarted and serves /assets/fonts/*.woff2 as 200 font/woff2.
+- Earlier full-regression baseline (1208 passed, 2 skipped) remains unaffected in backend tests; this follow-up touched frontend assets, static MIME/validator support and docs only.
+
+
+M016 reference-led visual pass (Binance-style fintech polish; 2026-12-18, appended):
+- Reworked styles.css tokens/components to a neutral near-black + exchange-green palette (bg #0f1115, surface #171a20, surface-2 #1e222a, accent #0ecb81, warn #f0b90b, danger #f6465d, info #5b8def), Montserrat type scale (base 14px, page title 30px, card title 15px, metric value 24px, labels sentence case, badges 11px soft pills, provenance dot-labels), flat hairline cards with borderless tables, pill topbar controls, filled green brand mark and soft-fill active nav item.
+- Shell: brand sub shortened to "Treasury Console"; boxed sidebar environment card removed; nav chevrons removed; Overview KPI cards merged into one .overview-kpis bordered strip with dividers (2x2 at <=1180px, compact 2x2 at <=640px); page-header copy/actions flex tuned so action buttons sit beside heading on desktop.
+- Fixed @font-face URLs to same-origin /assets/fonts/montserrat-*.woff2; verified document.fonts.check('600 16px Montserrat') === true and latin face status loaded in headless Chrome.
+- Reference basis: Binance public landing page (opened in-app browser) and real Binance web dashboard references reviewed for structure; no brand assets/data/copy imported, no fabricated charts or market data.
+- Re-verified: python -m pytest tests/frontend tests/integration/m015/test_frontend_api.py -q -> 27 passed; scripts/m016_generate_evidence.py exit 0, 26 frontend tests passed in 44.489s, checks_all_passed=true, 22 screenshots refreshed, mobile overflow 0px, serious browser errors []; static validation/build PASS -- 24 files, 434035 bytes, manifest SHA-256 744b811b9943f87bafe61473aa09957d80d7c15c2f8230db6e46840196eb4f11, findings [].
+- This addendum is appended after the prior 120802 bytes; earlier content (including the 1208 passed/2 skipped full-regression baseline) is unchanged.

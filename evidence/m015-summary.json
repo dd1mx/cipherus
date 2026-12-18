@@ -1,0 +1,73 @@
+{
+  "actual_environment_live_status": "BLOCKED",
+  "blockers": [
+    "no explicit authorization for live testnet payment",
+    "no live wallet/RPC configured or listening",
+    "no live fee estimator/fee policy verified",
+    "no production identity provider (local-dev auth only)",
+    "external anchor/alerting/persistent supervisor/real external rollback drill BLOCKED (M011)",
+    "real/local LLM inference BLOCKED (M012.1); mock-only Copilot validation",
+    "controlled HTTP financial write workflow unavailable by design"
+  ],
+  "evidence_generation_ok": true,
+  "failure_scenarios": {
+    "failed": [],
+    "passed": 16,
+    "total": 16
+  },
+  "files": [
+    "m015-environment-readiness.json",
+    "m015-lifecycle-evidence.json",
+    "m015-failure-path-evidence.json",
+    "m015-audit-verification.json",
+    "m015-copilot-validation.json",
+    "m015-performance.json",
+    "m015-frontend-integration.json",
+    "m015-test-manifest.json",
+    "m015-tests.json"
+  ],
+  "frontend_build": {
+    "bytes": 260588,
+    "files": 20,
+    "manifest_sha256": "fa9de78952daa340ace3380417fc3676346f5eb551507182c0e836439a9206a8",
+    "ok": true,
+    "validation_ok": true
+  },
+  "frontend_checks_all_passed": true,
+  "frontend_screenshots": [
+    "screenshots/m015-login.png",
+    "screenshots/m015-overview-desktop.png",
+    "screenshots/m015-infrastructure-desktop.png",
+    "screenshots/m015-trust-desktop.png",
+    "screenshots/m015-operations-desktop.png",
+    "screenshots/m015-operation-detail-desktop.png",
+    "screenshots/m015-payments-desktop.png",
+    "screenshots/m015-treasury-desktop.png",
+    "screenshots/m015-approvals-desktop.png",
+    "screenshots/m015-audit-desktop.png",
+    "screenshots/m015-copilot-desktop.png",
+    "screenshots/m015-copilot-summary-desktop.png",
+    "screenshots/m015-operations-mobile.png"
+  ],
+  "generated_at": 1800000000,
+  "live_execution_allowed": false,
+  "live_transaction_attempted": false,
+  "m015_tests": {
+    "exit_code": 0,
+    "manifest": "evidence/m015-test-manifest.json",
+    "summary": "31 passed, 0 failed, 0 errors, 0 skipped in 47.176s"
+  },
+  "milestone": "M015",
+  "not_claimed": [
+    "COMPLETE live integration",
+    "real testnet payment in M015",
+    "production readiness",
+    "external trust anchor deployed",
+    "real LLM validation"
+  ],
+  "performance_errors": 0,
+  "schema": "cipherus-m015-evidence-summary-v1",
+  "secrets_included": false,
+  "simulated_lifecycle_status": "SIMULATION_PASSED",
+  "status": "PARTIALLY_COMPLETE"
+}

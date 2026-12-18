@@ -1,0 +1,33 @@
+{
+  "blocked_reason": "No authorized existing cloud/object-storage account/credentials, external endpoint, separate administrative domain, or paid-resource authorization. Local file/loopback/second local directory are explicitly NOT independent anchors. No provider was deployed, no upload/immutability claim is made, and no checkpoint is recorded here.",
+  "checkpoint_publication": "NOT_PERFORMED",
+  "evidence_schema": "cipherus-external-anchor-evidence-m011-v1",
+  "external_anchor_deployed": false,
+  "external_anchor_immutable": false,
+  "generated_at": 1797359600,
+  "independent_read_only_verification": "NOT_PERFORMED",
+  "independent_verification_passed": false,
+  "milestone": "M011",
+  "operator_instructions_reference": "docs/milestones/M011_REPORT.md sections 4-6 and docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md checklist",
+  "provider_evaluation_reference": "docs/EXTERNAL_TRUST_DEPLOYMENT_M010.md and docs/milestones/M011_REPORT.md",
+  "provider_identity": null,
+  "provider_name": null,
+  "required_to_unblock": [
+    "Provide authorized existing external provider endpoint/account in an independent administrative domain (AWS S3 Object Lock Compliance + versioning, GCS Bucket Lock, Azure immutable Blob, B2/Wasabi Object Lock, or separately administered MinIO/S3-compatible service).",
+    "Provide protected paths/env names for write-only publish credential and separate read-only verification credential (never values in repository/chat).",
+    "Provide pinned provider_id, application_id, network, anchor_id, expected public key and token files for verifier/runtime configs.",
+    "Provide evidence of actual retention/Object Lock and versioning configuration and admin separation.",
+    "Authorize external changes and any provider costs explicitly."
+  ],
+  "retention_object_lock_configuration": null,
+  "secrets_included": false,
+  "simulation_not_counted": [
+    "M010 loopback HTTP stub tests",
+    "M010 simulated rollback exercise",
+    "local zecd testnet wallet tests do not constitute external anchor"
+  ],
+  "status": "BLOCKED",
+  "storage_location": null,
+  "verification_from_separate_trust_domain": "NOT_PERFORMED",
+  "versioning_configuration": null
+}

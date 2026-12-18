@@ -1,0 +1,258 @@
+{
+  "backend_gaps": [
+    "No HTTP endpoints for payment creation/approval/signing/execution/broadcast",
+    "No authorized wallet balance/live RPC status endpoint",
+    "No secure HTTP invoice ingestion/upload endpoint",
+    "No authorized policy modification HTTP workflow",
+    "No TrustGate/recovery/external checkpoint status endpoints wired into loopback API"
+  ],
+  "capabilities": [
+    {
+      "available": true,
+      "id": "copilot_chat_and_explanations",
+      "label": "Copilot chat, explanations and summaries",
+      "mode": "read_only_advisory"
+    },
+    {
+      "available": true,
+      "id": "payment_draft_preparation",
+      "label": "Prepare non-executable Payment Intent draft",
+      "mode": "draft_only"
+    },
+    {
+      "available": true,
+      "id": "payments_read",
+      "label": "Read payments/reconciliation state",
+      "mode": "read_only"
+    },
+    {
+      "available": false,
+      "id": "payment_creation_execution",
+      "label": "Create/approve/sign/execute/broadcast payments",
+      "reason": "no_execution_or_signing_http_endpoint"
+    },
+    {
+      "available": false,
+      "id": "wallet_balance_rpc",
+      "label": "Wallet balance / live RPC status",
+      "reason": "no_authorized_wallet_or_rpc_http_endpoint"
+    },
+    {
+      "available": true,
+      "id": "invoice_read",
+      "label": "Read invoice verification/duplicate/match/risk",
+      "mode": "read_only"
+    },
+    {
+      "available": false,
+      "id": "invoice_upload",
+      "label": "Upload/ingest invoices",
+      "reason": "no_invoice_ingestion_http_endpoint"
+    },
+    {
+      "available": true,
+      "id": "risk_read",
+      "label": "Read fraud assessments and model limitations",
+      "mode": "read_only"
+    },
+    {
+      "available": true,
+      "id": "treasury_read",
+      "label": "Read policies, decisions, reservations",
+      "mode": "read_only"
+    },
+    {
+      "available": false,
+      "id": "policy_modification",
+      "label": "Modify treasury policies",
+      "reason": "no_authorized_policy_edit_http_endpoint"
+    },
+    {
+      "available": true,
+      "id": "approvals_read",
+      "label": "Read approval requirements/counts/status",
+      "mode": "read_only"
+    },
+    {
+      "available": false,
+      "id": "approval_signing",
+      "label": "Approve/sign payments",
+      "reason": "no_approval_or_signing_http_endpoint"
+    },
+    {
+      "available": true,
+      "id": "audit_local",
+      "label": "Local Copilot audit hash-chain verification",
+      "mode": "local_verification_only"
+    },
+    {
+      "available": false,
+      "id": "external_anchor",
+      "label": "Independent external trust anchor",
+      "reason": "external_trust_anchor_not_deployed_m011_blocked"
+    },
+    {
+      "available": false,
+      "id": "trust_gate_status",
+      "label": "TrustGate status",
+      "reason": "trust_gate_not_wired_into_readonly_ui"
+    },
+    {
+      "available": false,
+      "id": "recovery",
+      "label": "Recovery operations/status",
+      "reason": "no_recovery_http_endpoint"
+    },
+    {
+      "available": false,
+      "id": "key_management",
+      "label": "Key rotation/revocation",
+      "reason": "no_key_management_http_endpoint"
+    }
+  ],
+  "endpoints": [
+    {
+      "available": true,
+      "capability": "overview",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/overview",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "payments",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/payments",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "invoices",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/invoices",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "risk",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/risk",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "treasury",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/treasury",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "approvals",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/approvals",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "audit",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/audit",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "settings",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/settings",
+      "read_only": true,
+      "reason": null,
+      "secrets_included": false
+    },
+    {
+      "capability": "copilot_status",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/copilot/status",
+      "read_only": null,
+      "secrets_included": false
+    },
+    {
+      "capability": "copilot_metadata",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/copilot/metadata",
+      "read_only": null,
+      "secrets_included": false
+    },
+    {
+      "capability": "copilot_health",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/copilot/providers/health",
+      "read_only": null,
+      "secrets_included": false
+    }
+  ],
+  "environment": "local_development",
+  "existing_copilot_routes_preserved": true,
+  "generated_at": 1797449564,
+  "network": "zcash-testnet",
+  "overview_capability_summary": {
+    "audit_available": true,
+    "audit_chain_valid": true,
+    "copilot_real_inference_available": false,
+    "copilot_real_inference_status": "BLOCKED_NO_REAL_PROVIDER_CONFIGURED",
+    "external_anchor_deployed": false,
+    "invoices_available": true,
+    "payments_available": true,
+    "payments_total": 1,
+    "policy_available": true,
+    "risk_available": true,
+    "wallet_balance_available": false
+  },
+  "read_only_ui_views": true,
+  "schema": "cipherus-frontend-api-integration-m013-v1",
+  "secrets_included": false,
+  "static_index": {
+    "content_security_policy_present": true,
+    "content_type": "text/html; charset=utf-8",
+    "http_status": 200,
+    "x_content_type_options": "nosniff"
+  },
+  "synthetic_fixture_only": true,
+  "ui_url": "http://127.0.0.1:59900/"
+}

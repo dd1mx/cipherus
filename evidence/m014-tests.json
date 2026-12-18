@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "classname": "tests.copilot.test_m014_auth",
+      "name": "test_auth_service_password_hashing_sessions_expiry_revocation_and_role_permissions",
+      "status": "passed",
+      "time": 0.208
+    },
+    {
+      "classname": "tests.copilot.test_m014_auth",
+      "name": "test_auth_rate_limiting_lockout_and_generic_failures",
+      "status": "passed",
+      "time": 0.24
+    },
+    {
+      "classname": "tests.copilot.test_m014_auth",
+      "name": "test_http_auth_login_session_rbac_logout_rate_limit_content_type_and_size",
+      "status": "passed",
+      "time": 3.214
+    },
+    {
+      "classname": "tests.copilot.test_m014_auth",
+      "name": "test_cli_auth_operator_bootstrap_uses_password_file_and_never_prints_secret",
+      "status": "passed",
+      "time": 0.39
+    },
+    {
+      "classname": "tests.copilot.test_m014_operations",
+      "name": "test_default_operational_visibility_is_truthfully_unavailable_and_never_fabricates",
+      "status": "passed",
+      "time": 1.837
+    },
+    {
+      "classname": "tests.copilot.test_m014_operations",
+      "name": "test_injected_real_components_wallet_balance_trust_gate_kms_alerting_and_provider_separation",
+      "status": "passed",
+      "time": 1.506
+    },
+    {
+      "classname": "tests.copilot.test_m014_operations",
+      "name": "test_operation_lifecycle_preserves_broadcast_unknown_reconciliation_without_auto_rebroadcast",
+      "status": "passed",
+      "time": 1.213
+    },
+    {
+      "classname": "tests.copilot.test_m014_operations",
+      "name": "test_operational_ui_endpoints_are_read_only_and_copilot_operational_context_is_advisory_and_confidential",
+      "status": "passed",
+      "time": 4.942
+    },
+    {
+      "classname": "tests.frontend.test_m014_frontend",
+      "name": "test_local_dev_login_invalid_credentials_session_rbac_ui_and_logout",
+      "status": "passed",
+      "time": 2.716
+    },
+    {
+      "classname": "tests.frontend.test_m014_frontend",
+      "name": "test_viewer_role_is_limited_in_frontend_and_api_session_status_visible",
+      "status": "passed",
+      "time": 1.676
+    },
+    {
+      "classname": "tests.frontend.test_m014_frontend",
+      "name": "test_new_operations_infrastructure_trust_pages_render_real_injected_visibility",
+      "status": "passed",
+      "time": 2.911
+    },
+    {
+      "classname": "tests.frontend.test_m014_frontend",
+      "name": "test_new_pages_show_explicit_unavailable_states_without_fake_data",
+      "status": "passed",
+      "time": 1.88
+    }
+  ],
+  "command": "python -m pytest tests/copilot/test_m014_auth.py tests/copilot/test_m014_operations.py tests/frontend/test_m014_frontend.py -q",
+  "duration_seconds": 23.436,
+  "exit_code": 0,
+  "generated_at": 1797526276,
+  "real_llm_inference_tested": false,
+  "schema": "cipherus-m014-tests-v1",
+  "secrets_included": false,
+  "summary": "12 passed, 0 failed, 0 errors, 0 skipped in 23.436s",
+  "synthetic_temp_data_only": true,
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 12
+  }
+}

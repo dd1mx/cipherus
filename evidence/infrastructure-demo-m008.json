@@ -1,0 +1,234 @@
+{
+  "ok": true,
+  "demo": "infrastructure-external-trust-layer",
+  "network": "none (deterministic fake backend; local development anchor; no real Zcash transaction)",
+  "fake_backend_only": true,
+  "trust_anchor_provider": "local_development_file_store",
+  "independent_trust_anchor": false,
+  "rollback_protected": false,
+  "steps": [
+    {
+      "step": "initialize_test_environment",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "workspace": "temporary",
+        "network": "zcash-testnet",
+        "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+        "local_anchor_provider": "local_development_file_store"
+      }
+    },
+    {
+      "step": "register_zcash_backend",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "backend_id": "fake-lab-zcash",
+        "provider_type": "fake_demo_only",
+        "network": "zcash-testnet",
+        "fake_only": true
+      }
+    },
+    {
+      "step": "backend_capabilities",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "supports_send": true,
+        "supports_shielded": true,
+        "supports_transparent": false,
+        "supports_orchard": true,
+        "supports_sapling": true,
+        "supports_ironwood": null,
+        "supports_memo": true,
+        "fee_reporting": false
+      }
+    },
+    {
+      "step": "create_financial_records",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "payment_status": "confirmed",
+        "reservation": "committed",
+        "invoice_record": "inv_06f665b3e8ec45b89be601a601983a03",
+        "fraud_assessment": "fa_8792748f62454c2ea7db685b99e307f1",
+        "policy_version": 1
+      }
+    },
+    {
+      "step": "record_integrity_evidence",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "valid": true,
+        "stores": {
+          "fraud": {
+            "valid": true,
+            "journal_entries": 1,
+            "head_hash": "64d4c1622d7fd2fe1e7d5d5cc15d159ccb5d08c24943ca31fac55b9385adead4"
+          },
+          "invoice": {
+            "valid": true,
+            "journal_entries": 1,
+            "head_hash": "322f9942d39edb33f452187e9f73aa1c7b96d996ac83818b97b897f39546d3bb"
+          },
+          "payments": {
+            "valid": true,
+            "journal_entries": 4,
+            "head_hash": "fc34661d97852e872300e421772010f687e21ff5bb41c419c924838dc339a3b6"
+          },
+          "policy": {
+            "valid": true,
+            "journal_entries": 4,
+            "head_hash": "e4d4245bf4fd0276c19d53bd2bf2e61e955268c0f9a0caaaf3dde8819b766280"
+          },
+          "keys": {
+            "valid": true,
+            "journal_entries": null,
+            "head_hash": "d9b1e21e0fc68124db0460944c68d0b410bbee1ffdb13582a0431ddedc941f0f"
+          }
+        }
+      }
+    },
+    {
+      "step": "create_trust_checkpoint",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "checkpoint_id": "cp_35024577b23980aa40b92baa",
+        "sequence": 1,
+        "audit_event_count": 22,
+        "audit_head_hash": "d9b1e21e0fc68124db0460944c68d0b410bbee1ffdb13582a0431ddedc941f0f",
+        "policy_version": 1,
+        "journal_heads": {
+          "fraud": {
+            "count": 1,
+            "head_hash": "64d4c1622d7fd2fe1e7d5d5cc15d159ccb5d08c24943ca31fac55b9385adead4"
+          },
+          "invoice": {
+            "count": 1,
+            "head_hash": "322f9942d39edb33f452187e9f73aa1c7b96d996ac83818b97b897f39546d3bb"
+          },
+          "payments": {
+            "count": 4,
+            "head_hash": "fc34661d97852e872300e421772010f687e21ff5bb41c419c924838dc339a3b6"
+          },
+          "policy": {
+            "count": 4,
+            "head_hash": "e4d4245bf4fd0276c19d53bd2bf2e61e955268c0f9a0caaaf3dde8819b766280"
+          }
+        },
+        "provider_independent": false
+      }
+    },
+    {
+      "step": "verify_checkpoint_and_chain",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "chain_valid": true,
+        "checkpoint_count": 2,
+        "latest_sequence": 2,
+        "latest_checkpoint_id": "cp_a4df620a725919b835251a82",
+        "trust_outcome": "TRUSTED"
+      }
+    },
+    {
+      "step": "modify_financial_record",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "target": "payments.amount_zatoshis",
+        "intent_id": "aa998876-8c75-432f-83ef-4de431d1e06a",
+        "note": "simulated direct SQLite modification"
+      }
+    },
+    {
+      "step": "detect_record_tampering",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "valid": false,
+        "payment_errors": [
+          "record_content_mismatch"
+        ]
+      }
+    },
+    {
+      "step": "restore_earlier_snapshot",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "restored_snapshot": "cp1",
+        "latest_anchor_checkpoint_sequence": 2
+      }
+    },
+    {
+      "step": "detect_rollback_with_trusted_checkpoint",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "outcome": "ROLLBACK_DETECTED",
+        "errors": [
+          "audit_rollback",
+          "journal_stale",
+          "journal_stale"
+        ],
+        "local_audit_count": 22,
+        "trusted_audit_count": 23
+      }
+    },
+    {
+      "step": "enter_quarantine",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "state": "QUARANTINED",
+        "gate_state": "QUARANTINED",
+        "payment_approval_error": "operation_blocked_by_trust_state",
+        "read_allowed": true
+      }
+    },
+    {
+      "step": "safe_recovery_with_explicit_authorization",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "begin_state": "RECOVERY_PENDING",
+        "recovered_state": "RECOVERED",
+        "final_state": "NORMAL",
+        "recovery_events": 4,
+        "recovery_log_valid": true,
+        "actor": "admin-primary",
+        "checkpoint_id": "cp_a4df620a725919b835251a82",
+        "post_recovery_payment": "confirmed"
+      }
+    },
+    {
+      "step": "verify_final_integrity_state",
+      "passed": true,
+      "status": "PASS",
+      "evidence": {
+        "records_valid": true,
+        "trust_outcome": "TRUSTED",
+        "checkpoint_chain_valid": true,
+        "uncheckpointed": {
+          "payments": {
+            "count": 4,
+            "head_hash": "a14bdf4f46d6a767e3385ee4cc48c021a1dc66eaa73b59a7f15f12102dfa3f47"
+          },
+          "policy": {
+            "count": 3,
+            "head_hash": "18ef46c8234bea12da78c4c1bf49c5cf5b4ebcadb48f0e05fc3f7200b003e084"
+          }
+        },
+        "local_anchor_independent": false,
+        "local_anchor_rollback_protected": false
+      }
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "total": 14
+}

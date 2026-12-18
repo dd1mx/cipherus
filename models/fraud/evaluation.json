@@ -1,0 +1,343 @@
+{
+  "artifact_sha256": "056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2",
+  "backend": "gradient_boosted_trees",
+  "backend_comparison_on_validation": [
+    {
+      "backend": "gradient_boosted_trees",
+      "fpr_cap_met": true,
+      "model_version": "fraud-gbt-v1",
+      "selected_threshold": 0.78,
+      "validation": {
+        "accuracy": 0.981618,
+        "confusion_matrix": {
+          "fn": 5,
+          "fp": 0,
+          "tn": 112,
+          "tp": 155
+        },
+        "difficult_benign": {
+          "count": 58,
+          "false_positive_rate": 0.0,
+          "false_positives": 0,
+          "mean_score": 0.165915
+        },
+        "f1": 0.984127,
+        "false_negative_rate": 0.03125,
+        "false_positive_rate": 0.0,
+        "per_class": {
+          "ANOMALOUS": {
+            "count": 40,
+            "flagged": 37,
+            "flagged_rate": 0.925,
+            "mean_score": 0.902018
+          },
+          "DUPLICATE": {
+            "count": 40,
+            "flagged": 40,
+            "flagged_rate": 1.0,
+            "mean_score": 0.978386
+          },
+          "MANIPULATED": {
+            "count": 40,
+            "flagged": 40,
+            "flagged_rate": 1.0,
+            "mean_score": 0.988997
+          },
+          "NORMAL": {
+            "count": 112,
+            "flagged": 0,
+            "flagged_rate": 0.0,
+            "mean_score": 0.107652
+          },
+          "SUSPICIOUS": {
+            "count": 40,
+            "flagged": 38,
+            "flagged_rate": 0.95,
+            "mean_score": 0.920301
+          }
+        },
+        "pr_auc": 0.998616,
+        "precision": 1.0,
+        "recall": 0.96875
+      }
+    },
+    {
+      "backend": "logistic_regression",
+      "fpr_cap_met": true,
+      "model_version": "fraud-logreg-v1",
+      "selected_threshold": 0.39,
+      "validation": {
+        "accuracy": 0.977941,
+        "confusion_matrix": {
+          "fn": 1,
+          "fp": 5,
+          "tn": 107,
+          "tp": 159
+        },
+        "difficult_benign": {
+          "count": 58,
+          "false_positive_rate": 0.086207,
+          "false_positives": 5,
+          "mean_score": 0.156931
+        },
+        "f1": 0.981481,
+        "false_negative_rate": 0.00625,
+        "false_positive_rate": 0.044643,
+        "per_class": {
+          "ANOMALOUS": {
+            "count": 40,
+            "flagged": 39,
+            "flagged_rate": 0.975,
+            "mean_score": 0.829118
+          },
+          "DUPLICATE": {
+            "count": 40,
+            "flagged": 40,
+            "flagged_rate": 1.0,
+            "mean_score": 0.902716
+          },
+          "MANIPULATED": {
+            "count": 40,
+            "flagged": 40,
+            "flagged_rate": 1.0,
+            "mean_score": 0.986188
+          },
+          "NORMAL": {
+            "count": 112,
+            "flagged": 5,
+            "flagged_rate": 0.044643,
+            "mean_score": 0.121861
+          },
+          "SUSPICIOUS": {
+            "count": 40,
+            "flagged": 40,
+            "flagged_rate": 1.0,
+            "mean_score": 0.871375
+          }
+        },
+        "pr_auc": 0.996482,
+        "precision": 0.969512,
+        "recall": 0.99375
+      }
+    }
+  ],
+  "coverage_gate": {
+    "indeterminate_rate": 0.064171,
+    "indeterminate_samples": 24,
+    "min_coverage": 0.55
+  },
+  "dataset_generation_params": {
+    "base_date": "2027-01-15",
+    "base_now": 1800000000,
+    "groups": 48,
+    "max_history_entries": 8,
+    "samples_per_group": 34,
+    "train_group_fraction": 0.6,
+    "validation_group_fraction": 0.17
+  },
+  "dataset_sha256": "8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4",
+  "dataset_version": "fraud-dataset-v1",
+  "decision_threshold": 0.78,
+  "false_negative_analysis": {
+    "count": 4,
+    "examples": [
+      {
+        "anomaly_tags": [
+          "invoice_frequency_spike"
+        ],
+        "group_id": "GRP-033",
+        "label": "ANOMALOUS",
+        "sample_id": "FRAUD-GRP-033-008",
+        "score": 0.621088
+      },
+      {
+        "anomaly_tags": [
+          "amount_elevation",
+          "new_recipient"
+        ],
+        "group_id": "GRP-015",
+        "label": "SUSPICIOUS",
+        "sample_id": "FRAUD-GRP-015-002",
+        "score": 0.740895
+      },
+      {
+        "anomaly_tags": [
+          "amount_elevation",
+          "new_recipient"
+        ],
+        "group_id": "GRP-035",
+        "label": "SUSPICIOUS",
+        "sample_id": "FRAUD-GRP-035-011",
+        "score": 0.740895
+      },
+      {
+        "anomaly_tags": [
+          "amount_elevation",
+          "new_recipient"
+        ],
+        "group_id": "GRP-034",
+        "label": "SUSPICIOUS",
+        "sample_id": "FRAUD-GRP-034-000",
+        "score": 0.772799
+      }
+    ]
+  },
+  "false_positive_analysis": {
+    "count": 2,
+    "difficult_benign_false_positives": 2,
+    "examples": [
+      {
+        "anomaly_tags": [
+          "benign_new_recipient"
+        ],
+        "difficult_benign": true,
+        "group_id": "GRP-015",
+        "label": "NORMAL",
+        "sample_id": "FRAUD-GRP-015-028",
+        "score": 0.886743
+      },
+      {
+        "anomaly_tags": [
+          "benign_large_amount"
+        ],
+        "difficult_benign": true,
+        "group_id": "GRP-041",
+        "label": "NORMAL",
+        "sample_id": "FRAUD-GRP-041-003",
+        "score": 0.782821
+      }
+    ]
+  },
+  "feature_schema_hash": "c0a8e45e77e4ca747dc505b043597494a9871872b10c112215eacdfa30f31825",
+  "feature_schema_version": "fraud-features-v1",
+  "metrics": {
+    "accuracy": 0.983957,
+    "confusion_matrix": {
+      "fn": 4,
+      "fp": 2,
+      "tn": 152,
+      "tp": 216
+    },
+    "difficult_benign": {
+      "count": 70,
+      "false_positive_rate": 0.028571,
+      "false_positives": 2,
+      "mean_score": 0.140602
+    },
+    "f1": 0.986301,
+    "false_negative_rate": 0.018182,
+    "false_positive_rate": 0.012987,
+    "negatives": 154,
+    "per_class": {
+      "ANOMALOUS": {
+        "count": 55,
+        "flagged": 54,
+        "flagged_rate": 0.981818,
+        "mean_score": 0.916538
+      },
+      "DUPLICATE": {
+        "count": 55,
+        "flagged": 55,
+        "flagged_rate": 1.0,
+        "mean_score": 0.979932
+      },
+      "MANIPULATED": {
+        "count": 55,
+        "flagged": 55,
+        "flagged_rate": 1.0,
+        "mean_score": 0.988883
+      },
+      "NORMAL": {
+        "count": 154,
+        "flagged": 2,
+        "flagged_rate": 0.012987,
+        "mean_score": 0.090982
+      },
+      "SUSPICIOUS": {
+        "count": 55,
+        "flagged": 52,
+        "flagged_rate": 0.945455,
+        "mean_score": 0.909017
+      }
+    },
+    "positives": 220,
+    "pr_auc": 0.999119,
+    "precision": 0.990826,
+    "recall": 0.981818,
+    "samples": 374,
+    "specificity": 0.987013,
+    "threshold": 0.78
+  },
+  "model_version": "fraud-gbt-v1",
+  "report_version": "fraud-evaluation-v1",
+  "split": "test",
+  "synthetic_only": true,
+  "test_groups": 11,
+  "thresholds": {
+    "critical": 0.97,
+    "high": 0.9,
+    "medium": 0.78,
+    "min_coverage": 0.55
+  },
+  "untouched_test_split": true,
+  "validation_metrics": {
+    "accuracy": 0.981618,
+    "confusion_matrix": {
+      "fn": 5,
+      "fp": 0,
+      "tn": 112,
+      "tp": 155
+    },
+    "difficult_benign": {
+      "count": 58,
+      "false_positive_rate": 0.0,
+      "false_positives": 0,
+      "mean_score": 0.165915
+    },
+    "f1": 0.984127,
+    "false_negative_rate": 0.03125,
+    "false_positive_rate": 0.0,
+    "fpr_cap_met": true,
+    "negatives": 112,
+    "per_class": {
+      "ANOMALOUS": {
+        "count": 40,
+        "flagged": 37,
+        "flagged_rate": 0.925,
+        "mean_score": 0.902018
+      },
+      "DUPLICATE": {
+        "count": 40,
+        "flagged": 40,
+        "flagged_rate": 1.0,
+        "mean_score": 0.978386
+      },
+      "MANIPULATED": {
+        "count": 40,
+        "flagged": 40,
+        "flagged_rate": 1.0,
+        "mean_score": 0.988997
+      },
+      "NORMAL": {
+        "count": 112,
+        "flagged": 0,
+        "flagged_rate": 0.0,
+        "mean_score": 0.107652
+      },
+      "SUSPICIOUS": {
+        "count": 40,
+        "flagged": 38,
+        "flagged_rate": 0.95,
+        "mean_score": 0.920301
+      }
+    },
+    "positives": 160,
+    "pr_auc": 0.998616,
+    "precision": 1.0,
+    "recall": 0.96875,
+    "samples": 272,
+    "selection": "max_f1_under_fpr_cap",
+    "specificity": 1.0,
+    "threshold": 0.78
+  }
+}

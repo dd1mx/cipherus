@@ -1,0 +1,118 @@
+{
+  "benchmark": "copilot-foundation-m012",
+  "environment": {
+    "implementation": "CPython",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "python": "3.10.11",
+    "sqlite": "3.40.1"
+  },
+  "generated_at": 1800000000,
+  "milestone": "M012",
+  "notes": [
+    "Synthetic deterministic benchmarks only; no claim of real LLM speed, real-world accuracy, fraud efficacy or production capacity.",
+    "Provider outage does not affect deterministic CIPHERUS financial services.",
+    "No mainnet, no real payment, no wallet RPC calls, no secrets in evidence."
+  ],
+  "ok": true,
+  "provider_evaluation": {
+    "note": "All Copilot benchmark timings use deterministic local mock or loopback HTTP stub; no real LLM/remote provider is configured or measured.",
+    "provider_type": "deterministic_mock",
+    "real_inference": false,
+    "real_provider_configured": false
+  },
+  "results": {
+    "context_retrieval_policy_decision": {
+      "iterations": 50,
+      "mean_ms_per_operation": 2.0193,
+      "median_total_seconds": 0.100967,
+      "ops_per_second": 495.21,
+      "repeats": 1
+    },
+    "context_retrieval_transaction_history": {
+      "iterations": 100,
+      "mean_ms_per_operation": 0.8786,
+      "median_total_seconds": 0.087855,
+      "ops_per_second": 1138.23,
+      "repeats": 2
+    },
+    "deterministic_fault_baselines": {
+      "final_provider_failure_rate_after_configured_retry": 0.0,
+      "final_provider_unavailable_count": 0,
+      "invalid_output_injection_rate": 0.2,
+      "invalid_structured_output_count": 4,
+      "note": "Rates are deterministic synthetic fault-injection baselines, not production failure rates.",
+      "observed_invalid_structured_output_rate": 0.2,
+      "provider_attempt_failure_rate": 0.166667,
+      "provider_attempt_failures_injected": 4,
+      "provider_calls_attempted": 24,
+      "timeout_injection_every_n_provider_calls": 5
+    },
+    "end_to_end_policy_explanation_mock": {
+      "iterations": 20,
+      "mean_ms_per_operation": 52.3133,
+      "median_total_seconds": 1.046267,
+      "ops_per_second": 19.12,
+      "repeats": 1
+    },
+    "intent_parsing_end_to_end_mock": {
+      "iterations": 30,
+      "mean_ms_per_operation": 32.6123,
+      "median_total_seconds": 0.97837,
+      "ops_per_second": 30.66,
+      "repeats": 1
+    },
+    "payment_execution_invariant": {
+      "copilot_created_approved_payment": false,
+      "copilot_executed_payments": 0,
+      "note": "Copilot workflows never call PaymentOrchestrator approve/execute or Zcash broadcast; drafts remain non-executable.",
+      "payments_store_record_count": 0
+    },
+    "provider_response_mock_direct": {
+      "iterations": 200,
+      "mean_ms_per_operation": 0.1912,
+      "median_total_seconds": 0.038247,
+      "ops_per_second": 5229.18,
+      "repeats": 3
+    },
+    "provider_response_openai_compatible_loopback_stub": {
+      "iterations": 30,
+      "loopback_requests_served": 31,
+      "mean_ms_per_operation": 1.0966,
+      "median_total_seconds": 0.032899,
+      "note": "Loopback HTTP stub only; not real provider/network latency.",
+      "ops_per_second": 911.89,
+      "provider_health": {
+        "available": true,
+        "checked_at": 1800000000,
+        "detail": null,
+        "local": true,
+        "provider_id": "loopback-openai-stub",
+        "uses_network": true
+      },
+      "repeats": 1
+    },
+    "schema_validation_explanation": {
+      "iterations": 2000,
+      "mean_ms_per_operation": 0.008,
+      "median_total_seconds": 0.015905,
+      "ops_per_second": 125746.62,
+      "repeats": 3
+    },
+    "schema_validation_intent_extraction": {
+      "iterations": 2000,
+      "mean_ms_per_operation": 0.0119,
+      "median_total_seconds": 0.023784,
+      "ops_per_second": 84090.14,
+      "repeats": 3
+    },
+    "token_usage": {
+      "note": "Deterministic mock usage estimates from character lengths; not a real tokenizer or billing measurement.",
+      "parse_intent_mock_approximate_total_tokens": 200,
+      "policy_explanation_mock_approximate_total_tokens": 441
+    }
+  },
+  "schema": "cipherus-copilot-benchmark-m012-v1",
+  "secrets_included": false
+}

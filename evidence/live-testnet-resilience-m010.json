@@ -1,0 +1,398 @@
+{
+  "environment": {
+    "blocks": 4748624,
+    "chain": "test",
+    "connections": 1,
+    "rpc_endpoints": {
+      "a": "http://127.0.0.1:18232/",
+      "b": "http://127.0.0.1:18233/"
+    },
+    "tip": 4748624,
+    "wallet_a_scanning": false,
+    "wallet_a_spendable_zats_before": 12230000,
+    "wallet_b_scanning": false,
+    "wallet_b_spendable_zats_before": 140000,
+    "zecd_subversion": "/zecd:0.12.0-rc2/",
+    "zecd_version": 1200
+  },
+  "executed_at": 1797356478,
+  "external_anchor_deployed": false,
+  "final_environment": {
+    "final_balance_snapshot_note": "Mature trusted/spendable balances queried after all final-run transactions confirmed (tip 4,748,647). Final-run wallet delta: 4 real payments of 10,000 zats each + 10,000 zats fee each = 80,000 zats spent by A; B received 40,000 zats.",
+    "live_payment_count": 4,
+    "live_payment_txids": [
+      "9049c35ad752343a0802da9c41323ee9805245caf35c2b90599db05eab68e532",
+      "15aa562dc18195d629c8e7bf8b29d14f9ac20a7a54a41b10c901f4b57afae36c",
+      "e349161b3cb9d240ffbc09adc3aae467b651142f2953cbdc8753d39dce27c5a6",
+      "11fac136db52c52f2b810a3bcc651c0348733efaac17bdd99dfb6a539b32b0b2"
+    ],
+    "wallet_a_spendable_zats_after": 12150000,
+    "wallet_a_spent_zats": 80000,
+    "wallet_b_received_zats": 40000,
+    "wallet_b_spendable_zats_after": 180000
+  },
+  "label": "Controlled Zcash testnet exercise. Scenarios 1-6 use real testnet zecd wallets; 5-6 pair the live wallet with a loopback HTTP anchor stub (simulated anchor, NOT external deployment). Scenarios 7-10 are deterministic simulations using loopback anchors/temporary state, clearly labeled simulated.",
+  "live_wallet_secrets_included": false,
+  "mainnet_used": false,
+  "milestone": "M010",
+  "network": "zcash-testnet",
+  "ok": true,
+  "prior_partial_run_transactions": {
+    "count": 9,
+    "note": "Controlled testnet resilience script was run four times while debugging script/rollback-exercise timing. Earlier attempts sent real testnet transactions before failing before evidence write; they are disclosed here for completeness. They are NOT counted in final_environment.live_payment_txids (final run only), but are included in the mature final wallet balances above. No mainnet funds and no wallet secrets involved.",
+    "outgoing_txids": [
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-2-1797355601",
+        "txid": "c6b76fe4d9985ec479824e74f643bda8dbb8dec382754b4d9120857bbeec3d16"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-3-1797355601",
+        "txid": "a144c9fb78892138603b00a40be32ab547b901c60bbad101c89c4cdf8cdbc164"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-2-1797355853",
+        "txid": "c977262b380ecd3b107547a73925abe04ce1df948adef6f7bfabe5f3862d6fd3"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-3-1797355853",
+        "txid": "56eca844ca5e3959b7a69f74217c3b9ee4eecb2c599ac68c664ca16d2214361d"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-4-1797355853",
+        "txid": "9440156b5daf8cb0f552cb102f05156915b9518e2818446dcc0f7ecf92d39676"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-2-1797356115",
+        "txid": "8af24e46e1944952119a24e69483ca20beda05d5b0be7a4fce563247b65d64b3"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-3-1797356115",
+        "txid": "da18b672dc8bcabd22eed86ac4bef152b18d70e65e6cbc8660f1db7e901d41d0"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-4-1797356115",
+        "txid": "46e65497882d61fcc38c1cac7cfefa78edc6bc0c90473d4906ac595d5c794933"
+      },
+      {
+        "amount_zats": 10000,
+        "memo": "INV-M010-LIVE-6-1797356115",
+        "txid": "7a09aeca18cc97078c19b50ea6e4660be5c7996141b6b61c94448ad0491e6e00"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "audit_evidence": {
+        "execute_error_code": "broadcast_outcome_unknown",
+        "memo_history_count": 0,
+        "reconcile_status": "broadcast_unknown",
+        "reconcile_txid": null,
+        "second_execute_code": "reconciliation_required",
+        "send_attempts": 1
+      },
+      "classification": "LIVE_TESTNET_WALLET_WITH_INJECTED_RPC_UNAVAILABLE_BEFORE_SEND",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "approved",
+      "name": "RPC unavailable before payment submission",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": "reserved",
+      "resulting_payment_state": "broadcast_unknown",
+      "scenario_id": "M010-LIVE-01",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "N/A",
+      "txid": null
+    },
+    {
+      "audit_evidence": {
+        "captured_txid": "9049c35ad752343a0802da9c41323ee9805245caf35c2b90599db05eab68e532",
+        "execute_error_code": "broadcast_outcome_unknown",
+        "initial_ambiguous_status": "broadcast_unknown",
+        "initial_ambiguous_txid": null,
+        "memo_history_count": 1,
+        "send_calls": 1
+      },
+      "classification": "LIVE_TESTNET_REAL_PAYMENT",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "approved",
+      "name": "RPC timeout during submission (lost response after broadcast)",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": "committed",
+      "resulting_payment_state": "confirmed",
+      "scenario_id": "M010-LIVE-02",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "N/A",
+      "txid": "9049c35ad752343a0802da9c41323ee9805245caf35c2b90599db05eab68e532"
+    },
+    {
+      "audit_evidence": {
+        "broadcast_marker_txid": "15aa562dc18195d629c8e7bf8b29d14f9ac20a7a54a41b10c901f4b57afae36c",
+        "child_pid": 9604,
+        "memo_history_count": 1,
+        "send_calls_after_restart": 0,
+        "status_after_kill": "broadcasting",
+        "txid_after_kill": null
+      },
+      "classification": "LIVE_TESTNET_REAL_PAYMENT_WITH_PROCESS_KILL",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "approved",
+      "name": "Application process restart during broadcasting (process killed mid-send)",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": "committed",
+      "resulting_payment_state": "confirmed",
+      "scenario_id": "M010-LIVE-03",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "N/A",
+      "txid": "15aa562dc18195d629c8e7bf8b29d14f9ac20a7a54a41b10c901f4b57afae36c"
+    },
+    {
+      "audit_evidence": {
+        "child_reconcile": {
+          "intent_id": "7731ac9b-85ae-4963-a253-e7421a6e0dc5",
+          "reservation": "committed",
+          "status": "confirmed",
+          "txid": "e349161b3cb9d240ffbc09adc3aae467b651142f2953cbdc8753d39dce27c5a6"
+        },
+        "memo_history_count": 1,
+        "send_calls_before_restart": 1,
+        "send_calls_total_parent": 1,
+        "status_before_restart": "broadcast",
+        "txid_before_restart": "e349161b3cb9d240ffbc09adc3aae467b651142f2953cbdc8753d39dce27c5a6"
+      },
+      "classification": "LIVE_TESTNET_REAL_PAYMENT_WITH_PROCESS_RESTART",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "approved->broadcast",
+      "name": "Application restart after broadcast before confirmation",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": "committed",
+      "resulting_payment_state": "confirmed",
+      "scenario_id": "M010-LIVE-04",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "N/A",
+      "txid": "e349161b3cb9d240ffbc09adc3aae467b651142f2953cbdc8753d39dce27c5a6"
+    },
+    {
+      "audit_evidence": {
+        "anchor_provider": "loopback_http_stub_SIMULATED_NOT_EXTERNAL",
+        "error_code": "trust_checkpoint_stale",
+        "external_anchor_deployed": false,
+        "memo_history_count": 0,
+        "send_calls": 0
+      },
+      "classification": "LIVE_TESTNET_WALLET_WITH_SIMULATED_LOOPBACK_ANCHOR_AND_HARDENED_GATE",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "intent_created",
+      "name": "Anchor unavailable before approval",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": null,
+      "resulting_payment_state": "no_payment_record",
+      "scenario_id": "M010-LIVE-05",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "NORMAL",
+      "txid": null
+    },
+    {
+      "audit_evidence": {
+        "anchor_provider": "loopback_http_stub_SIMULATED_NOT_EXTERNAL",
+        "blocked_error_code": "trust_checkpoint_stale",
+        "execution_verification": "TRUSTED",
+        "external_anchor_deployed": false,
+        "memo_history_count": 1,
+        "send_calls_total": 1,
+        "send_calls_while_blocked": 0,
+        "status_while_blocked": "approved",
+        "verification_after_restore": "TRUSTED"
+      },
+      "classification": "LIVE_TESTNET_REAL_PAYMENT_WITH_SIMULATED_LOOPBACK_ANCHOR_AND_HARDENED_GATE",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "approved",
+      "name": "Anchor unavailable before execution; restore -> executed once",
+      "ok": true,
+      "recovery_state": "N/A",
+      "reservation_state": "committed",
+      "resulting_payment_state": "confirmed",
+      "scenario_id": "M010-LIVE-06",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "NORMAL",
+      "txid": "11fac136db52c52f2b810a3bcc651c0348733efaac17bdd99dfb6a539b32b0b2"
+    },
+    {
+      "audit_evidence": {
+        "errors": [
+          {
+            "code": "checkpoint_regression",
+            "message": "presented checkpoint sequence 1 is older than the last trusted sequence 2"
+          }
+        ],
+        "evaluation_outcome": "ROLLBACK_DETECTED",
+        "external_anchor_deployed": false,
+        "live_funds_moved": false,
+        "newer_checkpoint_sequence_seen": 2,
+        "provider": "loopback_http_stub_SIMULATED_NOT_EXTERNAL",
+        "provider_latest_after_regression": 1,
+        "testnet_wallet_used_for_state": "fake deterministic StateEnvironment (no live wallet)"
+      },
+      "classification": "SIMULATED_LOOPBACK_ANCHOR_REGRESSION",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "unchanged_baseline",
+      "name": "Remote checkpoint rollback detected",
+      "ok": true,
+      "recovery_state": "not_started",
+      "reservation_state": "unchanged_no_payment",
+      "resulting_payment_state": "unchanged_no_payment",
+      "scenario_id": "M010-LIVE-07",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "ROLLBACK_DETECTED",
+      "txid": null
+    },
+    {
+      "audit_evidence": {
+        "exercise_steps": [
+          {
+            "automatic_financial_resume": false,
+            "name": "restore_old_backup",
+            "ok": true,
+            "restored_to_separate_dir": true,
+            "step": 3
+          },
+          {
+            "error": {
+              "code": "startup_trust_verification_failed",
+              "message": "hardened startup requires local state consistent with the trusted checkpoint; got STALE_LOCAL_STATE: local financial record journals are behind the trusted checkpoint"
+            },
+            "name": "hardened_startup_fails_closed",
+            "ok": true,
+            "step": 4
+          },
+          {
+            "evaluation_outcome": "STALE_LOCAL_STATE",
+            "name": "external_checkpoint_comparison",
+            "ok": true,
+            "remote_checkpoint_sequence": 2,
+            "restored_state_sequence": 1,
+            "step": 5
+          },
+          {
+            "name": "rollback_detection",
+            "ok": true,
+            "outcome": "STALE_LOCAL_STATE",
+            "restore_validation_valid": false,
+            "step": 6
+          },
+          {
+            "blocked_code": "operation_blocked_by_trust_state",
+            "name": "quarantine",
+            "ok": true,
+            "step": 7,
+            "trust_state": "QUARANTINED"
+          },
+          {
+            "gate_allows_payment_execute": false,
+            "gate_allows_read": true,
+            "name": "blocking_new_financial_execution",
+            "ok": true,
+            "read_only_allowed": true,
+            "step": 8
+          }
+        ],
+        "label": "SIMULATED (loopback anchor stub; not a real external anchor deployment)",
+        "live_funds_moved": false
+      },
+      "classification": "DETERMINISTIC_SIMULATION_WITH_LOOPBACK_ANCHOR_STUB",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "backup_at_checkpoint_1",
+      "name": "Database restore from older backup",
+      "ok": true,
+      "recovery_state": "quarantined_not_started",
+      "reservation_state": "preserved_no_new_reservation",
+      "resulting_payment_state": "old_backup_state_restored_to_separate_dir",
+      "scenario_id": "M010-LIVE-08",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "startup_failed_then_quarantined",
+      "txid": null
+    },
+    {
+      "audit_evidence": {
+        "exercise_step": {
+          "begin_approvals": 1,
+          "complete_approvals": 2,
+          "completion_verification_outcome": "TRUSTED",
+          "execution_log_valid": true,
+          "final_trust_state": "NORMAL",
+          "name": "interrupted_and_authorized_recovery",
+          "ok": true,
+          "post_interrupt_state": "RECOVERY_PENDING",
+          "quorum_distinct_admins": [
+            "admin-primary",
+            "admin-secondary"
+          ],
+          "recovery_events_valid": true,
+          "step": 9
+        },
+        "label": "SIMULATED (loopback anchor stub; not a real external anchor deployment)",
+        "live_funds_moved": false
+      },
+      "classification": "DETERMINISTIC_SIMULATION_WITH_LOOPBACK_ANCHOR_STUB",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "restored_old_backup_quarantined",
+      "name": "Interrupted recovery (begin -> restart -> two-admin completion/resume)",
+      "ok": true,
+      "recovery_state": "interrupted_after_begin_then_resumed",
+      "reservation_state": "preserved_existing_reservations",
+      "resulting_payment_state": "unchanged_during_recovery",
+      "scenario_id": "M010-LIVE-09",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "QUARANTINED->RECOVERY_PENDING->RECOVERED->NORMAL",
+      "txid": null
+    },
+    {
+      "audit_evidence": {
+        "exercise_step": {
+          "name": "successful_verification_and_resumption",
+          "ok": true,
+          "read_only_evidence_preserved": true,
+          "resumed_payment_status": "confirmed",
+          "resumed_payment_txid_recorded": true,
+          "step": 10,
+          "trust_state": "NORMAL"
+        },
+        "label": "SIMULATED (loopback anchor stub; not a real external anchor deployment)",
+        "live_funds_moved": false
+      },
+      "classification": "DETERMINISTIC_SIMULATION_WITH_LOOPBACK_ANCHOR_STUB",
+      "environment": "Windows 11 host, WSL2 Ubuntu zecd 0.12.0-rc2 wallet servers, loopback RPC, Zcash testnet",
+      "initial_payment_state": "recovered_pending_resume",
+      "name": "Successful recovery and subsequent payment execution",
+      "ok": true,
+      "recovery_state": "resumed_NORMAL",
+      "reservation_state": "committed",
+      "resulting_payment_state": "confirmed",
+      "scenario_id": "M010-LIVE-10",
+      "testnet_identity": "zcash-testnet",
+      "trust_state": "NORMAL",
+      "txid": null
+    }
+  ],
+  "schema": "cipherus-live-testnet-resilience-m010-v1",
+  "secrets_included": false,
+  "summary": {
+    "ambiguous_payments_rebroadcast_automatically": 0,
+    "live_testnet_wallet_scenarios": 6,
+    "passed_scenarios": 10,
+    "real_live_payments_broadcast": 4,
+    "simulated_scenarios": 4,
+    "total_scenarios": 10
+  }
+}

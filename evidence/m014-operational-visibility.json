@@ -1,0 +1,189 @@
+{
+  "capabilities": {
+    "controlled_payment_workflow": {
+      "available": false,
+      "id": "controlled_payment_workflow",
+      "label": "HTTP payment intent/policy/approval/execution/reconciliation workflow",
+      "reason": "no_authorized_http_write_workflow_wired_wallet_kms_issuer_unavailable"
+    },
+    "derived_operation_lifecycle": true,
+    "external_anchor": {
+      "available": false,
+      "id": "external_anchor",
+      "label": "Independent external trust anchor",
+      "reason": "external_trust_anchor_not_deployed_m011_blocked",
+      "runtime_status": "NOT_DEPLOYED"
+    },
+    "local_dev_auth": true,
+    "operational_visibility": true,
+    "production_identity_provider": {
+      "available": false,
+      "id": "production_identity_provider",
+      "label": "Production OIDC/SAML/mTLS identity provider",
+      "reason": "no_identity_provider_configured_local_dev_adapter_only"
+    },
+    "wallet_balance_rpc": {
+      "available": true,
+      "id": "wallet_balance_rpc",
+      "label": "Wallet balance / live RPC status",
+      "mode": "read_only",
+      "reason": null
+    }
+  },
+  "endpoints": [
+    {
+      "available": true,
+      "capability": "wallet",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/wallet",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "trust",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/trust",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "infrastructure",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/infrastructure",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "health",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/health",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "capabilities",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/capabilities",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "operations",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/operations",
+      "read_only": true,
+      "secrets_included": false
+    },
+    {
+      "available": true,
+      "capability": "operation_detail",
+      "execution_authority": "none",
+      "http_status": 200,
+      "ok": true,
+      "path": "/v1/ui/operations/974bb77c-eb99-4dec-8628-52c05bfceaea",
+      "read_only": true,
+      "secrets_included": false
+    }
+  ],
+  "fixture": "synthetic temporary SQLite state + injected read-only fake wallet backend for visibility; no live wallet/RPC",
+  "generated_at": 1800000000,
+  "health": {
+    "api_status": "ok",
+    "operational_readiness": "operational_but_degraded",
+    "production_ready": false,
+    "unavailable_components": [
+      "external_anchor_provider",
+      "alerting",
+      "scheduler",
+      "supervisor",
+      "kms"
+    ]
+  },
+  "infrastructure": {
+    "component_availability": {
+      "alerting": false,
+      "copilot": true,
+      "external_anchor_provider": false,
+      "kms": false,
+      "scheduler": false,
+      "supervisor": false,
+      "wallet": true,
+      "zcash_backend": true
+    },
+    "copilot_real_inference_status": "BLOCKED_NO_REAL_PROVIDER_CONFIGURED",
+    "external_anchor_deployed": false,
+    "kms_hardware_backed": false,
+    "network": "zcash-testnet"
+  },
+  "operations": {
+    "automatic_rebroadcast": false,
+    "available": true,
+    "lifecycle_state_counts": {
+      "CONFIRMED": 1
+    },
+    "sample_operation": {
+      "approval_status": "SATISFIED",
+      "broadcast_unknown": false,
+      "derived_view_only": true,
+      "execution_authority": "none",
+      "lifecycle_state": "CONFIRMED",
+      "new_financial_state_machine": false,
+      "operation_id": "974bb77c-eb99-4dec-8628-52c05bfceaea",
+      "payment_status": "confirmed",
+      "policy_decision": "REQUIRE_APPROVAL",
+      "reconciliation_required": false
+    },
+    "total": 1
+  },
+  "schema": "cipherus-m014-operational-visibility-v1",
+  "secrets_included": false,
+  "trust": {
+    "external_anchor_deployed": false,
+    "external_anchor_status": "NOT_DEPLOYED",
+    "independently_verified_external_checkpoint": false,
+    "local_checkpoint_available": false,
+    "local_checkpoint_is_external_trust": false,
+    "local_integrity_status": "VERIFIED",
+    "recovery_available": false,
+    "trust_gate_available": false,
+    "warnings": [
+      "Trust runtime/anchor provider is not configured; only local integrity verification is available.",
+      "External anchor is NOT_DEPLOYED (M011 external tasks remain BLOCKED).",
+      "External anchor is NOT_DEPLOYED; local integrity, local checkpoints or provider self-report are not independent external trust."
+    ]
+  },
+  "unavailable_by_design": [
+    "controlled payment create/approve/sign/execute/broadcast/reconcile HTTP workflow: no authorized write workflow wired; wallet/KMS/issuer/TrustGate dependencies unavailable",
+    "production identity provider: local-development adapter only",
+    "external anchor deployment: NOT_DEPLOYED (M011 blocked)",
+    "real/local LLM inference: BLOCKED (M012.1)"
+  ],
+  "wallet": {
+    "available": true,
+    "balance_available": true,
+    "connected": true,
+    "credentials_or_rpc_url_exposed": false,
+    "error": null,
+    "freshness": "live",
+    "last_successful_sync_at": 1800000000,
+    "rpc_connected": true,
+    "spendable_zats": 125000000
+  }
+}

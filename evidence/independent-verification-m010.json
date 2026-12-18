@@ -1,0 +1,306 @@
+{
+  "checks": {
+    "remote_and_offline_distinguished": true,
+    "secrets_included": false,
+    "unavailable_provider_not_success": true,
+    "valid_offline_bundle_test": true,
+    "valid_remote_loopback_test": true
+  },
+  "classification": "LOCAL_LOOPBACK_TEST_ONLY_NOT_REAL_EXTERNAL_DEPLOYMENT",
+  "external_anchor_deployed": false,
+  "generated_at": 1797357119,
+  "local_loopback_remote_verification": {
+    "checkpoint_count": 3,
+    "checkpoints": [
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "831838e30aaccbc8b296a0133bd6321325f194b3005523ec717196c3b845a9c3",
+        "checkpoint_id": "cp_831838e30aaccbc8b296a013",
+        "created_at": 1797357119,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sequence": 1,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      },
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "321311dcb84b35b7b54cc00f1d3e26688429cd8c0e820a4d36e486074f553feb",
+        "checkpoint_id": "cp_321311dcb84b35b7b54cc00f",
+        "created_at": 1797357120,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "831838e30aaccbc8b296a0133bd6321325f194b3005523ec717196c3b845a9c3",
+        "sequence": 2,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      },
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+        "checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+        "created_at": 1797357121,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "321311dcb84b35b7b54cc00f1d3e26688429cd8c0e820a4d36e486074f553feb",
+        "sequence": 3,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      }
+    ],
+    "details": {
+      "checked_at": 1797357129,
+      "first_sequence": 1,
+      "head_checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+      "head_checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+      "head_sequence": 3,
+      "independently_retrieved": true,
+      "offline_bundle": false,
+      "remote_provider_unavailable": false
+    },
+    "errors": [],
+    "exit_code": 0,
+    "latest_confirmed_checkpoint": {
+      "checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+      "checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+      "created_at": 1797357121,
+      "sequence": 3
+    },
+    "message": "checkpoint chain is valid and was retrieved from the pinned remote provider",
+    "mode": "remote",
+    "ok": true,
+    "outcome": "VALID_INDEPENDENTLY_RETRIEVED_CHAIN",
+    "pinned_config": {
+      "anchor_id": "remote-anchor",
+      "application_id": "cipherus",
+      "expected_min_sequence": null,
+      "expected_public_key_b64": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+      "max_checkpoint_age_seconds": 3600,
+      "max_clock_skew_seconds": 300,
+      "max_retries": 0,
+      "network": "zcash-testnet",
+      "provider_id": "m010-evidence-loopback-stub",
+      "provider_url": "http://127.0.0.1:49991",
+      "require_https": true,
+      "timeout_seconds": 2.0,
+      "token_configured": true
+    },
+    "secrets_included": false,
+    "valid_independently_retrieved_chain": true,
+    "valid_local_chain": false
+  },
+  "milestone": "M010",
+  "note": "Loopback HTTP stub is a local test double, not an independently administered external anchor. Outcomes are honestly distinguished; unavailable provider exit code 2 is not success.",
+  "offline_bundle_verification_after_provider_stopped": {
+    "checkpoint_count": 3,
+    "checkpoints": [
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "831838e30aaccbc8b296a0133bd6321325f194b3005523ec717196c3b845a9c3",
+        "checkpoint_id": "cp_831838e30aaccbc8b296a013",
+        "created_at": 1797357119,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sequence": 1,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      },
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "321311dcb84b35b7b54cc00f1d3e26688429cd8c0e820a4d36e486074f553feb",
+        "checkpoint_id": "cp_321311dcb84b35b7b54cc00f",
+        "created_at": 1797357120,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "831838e30aaccbc8b296a0133bd6321325f194b3005523ec717196c3b845a9c3",
+        "sequence": 2,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      },
+      {
+        "anchor_id": "remote-anchor",
+        "application_id": "cipherus",
+        "audit_event_count": 7,
+        "audit_head_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+        "checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+        "created_at": 1797357121,
+        "journal_heads": {
+          "payments": {
+            "count": 2,
+            "head_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "policy": {
+            "count": 1,
+            "head_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        },
+        "network": "zcash-testnet",
+        "previous_checkpoint_hash": "321311dcb84b35b7b54cc00f1d3e26688429cd8c0e820a4d36e486074f553feb",
+        "sequence": 3,
+        "signer_public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+        "treasury_policy_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "treasury_policy_id": "cipherus-treasury",
+        "treasury_policy_version": 1
+      }
+    ],
+    "details": {
+      "checked_at": 1797357129,
+      "first_sequence": 1,
+      "head_checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+      "head_checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+      "head_sequence": 3,
+      "independently_retrieved": false,
+      "offline_bundle": true,
+      "remote_provider_unavailable": false
+    },
+    "errors": [],
+    "exit_code": 0,
+    "latest_confirmed_checkpoint": {
+      "checkpoint_hash": "67ed33966dfaa85e5318cf28eb8a463d5f8b15bbd72b27f9934f875aff83e565",
+      "checkpoint_id": "cp_67ed33966dfaa85e5318cf28",
+      "created_at": 1797357121,
+      "sequence": 3
+    },
+    "message": "offline checkpoint bundle chain is valid against pinned key/identity (local trust only; no remote retrieval)",
+    "mode": "offline",
+    "ok": true,
+    "outcome": "VALID_OFFLINE_BUNDLE_CHAIN_LOCAL_TRUST_ONLY",
+    "pinned_config": {
+      "anchor_id": "remote-anchor",
+      "application_id": "cipherus",
+      "expected_min_sequence": null,
+      "expected_public_key_b64": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+      "max_checkpoint_age_seconds": 3600,
+      "max_clock_skew_seconds": 300,
+      "max_retries": 0,
+      "network": "zcash-testnet",
+      "provider_id": "m010-evidence-loopback-stub",
+      "provider_url": "http://127.0.0.1:49991",
+      "require_https": true,
+      "timeout_seconds": 2.0,
+      "token_configured": true
+    },
+    "secrets_included": false,
+    "valid_independently_retrieved_chain": false,
+    "valid_local_chain": true
+  },
+  "pinned_identity": {
+    "anchor_id": "remote-anchor",
+    "application_id": "cipherus",
+    "network": "zcash-testnet",
+    "provider_id": "m010-evidence-loopback-stub"
+  },
+  "pinned_verification_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+  "read_only": true,
+  "real_external_verification_performed": false,
+  "requires_full_application_runtime": false,
+  "schema": "cipherus-independent-verification-evidence-m010-v1",
+  "secrets_included": false,
+  "unavailable_provider_result": {
+    "checkpoint_count": 0,
+    "checkpoints": [],
+    "details": {
+      "independently_retrieved": false,
+      "remote_provider_unavailable": true
+    },
+    "errors": [],
+    "exit_code": 2,
+    "latest_confirmed_checkpoint": null,
+    "message": "remote provider request timed out",
+    "mode": "remote",
+    "ok": false,
+    "outcome": "REMOTE_PROVIDER_UNAVAILABLE",
+    "pinned_config": {
+      "anchor_id": "remote-anchor",
+      "application_id": "cipherus",
+      "expected_min_sequence": null,
+      "expected_public_key_b64": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+      "max_checkpoint_age_seconds": 3600,
+      "max_clock_skew_seconds": 300,
+      "max_retries": 0,
+      "network": "zcash-testnet",
+      "provider_id": "m010-evidence-loopback-stub",
+      "provider_url": "http://127.0.0.1:49991",
+      "require_https": true,
+      "timeout_seconds": 2.0,
+      "token_configured": true
+    },
+    "secrets_included": false,
+    "valid_independently_retrieved_chain": false,
+    "valid_local_chain": false
+  },
+  "utility": "scripts/independent_verify.py + `python -m cipherus trust independent-verify` + cipherus/independent_verifier.py"
+}

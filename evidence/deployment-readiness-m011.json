@@ -1,0 +1,29 @@
+{
+  "blocked": [
+    "BLOCKED_EXTERNAL_ANCHOR_PROVIDER_CREDENTIALS_AND_INDEPENDENT_ADMIN_DOMAIN_UNAVAILABLE",
+    "BLOCKED_EXTERNAL_ALERT_DESTINATION_CREDENTIALS_AND_SEND_AUTHORIZATION_UNAVAILABLE",
+    "BLOCKED_PERSISTENT_SUPERVISOR_INSTALLATION_EXPLICIT_USER_APPROVAL_NOT_GRANTED",
+    "BLOCKED_EXTERNAL_ROLLBACK_DRILL_DEPENDS_ON_REAL_EXTERNAL_ANCHOR"
+  ],
+  "details": {
+    "external_alerting_reason": "No external webhook/SMTP/notification destination or credentials; sending real notifications requires explicit authorization. Webhook provider tested only against loopback fixture.",
+    "external_anchor_reason": "No authorized external provider account/endpoint/credentials or independent administrative domain available; no paid resources authorized.",
+    "external_rollback_drill_reason": "Cannot perform real external-anchor rollback/recovery drill without independently deployed external anchor; M010 simulated rollback exercise is not counted.",
+    "hardware_backed_kms_reason": "Explicitly out of scope for M011; no hardware-backed KMS/HSM implemented or claimed.",
+    "milestone_status": "PARTIALLY_COMPLETE",
+    "production_ready": false,
+    "supervisor_reason": "Per-user Windows Task Scheduler installation requires explicit user approval; install script dry-run validated and emitted evidence, task NOT installed."
+  },
+  "evidence_schema": "cipherus-deployment-evidence-m011-v1",
+  "external_alert_delivery_verified": false,
+  "external_alerting_deployed": false,
+  "external_anchor_deployed": false,
+  "external_anchor_immutable": false,
+  "external_rollback_drill_passed": false,
+  "generated_at": 1797359600,
+  "hardware_backed_kms": false,
+  "independent_verification_passed": false,
+  "milestone": "M011",
+  "persistent_supervisor_installed": false,
+  "secrets_included": false
+}

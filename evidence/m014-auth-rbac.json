@@ -1,0 +1,67 @@
+{
+  "auth_mode": "local_dev_sessions",
+  "endpoints": {
+    "login": "POST /v1/auth/login",
+    "logout": "POST /v1/auth/logout",
+    "session": "GET /v1/auth/session"
+  },
+  "generated_at": 1797526248,
+  "probes": {
+    "invalid_content_type_login_http": 415,
+    "invalid_credentials_code": "invalid_credentials",
+    "invalid_credentials_http": 401,
+    "logout_http": 200,
+    "operator_overview_http": 200,
+    "operator_parse_intent_executable": false,
+    "operator_parse_intent_http": 200,
+    "operator_wallet_http": 200,
+    "oversized_login_body_http": 413,
+    "post_logout_overview_http": 401,
+    "unauthenticated_error_code": "authentication_required",
+    "unauthenticated_overview_http": 401,
+    "viewer_copilot_parse_code": "forbidden_role",
+    "viewer_copilot_parse_http": 403,
+    "viewer_overview_http": 200
+  },
+  "production_identity_provider": false,
+  "rbac": {
+    "operator_permissions": [
+      "copilot.use",
+      "operations.read",
+      "session.read",
+      "session.revoke",
+      "system.read"
+    ],
+    "reserved_future_permissions_not_granted": [
+      "workflow.prepare",
+      "workflow.approve",
+      "workflow.execute",
+      "auth.manage"
+    ],
+    "viewer_permissions": [
+      "operations.read",
+      "session.read",
+      "session.revoke",
+      "system.read"
+    ]
+  },
+  "roles": [
+    "viewer",
+    "operator",
+    "approver",
+    "admin"
+  ],
+  "schema": "cipherus-m014-auth-rbac-v1",
+  "secrets_included": false,
+  "synthetic_fixture_only": true,
+  "verification": {
+    "body_size_limit_enforced": true,
+    "content_type_enforced": true,
+    "invalid_credentials_generic": true,
+    "no_raw_tokens_in_login_errors": true,
+    "password_storage": "PBKDF2-HMAC-SHA256 + per-operator random salt; no plaintext",
+    "rbac_enforced_server_side": true,
+    "session_revoked_after_logout": true,
+    "token_storage": "sessionStorage only in browser; SQLite stores only SHA-256 token hash"
+  }
+}

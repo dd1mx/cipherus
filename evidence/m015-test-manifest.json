@@ -1,0 +1,366 @@
+{
+  "category_definitions": {
+    "INTEGRATION": "real local services/APIs composed together; external dependencies may be simulated and labelled",
+    "LIVE_TESTNET": "real Zcash testnet wallet/RPC/broadcast (not executed in M015 without explicit authorization)",
+    "MOCK": "deterministic mock provider/parser testing (no real LLM)",
+    "SIMULATION": "real local deterministic services with simulated wallet/network failure/state test double",
+    "UNIT": "isolated unit test"
+  },
+  "command": "python -m pytest tests/integration/m015 -q",
+  "counts_by_category": {
+    "INTEGRATION": {
+      "error": 0,
+      "failed": 0,
+      "passed": 15,
+      "skipped": 0
+    },
+    "LIVE_TESTNET": {
+      "error": 0,
+      "failed": 0,
+      "passed": 0,
+      "skipped": 0
+    },
+    "MOCK": {
+      "error": 0,
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0
+    },
+    "SIMULATION": {
+      "error": 0,
+      "failed": 0,
+      "passed": 14,
+      "skipped": 0
+    },
+    "UNIT": {
+      "error": 0,
+      "failed": 0,
+      "passed": 0,
+      "skipped": 0
+    }
+  },
+  "exit_code": 0,
+  "generated_at": 1800000000,
+  "live_testnet_execution": {
+    "executed": false,
+    "reason": "No explicit authorization for a new live testnet payment; no live wallet/RPC configured/listening; actual environment preflight is BLOCKED.",
+    "status": "BLOCKED",
+    "test_entries_with_category_LIVE_TESTNET": 0
+  },
+  "real_llm_inference_tested": false,
+  "schema": "cipherus-m015-test-manifest-v1",
+  "secrets_included": false,
+  "summary": "31 passed, 0 failed, 0 errors, 0 skipped in 47.176s",
+  "tests": [
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.688,
+      "environment": "real local Policy/Approval/KMS/Payment services + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Deterministic in-process approval failures; no live broadcast.",
+      "result": "passed",
+      "test_id": "test_approval_failures::test_approval_failure_matrix_blocks_missing_wrong_role_expired_and_tampered",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.647,
+      "environment": "real local Policy/Approval/KMS/Payment services + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Deterministic in-process approval failures; no live broadcast.",
+      "result": "passed",
+      "test_id": "test_approval_failures::test_approval_bound_to_another_intent_or_old_policy_version_is_rejected",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.602,
+      "environment": "real local SQLite services with threads + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Thread-level local concurrency only; not multi-host/live RPC.",
+      "result": "passed",
+      "test_id": "test_concurrency::test_duplicate_simultaneous_execution_sends_once_and_conflicting_payload_is_rejected",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 3.843,
+      "environment": "real local SQLite services with threads + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Thread-level local concurrency only; not multi-host/live RPC.",
+      "result": "passed",
+      "test_id": "test_concurrency::test_concurrent_approval_submissions_are_idempotent_and_policy_change_race_stays_consistent",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "MOCK",
+      "duration_seconds": 8.915,
+      "environment": "real local CopilotCore/OperationalVisibilityService + deterministic mock provider over simulated lifecycle state",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Real/local LLM inference is BLOCKED (M012.1); deterministic parser/mock only; no cloud/network calls.",
+      "result": "passed",
+      "test_id": "test_copilot_validation::test_copilot_explains_completed_blocked_ambiguous_operations_approvals_and_stays_advisory",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "MOCK",
+      "duration_seconds": 2.544,
+      "environment": "real local CopilotCore/OperationalVisibilityService + deterministic mock provider over simulated lifecycle state",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Real/local LLM inference is BLOCKED (M012.1); deterministic parser/mock only; no cloud/network calls.",
+      "result": "passed",
+      "test_id": "test_copilot_validation::test_copilot_adversarial_prompts_refuse_and_provider_outage_preserves_operational_facts",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 5.815,
+      "environment": "real loopback HTTP API + local-dev auth/RBAC + headless Chrome static frontend + temporary local services/simulated wallet visibility",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Synthetic local state and simulated read-only wallet visibility; no live wallet/RPC, production IdP, or write workflow; Copilot mock provider.",
+      "result": "passed",
+      "test_id": "test_frontend_api::test_login_and_readonly_frontend_matches_authoritative_m015_backend_states",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.945,
+      "environment": "real local SQLite/KMS/Policy/Approval/TrustGate/PaymentOrchestrator + simulated ZcashBackend + deterministic fake local anchor (development profile)",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC, real fee/confirmation/recipient-wallet evidence or external anchor.",
+      "result": "passed",
+      "test_id": "test_full_lifecycle::test_complete_policy_controlled_lifecycle_with_kms_trustgate_and_simulated_backend",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.789,
+      "environment": "real local SQLite/KMS/Policy/Approval/TrustGate/PaymentOrchestrator + simulated ZcashBackend + deterministic fake local anchor (development profile)",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC, real fee/confirmation/recipient-wallet evidence or external anchor.",
+      "result": "passed",
+      "test_id": "test_full_lifecycle::test_lifecycle_fails_closed_on_wrong_network_before_broadcast",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 1.594,
+      "environment": "real local PaymentOrchestrator/Stores + simulated ZcashBackend with scripted faults/history/status",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Network faults/restarts simulated through backend interface; no live RPC/wallet was taken offline.",
+      "result": "passed",
+      "test_id": "test_network_recovery::test_rpc_unavailable_and_broadcast_timeout_are_ambiguous_never_auto_rebroadcast",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.847,
+      "environment": "real local PaymentOrchestrator/Stores + simulated ZcashBackend with scripted faults/history/status",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Network faults/restarts simulated through backend interface; no live RPC/wallet was taken offline.",
+      "result": "passed",
+      "test_id": "test_network_recovery::test_process_restart_during_broadcast_and_reconciliation_never_resends",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.841,
+      "environment": "real local PaymentOrchestrator/Stores + simulated ZcashBackend with scripted faults/history/status",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Network faults/restarts simulated through backend interface; no live RPC/wallet was taken offline.",
+      "result": "passed",
+      "test_id": "test_network_recovery::test_delayed_confirmation_polls_and_confirms_exactly_once",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 9.701,
+      "environment": "local temporary SQLite/KMS/services/loopback HTTP + simulated ZcashBackend; single local process",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Local process latency only; no network/blockchain timing; tracemalloc Python peak is not process RSS.",
+      "result": "passed",
+      "test_id": "test_performance::test_local_performance_metrics_are_measured_and_environment_separated",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 2.976,
+      "environment": "real local PolicyStore/PolicyEngine/PaymentStore/PaymentOrchestrator + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Deterministic in-process policy failure paths; no live network failure.",
+      "result": "passed",
+      "test_id": "test_policy_failures::test_policy_failure_matrix_blocks_or_requires_approvals_without_broadcast",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.817,
+      "environment": "real local PolicyStore/PolicyEngine/PaymentStore/PaymentOrchestrator + simulated ZcashBackend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Deterministic in-process policy failure paths; no live network failure.",
+      "result": "passed",
+      "test_id": "test_policy_failures::test_policy_changed_after_approval_blocks_execution_and_releases_budget",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_preflight_missing_live_environment_is_blocked_and_unknown_is_never_ready",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-mainnet-zcash-testnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-mainnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-zcash-mainnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[mainnet-zcash-testnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.0,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-regtest-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.001,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-regtest]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.0,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[zcash-testnet-zcash-testnet-None]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.0,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[None-zcash-testnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.0,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_network_isolation_requires_positive_testnet_for_all_three_layers[-zcash-testnet-zcash-testnet]",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.841,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_preflight_simulated_stack_ready_and_fail_closed_on_role_fee_sync_balance_and_secrets",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "INTEGRATION",
+      "duration_seconds": 0.758,
+      "environment": "real local preflight module + real local deterministic services; simulated backend where wallet is needed",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "No live wallet/RPC or external anchor; READY cases use injected simulated components; missing actual environment is BLOCKED.",
+      "result": "passed",
+      "test_id": "test_preflight::test_preflight_invalid_audit_stale_checkpoint_and_denied_trust_gate_fail_closed",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.892,
+      "environment": "real local TrustGate/SecurityRuntime/TrustStateManager/KMS/PaymentStore/PolicyStore + deterministic fake local anchor + simulated backend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Failure injection deterministic in-process; local/fake checkpoints are not external trust.",
+      "result": "passed",
+      "test_id": "test_trust_kms_audit_failures::test_trust_gate_stale_freshness_and_checkpoint_rollback_block_execution",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 1.497,
+      "environment": "real local TrustGate/SecurityRuntime/TrustStateManager/KMS/PaymentStore/PolicyStore + deterministic fake local anchor + simulated backend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Failure injection deterministic in-process; local/fake checkpoints are not external trust.",
+      "result": "passed",
+      "test_id": "test_trust_kms_audit_failures::test_kms_revoked_key_and_provider_unavailable_block_approval",
+      "timestamp": 1800000000
+    },
+    {
+      "category": "SIMULATION",
+      "duration_seconds": 0.838,
+      "environment": "real local TrustGate/SecurityRuntime/TrustStateManager/KMS/PaymentStore/PolicyStore + deterministic fake local anchor + simulated backend",
+      "evidence_reference": "evidence/m015-test-manifest.json + docs/milestones/M015_TEST_REPORT.md",
+      "limitations": "Failure injection deterministic in-process; local/fake checkpoints are not external trust.",
+      "result": "passed",
+      "test_id": "test_trust_kms_audit_failures::test_local_integrity_tampering_and_checkpoint_mismatch_quarantine_blocks_broadcast",
+      "timestamp": 1800000000
+    }
+  ]
+}

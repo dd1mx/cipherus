@@ -1,0 +1,40 @@
+{
+  "blocked_reason": "No external notification destination or credentials (HTTPS webhook URL/token or SMTP server/credentials) and no explicit authorization to send real notifications to third parties. Loopback webhook remains a test fixture only.",
+  "evidence_schema": "cipherus-alerting-evidence-m011-v1",
+  "external_alert_delivery_verified": false,
+  "external_alerting_deployed": false,
+  "external_destination": null,
+  "generated_at": 1797359600,
+  "implemented_provider": "WebhookAlertProvider using AlertProvider abstraction; HTTPS required outside loopback; TLS certificate verification enforced (verify=False rejected); bearer token from env/owner-only file; redacted errors; 401/403 non-retryable auth failure; 429 Retry-After honored with bounded backoff; 5xx/timeout retry; local SQLite incident/delivery persistence; dedup/storm protection",
+  "local_loopback_fixture_tests": {
+    "cases": [
+      "tls_verification_enforced_verify_false_rejected_and_webhook_requires_https_outside_loopback",
+      "invalid_credentials_401_non_retryable_local_incident_preserved_and_secret_redacted",
+      "provider_timeout_bounded_retries_local_incident_preserved",
+      "http_500_then_success_retry",
+      "http_429_retry_after_bounded_backoff_then_success",
+      "duplicate_incident_suppressed_and_secret_redaction",
+      "recovery_after_temporary_outage_via_retry_pending"
+    ],
+    "classification": "LOOPBACK_FIXTURE_ONLY_NOT_EXTERNAL_ALERT_DELIVERY",
+    "result": "6 passed in M011 full suite (1099 passed, 2 skipped overall)",
+    "test_file": "tests/infrastructure/test_alert_delivery_m011.py"
+  },
+  "milestone": "M011",
+  "provider_hardening": [
+    "verify=False rejected; requests verify=True/CA bundle passed explicitly",
+    "401/403 -> alert_auth_failed non-retryable",
+    "429 -> alert_rate_limited with bounded Retry-After",
+    "5xx/408/timeout/unavailable -> retryable with bounded backoff",
+    "other 4xx -> non-retryable alert_delivery_http_error",
+    "local SQLite incident and delivery rows preserved; delivery failure separate from original incident"
+  ],
+  "required_to_unblock": [
+    "Provide explicit authorization to send a real test notification.",
+    "Provide external HTTPS webhook URL + bearer token path/env name or SMTP host/port/from/to and secret path/env name (never values in repository/chat).",
+    "Configure alerts section in runtime config with webhook_url_env/webhook_token_file etc; run an authorized test event and record delivery/status evidence."
+  ],
+  "secrets_included": false,
+  "status": "BLOCKED",
+  "tested_with": "loopback HTTP fixture only (success, invalid credentials, timeout, HTTP error, rate limiting, duplicate incident, secret redaction, recovery after outage)"
+}

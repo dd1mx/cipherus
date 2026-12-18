@@ -1,0 +1,72 @@
+{
+  "dataset_sha256": "8153f65dacddfeca3695e339df512a4d8add249924e03dcf68f8df64590c8cd4",
+  "dataset_version": "fraud-dataset-v1",
+  "feature_schema_hash": "c0a8e45e77e4ca747dc505b043597494a9871872b10c112215eacdfa30f31825",
+  "feature_schema_version": "fraud-features-v1",
+  "generation_params": {
+    "base_date": "2027-01-15",
+    "base_now": 1800000000,
+    "groups": 48,
+    "max_history_entries": 8,
+    "samples_per_group": 34,
+    "train_group_fraction": 0.6,
+    "validation_group_fraction": 0.17
+  },
+  "seed": 20261215,
+  "summary": {
+    "classes": {
+      "ANOMALOUS": 240,
+      "DUPLICATE": 240,
+      "MANIPULATED": 240,
+      "NORMAL": 672,
+      "SUSPICIOUS": 240
+    },
+    "difficult_benign": {
+      "test": 70,
+      "train": 208,
+      "validation": 58
+    },
+    "groups": 48,
+    "positive_rate": 0.5882,
+    "samples": 1632,
+    "splits": {
+      "test": {
+        "classes": {
+          "ANOMALOUS": 55,
+          "DUPLICATE": 55,
+          "MANIPULATED": 55,
+          "NORMAL": 154,
+          "SUSPICIOUS": 55
+        },
+        "difficult_benign": 70,
+        "groups": 11,
+        "samples": 374
+      },
+      "train": {
+        "classes": {
+          "ANOMALOUS": 145,
+          "DUPLICATE": 145,
+          "MANIPULATED": 145,
+          "NORMAL": 406,
+          "SUSPICIOUS": 145
+        },
+        "difficult_benign": 208,
+        "groups": 29,
+        "samples": 986
+      },
+      "validation": {
+        "classes": {
+          "ANOMALOUS": 40,
+          "DUPLICATE": 40,
+          "MANIPULATED": 40,
+          "NORMAL": 112,
+          "SUSPICIOUS": 40
+        },
+        "difficult_benign": 58,
+        "groups": 8,
+        "samples": 272
+      }
+    }
+  },
+  "synthetic_only": true
+}

@@ -1,0 +1,50 @@
+{
+  "audit": {
+    "db_path": "C:/cipherus/data/copilot-audit.sqlite3",
+    "retention_days": 90,
+    "store_prompt_text": false
+  },
+  "context": {
+    "policy_db": "C:/cipherus/data/policy.sqlite3",
+    "payments_db": "C:/cipherus/data/payments.sqlite3",
+    "invoice_db": "C:/cipherus/data/invoice.sqlite3",
+    "fraud_db": "C:/cipherus/data/fraud.sqlite3"
+  },
+  "providers": [
+    {
+      "type": "mock",
+      "provider_id": "mock-local",
+      "model_id": "cipherus-copilot-mock",
+      "model_version": "mock-1.0",
+      "available": true
+    },
+    {
+      "type": "openai_compatible",
+      "provider_id": "copilot-http",
+      "base_url": "https://provider.example.invalid/v1",
+      "model_id": "<VERIFIED_MODEL_ID>",
+      "model_version": "<MODEL_VERSION>",
+      "local": false,
+      "api_key_env": "CIPHERUS_COPILOT_API_KEY",
+      "api_key_file": null,
+      "timeout_seconds": 10.0,
+      "json_mode": true,
+      "verify": true
+    }
+  ],
+  "routing": {
+    "provider_order": ["mock-local"],
+    "cloud_allowed_tasks": [],
+    "cloud_allowed_classifications": [],
+    "task_classifications": {}
+  },
+  "limits": {
+    "max_input_chars": 4000,
+    "max_output_chars": 16000,
+    "max_context_items": 20,
+    "max_context_chars": 12000,
+    "max_retries": 1,
+    "timeout_seconds": 10.0,
+    "backoff_seconds": 0.1
+  }
+}

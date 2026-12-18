@@ -1,0 +1,252 @@
+{
+  "actual_environment": {
+    "chrome_available_for_frontend_validation": true,
+    "configured_network": "zcash-testnet",
+    "configured_network_source": "CIPHERUS_NETWORK env or code default (no secret values read)",
+    "loopback_ports_listening_probe": {
+      "18232": false,
+      "18233": false,
+      "18234": false,
+      "8232": false,
+      "8233": false
+    },
+    "mainnet_allowed": false,
+    "node_on_path": false,
+    "note": "Probe is read-only: credential values were not read/printed, wallets were not started and no RPC requests were sent.",
+    "process_env_presence_only": {
+      "CIPHERUS_ALLOW_TESTNET_SEND": false,
+      "ZECD_B_RPC_PASSWORD_FILE": false,
+      "ZECD_B_RPC_URL": false,
+      "ZECD_B_RPC_USER": false,
+      "ZECD_RPC_PASSWORD": false,
+      "ZECD_RPC_PASSWORD_FILE": false,
+      "ZECD_RPC_URL": false,
+      "ZECD_RPC_USER": false
+    },
+    "testnet_only": true,
+    "zecd_on_path": false,
+    "zecd_running_or_toolchain_file_not_verified": true,
+    "zecd_toolchain_file_exists": true
+  },
+  "generated_at": 1800000000,
+  "historical_live_evidence_not_current_availability": {
+    "files": [
+      "evidence/testnet-two-wallet-payment.json",
+      "evidence/testnet-m008-backend-validation.json",
+      "evidence/live-testnet-resilience-m010.json"
+    ],
+    "note": "Historical M003/M008/M010 testnet evidence is preserved and not treated as current live connectivity or M015 authorization."
+  },
+  "live_execution": {
+    "blocker_codes": [
+      "approval_configuration",
+      "audit_storage_integrity",
+      "authentication_and_permissions",
+      "backend_identity",
+      "checkpoint_freshness",
+      "fee_estimation",
+      "kms_availability",
+      "network_isolation",
+      "policy_configuration",
+      "rpc_availability",
+      "trust_gate_status",
+      "wallet_balance",
+      "wallet_connectivity",
+      "wallet_sync_state"
+    ],
+    "blocker_summary": [
+      "no explicit authorization for a new live testnet transaction in M015",
+      "no live wallet/RPC backend configured in the preflight; loopback probe shows no wallet listeners",
+      "no fee estimator or bounded fee policy configured for the actual environment",
+      "no KMS/policy/TrustGate/audit/authenticated operator assembled for live execution in the actual environment"
+    ],
+    "broadcast_attempted": false,
+    "explicit_operator_authorization_for_live_payment": false,
+    "live_execution_allowed": false,
+    "live_transaction_attempted": false,
+    "status": "BLOCKED"
+  },
+  "preflight": {
+    "blocking_checks": [
+      "network_isolation",
+      "backend_identity",
+      "wallet_connectivity",
+      "rpc_availability",
+      "wallet_sync_state",
+      "wallet_balance",
+      "fee_estimation",
+      "kms_availability",
+      "policy_configuration",
+      "approval_configuration",
+      "trust_gate_status",
+      "checkpoint_freshness",
+      "audit_storage_integrity",
+      "authentication_and_permissions"
+    ],
+    "checks": {
+      "approval_configuration": {
+        "critical": true,
+        "details": {},
+        "reason": "policy_store_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "audit_storage_integrity": {
+        "critical": true,
+        "details": {},
+        "reason": "audit_stores_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "authentication_and_permissions": {
+        "critical": true,
+        "details": {},
+        "reason": "no_authenticated_operator",
+        "status": "NOT_CONFIGURED"
+      },
+      "backend_identity": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "checkpoint_freshness": {
+        "critical": true,
+        "details": {},
+        "reason": "security_runtime_or_freshness_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "fee_estimation": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_or_capabilities_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "kms_availability": {
+        "critical": true,
+        "details": {},
+        "reason": "kms_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "network_isolation": {
+        "critical": true,
+        "details": {
+          "allowed": false,
+          "checks": {
+            "backend_network": {
+              "expected": "zcash-testnet",
+              "reason": "backend_network_not_verified",
+              "reported": null,
+              "status": "UNKNOWN"
+            },
+            "configured_network": {
+              "expected": "zcash-testnet",
+              "reason": null,
+              "reported": "zcash-testnet",
+              "status": "READY"
+            },
+            "wallet_network": {
+              "expected": "zcash-testnet",
+              "reason": "wallet_network_not_verified",
+              "reported": null,
+              "status": "UNKNOWN"
+            }
+          },
+          "expected_network": "zcash-testnet",
+          "mainnet_allowed": false
+        },
+        "reason": "network_not_positively_verified",
+        "status": "BLOCKED"
+      },
+      "policy_configuration": {
+        "critical": true,
+        "details": {},
+        "reason": "policy_store_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "rpc_availability": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "testnet_configuration": {
+        "critical": true,
+        "details": {
+          "configured_network": "zcash-testnet"
+        },
+        "reason": null,
+        "status": "READY"
+      },
+      "trust_gate_status": {
+        "critical": true,
+        "details": {},
+        "reason": "trust_gate_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "wallet_balance": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "wallet_connectivity": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_not_configured",
+        "status": "NOT_CONFIGURED"
+      },
+      "wallet_sync_state": {
+        "critical": true,
+        "details": {},
+        "reason": "wallet_backend_not_configured",
+        "status": "NOT_CONFIGURED"
+      }
+    },
+    "generated_at": 1800000000,
+    "live_execution_allowed": false,
+    "mainnet_allowed": false,
+    "network_isolation": {
+      "allowed": false,
+      "checks": {
+        "backend_network": {
+          "expected": "zcash-testnet",
+          "reason": "backend_network_not_verified",
+          "reported": null,
+          "status": "UNKNOWN"
+        },
+        "configured_network": {
+          "expected": "zcash-testnet",
+          "reason": null,
+          "reported": "zcash-testnet",
+          "status": "READY"
+        },
+        "wallet_network": {
+          "expected": "zcash-testnet",
+          "reason": "wallet_network_not_verified",
+          "reported": null,
+          "status": "UNKNOWN"
+        }
+      },
+      "expected_network": "zcash-testnet",
+      "fallback_to_mainnet_allowed": false,
+      "mainnet_allowed": false,
+      "reason": "network_not_positively_verified",
+      "reasons": [
+        "backend_network_not_verified",
+        "wallet_network_not_verified"
+      ],
+      "secrets_included": false,
+      "status": "BLOCKED"
+    },
+    "overall_status": "BLOCKED",
+    "schema": "cipherus-preflight-m015-v1",
+    "secrets_included": false,
+    "testnet_only": true,
+    "warnings": [
+      "live execution is blocked: one or more critical preflight checks are not READY",
+      "production identity provider is not configured; local-development auth or no operator session only",
+      "fee estimation or safe bounded fee policy is not configured"
+    ]
+  },
+  "schema": "cipherus-m015-environment-readiness-v1",
+  "secrets_included": false
+}

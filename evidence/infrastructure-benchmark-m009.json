@@ -1,0 +1,201 @@
+{
+  "ok": true,
+  "benchmark": "infrastructure-trust-integrity-m009",
+  "environment": {
+    "python": "3.10.11",
+    "implementation": "CPython",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "sqlite": "3.40.1"
+  },
+  "notes": [
+    "Local synthetic benchmark; backend measurements use a loopback HTTP JSON-RPC stub, not real Zcash testnet/mainnet.",
+    "Checkpoint/record benchmarks use temporary local files; SQLite writes include local filesystem durability behavior.",
+    "Local development trust-anchor performance is not a measure of an external hardware-backed or independently administered service.",
+    "All results are measured at run time; timings are not production capacity guarantees."
+  ],
+  "results": {
+    "backend_rpc": {
+      "loopback_stub_http_rpc": {
+        "get_network_info_3_rpc_calls": {
+          "iterations": 30,
+          "repeats": 3,
+          "median_total_seconds": 0.065544,
+          "mean_ms_per_operation": 2.1848,
+          "ops_per_second": 457.7
+        },
+        "get_transaction_status_2_rpc_calls": {
+          "iterations": 30,
+          "repeats": 3,
+          "median_total_seconds": 0.045018,
+          "mean_ms_per_operation": 1.5006,
+          "ops_per_second": 666.41
+        },
+        "get_balance_3_rpc_calls": {
+          "iterations": 30,
+          "repeats": 3,
+          "median_total_seconds": 0.06739,
+          "mean_ms_per_operation": 2.2463,
+          "ops_per_second": 445.17
+        },
+        "http_requests_served": 723
+      }
+    },
+    "transaction_reconciliation": {
+      "execute_to_confirmed_reconciliation_per_payment": {
+        "iterations": 40,
+        "repeats": 1,
+        "median_total_seconds": 0.835249,
+        "mean_ms_per_operation": 20.8812,
+        "ops_per_second": 47.89
+      }
+    },
+    "trust_checkpoint": {
+      "checkpoint_creation_file_store": {
+        "iterations": 30,
+        "repeats": 1,
+        "median_total_seconds": 0.270956,
+        "mean_ms_per_operation": 9.0319,
+        "ops_per_second": 110.72
+      },
+      "checkpoint_verification": {
+        "iterations": 500,
+        "repeats": 3,
+        "median_total_seconds": 0.082823,
+        "mean_ms_per_operation": 0.1656,
+        "ops_per_second": 6037.01
+      },
+      "checkpoints_created": 30,
+      "latest_sequence": 30
+    },
+    "record_integrity": {
+      "verify_journal_600_versions_300_records": {
+        "iterations": 10,
+        "repeats": 3,
+        "median_total_seconds": 0.29333,
+        "mean_ms_per_operation": 29.333,
+        "ops_per_second": 34.09,
+        "journal_entries": 600,
+        "records_checked": 300
+      },
+      "append_integrity_version_single_transaction": {
+        "iterations": 300,
+        "repeats": 1,
+        "median_total_seconds": 2.240283,
+        "mean_ms_per_operation": 7.4676,
+        "ops_per_second": 133.91
+      }
+    },
+    "sqlite_contention": {
+      "workers": 8,
+      "operations_per_worker": 15,
+      "total_operations": 120,
+      "wall_seconds": 0.983687,
+      "ops_per_second": 121.99,
+      "mean_ms_per_committed_operation": 8.1974,
+      "errors": [],
+      "hung_threads": 0,
+      "journal_entries": 120,
+      "chain_valid": true
+    },
+    "startup_verification": {
+      "policy_store_open_with_schema_trigger_verification": {
+        "iterations": 40,
+        "repeats": 3,
+        "median_total_seconds": 0.076604,
+        "mean_ms_per_operation": 1.9151,
+        "ops_per_second": 522.17
+      },
+      "payments_store_open": {
+        "iterations": 40,
+        "repeats": 3,
+        "median_total_seconds": 0.031843,
+        "mean_ms_per_operation": 0.7961,
+        "ops_per_second": 1256.15
+      },
+      "fraud_store_open_with_verification": {
+        "iterations": 40,
+        "repeats": 3,
+        "median_total_seconds": 0.076667,
+        "mean_ms_per_operation": 1.9167,
+        "ops_per_second": 521.74
+      },
+      "invoice_store_open": {
+        "iterations": 40,
+        "repeats": 3,
+        "median_total_seconds": 0.035834,
+        "mean_ms_per_operation": 0.8959,
+        "ops_per_second": 1116.25
+      }
+    },
+    "trust_gate_overhead": {
+      "trust_gate_require_normal": {
+        "iterations": 2000,
+        "repeats": 3,
+        "median_total_seconds": 0.507603,
+        "mean_ms_per_operation": 0.2538,
+        "ops_per_second": 3940.08
+      },
+      "trust_gate_require_normal_with_freshness_check": {
+        "iterations": 2000,
+        "repeats": 3,
+        "median_total_seconds": 0.576095,
+        "mean_ms_per_operation": 0.288,
+        "ops_per_second": 3471.65
+      },
+      "freshness_check_overhead_ms": 0.0342
+    },
+    "hardened_startup": {
+      "hardened_startup_verification": {
+        "iterations": 20,
+        "repeats": 1,
+        "median_total_seconds": 0.565214,
+        "mean_ms_per_operation": 28.2607,
+        "ops_per_second": 35.38
+      }
+    },
+    "scheduler_overhead": {
+      "scheduler_verify_cycle_no_publish": {
+        "iterations": 20,
+        "repeats": 1,
+        "median_total_seconds": 0.561968,
+        "mean_ms_per_operation": 28.0984,
+        "ops_per_second": 35.59
+      }
+    },
+    "recovery_verification": {
+      "verify_100_recovery_events": {
+        "iterations": 100,
+        "repeats": 3,
+        "median_total_seconds": 0.134569,
+        "mean_ms_per_operation": 1.3457,
+        "ops_per_second": 743.11,
+        "event_count": 100
+      }
+    },
+    "kms_registry_integrity": {
+      "verify_kms_registry_51_records": {
+        "iterations": 20,
+        "repeats": 3,
+        "median_total_seconds": 0.208474,
+        "mean_ms_per_operation": 10.4237,
+        "ops_per_second": 95.94,
+        "records_checked": 151,
+        "journal_entries": 151
+      }
+    },
+    "remote_provider_publication": {
+      "remote_http_publish_loopback_stub": {
+        "iterations": 15,
+        "repeats": 1,
+        "median_total_seconds": 0.07303,
+        "mean_ms_per_operation": 4.8687,
+        "ops_per_second": 205.4,
+        "checkpoints_published": 15,
+        "http_requests": 31,
+        "chain_valid": true
+      }
+    }
+  }
+}

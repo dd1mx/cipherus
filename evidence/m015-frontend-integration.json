@@ -1,0 +1,127 @@
+{
+  "auth_mode": "local_dev_sessions",
+  "build": {
+    "file_count": 20,
+    "findings": [],
+    "manifest_sha256": "fa9de78952daa340ace3380417fc3676346f5eb551507182c0e836439a9206a8",
+    "ok": true,
+    "total_bytes": 260588,
+    "validation_ok": true
+  },
+  "checks": {
+    "api_execute_path_status": 405,
+    "api_operations_authoritative_match": true,
+    "api_overview_unauth_status": 401,
+    "api_read_only_post_ui_status": 405,
+    "approvals_text_markers": true,
+    "audit_text_markers": true,
+    "copilot_operational_summary_rendered": true,
+    "infrastructure_text_markers": true,
+    "login_ok": true,
+    "mobile_no_horizontal_overflow": true,
+    "operation_detail_markers": true,
+    "operations_mobile_overflow_px": 0,
+    "operations_text_markers": true,
+    "operator_display_name": "Alice Operator",
+    "operator_role_text": "operator · local-dev session",
+    "overview_text_marker": "Overview\n\nOperational state of CIPHERUS deterministic services, AI Copilot readiness and trust posture.\n\nRefresh\nLocal development interface · Copilot advisory only · Execution authority: none\nRead-only operational view over deterministic CIPHERUS stores · Loopback, no token · No wallet keys or RPC credentials are exposed to the browser.\nLOCAL DEVELOPMENT\nNO EXECUTION AUTHORITY\nNETWORK\nzcash-testnet\nAsset ZEC · live RPC status Not available\nLIVE BACKEND\nSUPPORTED NETWORK\nBACKEND API\nConnected\nRead-only UI views · Loopback, no token\nLIVE BACKEND\nLOCAL LOOPBACK\nWALLET BALANCE\n0.01000000 ZEC · 1,000,000 zats\nRead-only wallet visibility - live - Read-only wallet metadata from the configured backend; credentials and keys are never exposed.\nLIVE BACKEND\nREAD ONLY\nPENDING APPROVALS\n0\n1 payment/de",
+    "overview_wallet_visible": true,
+    "payments_text_markers": true,
+    "serious_browser_errors": [],
+    "token_only_in_session_storage": true,
+    "treasury_text_markers": true,
+    "trust_text_markers": true
+  },
+  "checks_all_passed": true,
+  "environment": "real loopback HTTP API + local-dev auth/RBAC + static frontend in headless Chrome + temporary local state from simulated lifecycle; injected simulated read-only wallet backend; deterministic mock Copilot",
+  "execution_type": "INTEGRATION",
+  "frontend_tested": true,
+  "generated_at": 1800000000,
+  "limitations": [
+    "Synthetic temporary local financial state and simulated wallet/backend visibility; no live wallet/RPC or production IdP.",
+    "Copilot uses deterministic mock provider; real LLM inference remains BLOCKED.",
+    "Frontend remains read-only; no controlled HTTP financial write workflow exists."
+  ],
+  "schema": "cipherus-m015-frontend-integration-v1",
+  "screenshots": [
+    {
+      "bytes": 74522,
+      "file": "screenshots/m015-login.png",
+      "page": "login",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 289898,
+      "file": "screenshots/m015-overview-desktop.png",
+      "page": "overview",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 320543,
+      "file": "screenshots/m015-infrastructure-desktop.png",
+      "page": "infrastructure",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 305193,
+      "file": "screenshots/m015-trust-desktop.png",
+      "page": "trust",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 129745,
+      "file": "screenshots/m015-operations-desktop.png",
+      "page": "operations",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 154858,
+      "file": "screenshots/m015-operation-detail-desktop.png",
+      "page": "operation-detail",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 128212,
+      "file": "screenshots/m015-payments-desktop.png",
+      "page": "payments",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 230522,
+      "file": "screenshots/m015-treasury-desktop.png",
+      "page": "treasury",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 144381,
+      "file": "screenshots/m015-approvals-desktop.png",
+      "page": "approvals",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 181470,
+      "file": "screenshots/m015-audit-desktop.png",
+      "page": "audit",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 185171,
+      "file": "screenshots/m015-copilot-desktop.png",
+      "page": "copilot",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 306595,
+      "file": "screenshots/m015-copilot-summary-desktop.png",
+      "page": "copilot-operations-summary",
+      "viewport": "1440x1100"
+    },
+    {
+      "bytes": 77883,
+      "file": "screenshots/m015-operations-mobile.png",
+      "page": "operations-mobile",
+      "viewport": "390x844-mobile"
+    }
+  ],
+  "secrets_included": false
+}

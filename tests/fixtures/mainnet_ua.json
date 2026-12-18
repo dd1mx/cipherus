@@ -1,0 +1,16 @@
+{
+ "source": "https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/unified_address.json",
+ "unified_addr": "u1ay3aawlldjrmxqnjf5medr5ma6p3acnet464ht8lmwplq5cd3ugytcmlf96rrmtgwldc75x94qn4n8pgen36y8tywlq6yjk7lkf3fa8wzjrav8z2xpxqnrnmjxh8tmz6jhfh425t7f3vy6p4pd3zmqayq49efl2c4xydc0gszg660q9p",
+ "fields": [
+  "p2pkh_bytes",
+  "p2sh_bytes",
+  "sapling_raw_addr",
+  "orchard_raw_addr",
+  "unknown_typecode",
+  "unknown_bytes",
+  "unified_addr",
+  "root_seed",
+  "account",
+  "diversifier_index"
+ ]
+}

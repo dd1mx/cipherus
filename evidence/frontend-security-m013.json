@@ -1,0 +1,52 @@
+{
+  "build_ok": true,
+  "generated_at": 1797449571,
+  "headers": {
+    "content_security_policy": "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'",
+    "permissions_policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "referrer_policy": "no-referrer",
+    "x_content_type_options": "nosniff",
+    "x_frame_options": "DENY"
+  },
+  "invariants": {
+    "api_keys_in_frontend": false,
+    "browser_side_signing": false,
+    "demo_data_mixed_with_live": false,
+    "direct_wallet_rpc": false,
+    "execution_endpoints_added": [],
+    "external_resources_or_cdns": false,
+    "policy_editor": false,
+    "private_keys_in_browser": false,
+    "token_storage": "sessionStorage only (optional local API bearer token)"
+  },
+  "manifest_sha256": "6b6ece82850695f1893afe9f5efe95ef84208a54d0df66ac436a870d88d9dd49",
+  "runtime_checks": {
+    "forbidden_execution_endpoint_http_status": 403,
+    "inline_script_and_handler_blocked_by_csp": true,
+    "path_traversal_blocked": true,
+    "ui_view_post_only_http_status": 405
+  },
+  "schema": "cipherus-frontend-security-m013-v1",
+  "secrets_included": false,
+  "static_validation": {
+    "checks": [
+      "index_exists",
+      "utf8_text_assets",
+      "no_empty_assets",
+      "js_import_graph_closed",
+      "no_inline_html_handlers_styles_scripts",
+      "no_external_resource_urls",
+      "no_forbidden_endpoints",
+      "no_browser_signing_or_broadcast_identifiers",
+      "no_sqlite_or_sql_access",
+      "no_eval_or_html_injection_sinks",
+      "no_hardcoded_secret_literals",
+      "token_not_in_local_storage",
+      "asset_mime_suffixes_restricted"
+    ],
+    "file_count": 17,
+    "findings": [],
+    "ok": true,
+    "total_bytes": 210632
+  }
+}

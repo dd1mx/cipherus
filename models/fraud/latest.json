@@ -1,0 +1,10 @@
+{
+  "artifact_file": "fraud-gbt-v1.json",
+  "artifact_sha256": "056f1d80aa70800f3de2fee0dc32ce305ca1be96e0157e2e8619cf22237c70e2",
+  "backend": "gradient_boosted_trees",
+  "dataset_version": "fraud-dataset-v1",
+  "feature_schema_version": "fraud-features-v1",
+  "metadata_file": "fraud-gbt-v1.meta.json",
+  "model_version": "fraud-gbt-v1",
+  "saved_at": 1800000000
+}

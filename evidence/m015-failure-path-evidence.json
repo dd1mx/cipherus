@@ -1,0 +1,178 @@
+{
+  "environment": "temporary local SQLite + real local deterministic services + simulated ZcashBackend test double; no live RPC/wallet",
+  "execution_type": "SIMULATION",
+  "failed_scenarios": [],
+  "generated_at": 1800000000,
+  "limitations": [
+    "All fault injection is deterministic in-process through existing service/backend boundaries.",
+    "No live RPC/wallet/network failure was injected; no real testnet payment or fee/confirmation evidence exists here.",
+    "Concurrency probes are local threads/process constraints in a single test environment, not multi-host load tests."
+  ],
+  "passed_scenarios": 16,
+  "scenarios": [
+    {
+      "category": "policy",
+      "observed_decision": "REQUIRE_APPROVAL",
+      "passed": true,
+      "reason_codes": [
+        "APPROVAL_REQUIRED",
+        "NEW_RECIPIENT"
+      ],
+      "scenario": "recipient_not_trusted_requires_approval",
+      "send_calls": 0
+    },
+    {
+      "approve_error": "policy_blocked",
+      "category": "policy",
+      "execute_error": "not_approved",
+      "observed_decision": "BLOCK",
+      "passed": true,
+      "reason_codes": [
+        "AMOUNT_ABOVE_MAXIMUM",
+        "NEW_RECIPIENT"
+      ],
+      "scenario": "amount_exceeds_policy_maximum_blocked",
+      "send_calls": 0
+    },
+    {
+      "category": "policy",
+      "first_decision": "ALLOW",
+      "passed": true,
+      "scenario": "daily_budget_exhausted_blocked",
+      "second_decision": "BLOCK",
+      "second_reason_codes": [
+        "DAILY_LIMIT_EXCEEDED",
+        "TRUSTED_RECIPIENT"
+      ],
+      "send_calls": 1
+    },
+    {
+      "category": "policy",
+      "observed_decision": "BLOCK",
+      "passed": true,
+      "reason_codes": [
+        "DUPLICATE_INVOICE",
+        "TRUSTED_RECIPIENT"
+      ],
+      "scenario": "duplicate_invoice_blocked",
+      "send_calls": 0
+    },
+    {
+      "category": "policy",
+      "first_verification": "ok",
+      "passed": true,
+      "scenario": "duplicate_payment_intent_replay_rejected",
+      "second_verification": "duplicate_intent"
+    },
+    {
+      "category": "policy",
+      "error_code": "policy_superseded",
+      "passed": true,
+      "payment_status": "failed",
+      "reservation_status": "released",
+      "scenario": "policy_changed_after_approval_blocks_execution",
+      "send_calls": 0
+    },
+    {
+      "bound_to_other_intent": "intent_mismatch",
+      "category": "approval",
+      "expired_approval": "approval_expired",
+      "insufficient_approvals": "insufficient_approvals",
+      "invalid_signature": "invalid_signature",
+      "passed": true,
+      "scenario": "approval_failure_matrix",
+      "send_calls": 0,
+      "wrong_role": "missing_required_role"
+    },
+    {
+      "category": "trust",
+      "passed": true,
+      "quarantine_execute_code": "operation_blocked_by_trust_state",
+      "rollback_outcome": "STALE_LOCAL_STATE",
+      "scenario": "trust_gate_stale_checkpoint_and_rollback_fail_closed",
+      "send_calls": 0,
+      "stale_execute_code": "trust_checkpoint_stale",
+      "stale_gate_code": "trust_checkpoint_stale"
+    },
+    {
+      "category": "kms",
+      "locked_provider_error": "provider_locked",
+      "passed": true,
+      "revoked_key_error": "key_revoked",
+      "scenario": "kms_revoked_key_and_unavailable_provider_fail_closed",
+      "send_calls": 0
+    },
+    {
+      "category": "integrity",
+      "execute_error": "operation_blocked_by_trust_state",
+      "passed": true,
+      "payment_integrity_valid": false,
+      "runtime_verification_outcome": "CHECKPOINT_MISMATCH",
+      "scenario": "local_integrity_tamper_detected_and_quarantined",
+      "send_calls": 0,
+      "trust_state": "QUARANTINED"
+    },
+    {
+      "category": "network",
+      "execute_error": "broadcast_outcome_unknown",
+      "passed": true,
+      "payment_status": "broadcast_unknown",
+      "scenario": "rpc_unavailable_is_broadcast_unknown_never_auto_rebroadcast",
+      "second_execute_error": "reconciliation_required",
+      "send_calls": 1
+    },
+    {
+      "category": "network",
+      "confirmations": 2,
+      "execute_error": "broadcast_outcome_unknown",
+      "final_status": "confirmed",
+      "passed": true,
+      "scenario": "lost_broadcast_response_reconciled_from_history_without_resend",
+      "send_calls": 1,
+      "txid": "abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "category": "network",
+      "claim_status": "broadcasting",
+      "empty_history_send_calls": 0,
+      "final_status": "confirmed",
+      "history_send_calls": 0,
+      "passed": true,
+      "scenario": "process_restart_during_broadcast_never_resends",
+      "unresolved_error": "broadcast_in_progress_or_unknown"
+    },
+    {
+      "category": "network",
+      "confirmations": 2,
+      "final_status": "confirmed",
+      "passed": true,
+      "payment_integrity_valid": true,
+      "scenario": "delayed_confirmation_polled_and_confirmed_once",
+      "send_calls": 1,
+      "status_calls": 3
+    },
+    {
+      "category": "concurrency",
+      "conflict_error": "intent_conflict",
+      "passed": true,
+      "scenario": "duplicate_simultaneous_execution_sends_once_conflict_rejected",
+      "send_calls": 1,
+      "worker_results": [
+        "error:broadcast_in_progress_or_unknown",
+        "ok:broadcast"
+      ]
+    },
+    {
+      "category": "concurrency",
+      "outcomes": [
+        "ok:broadcast",
+        "error:policy_superseded"
+      ],
+      "passed": true,
+      "scenario": "policy_change_during_active_workflow_consistent"
+    }
+  ],
+  "schema": "cipherus-m015-failure-path-evidence-v1",
+  "secrets_included": false,
+  "total_scenarios": 16
+}

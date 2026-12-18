@@ -1,0 +1,30 @@
+{
+  "milestone": "M015",
+  "network": "zcash-testnet",
+  "mainnet_allowed": false,
+  "note": "Example configuration/documentation for M015 preflight. It contains no secrets and does not enable live broadcasting. Live execution requires explicit operator authorization and a fully READY EnvironmentPreflight with real configured components.",
+  "wallet_backend": {
+    "type": "zecd_env",
+    "enabled": false,
+    "rpc_loopback_only": true,
+    "requires_explicit_testnet_send_opt_in": true
+  },
+  "fee_policy": null,
+  "live_authorization": {
+    "granted": false,
+    "explicit_operator_approval_required": true
+  },
+  "security_profile": "development",
+  "external_trust_anchor": {
+    "deployed": false,
+    "independent_external_verification": false
+  },
+  "kms": {
+    "provider_type": "local_software",
+    "security_level": "software_encrypted_local",
+    "hardware_backed": false
+  },
+  "auth_mode": "local_dev_sessions",
+  "copilot_provider": "deterministic_mock_only",
+  "real_llm_inference": "BLOCKED_M012_1"
+}

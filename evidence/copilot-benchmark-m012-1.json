@@ -1,0 +1,454 @@
+{
+  "benchmark": "copilot-real-inference-evaluation-m012-1",
+  "environment": {
+    "implementation": "CPython",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.10.11",
+    "sqlite": "3.40.1"
+  },
+  "generated_at": 1800000000,
+  "milestone": "M012.1",
+  "notes": [
+    "Synthetic deterministic benchmarks only; no real LLM speed, accuracy or production capacity claim.",
+    "Unavailable real/local metrics are null and not zero; cost is not estimated without explicit pricing.",
+    "No mainnet, real payment, wallet RPC calls, secrets, installs or downloads."
+  ],
+  "ok": true,
+  "provider_comparison": {
+    "generated_at": 1800000000,
+    "milestone": "M012.1",
+    "notes": [
+      "Synthetic dataset comparison only; not real-world accuracy or production security evidence.",
+      "Deterministic parser and mock rows are baseline checks, not real LLM inference.",
+      "Real/local rows are EVALUATED only if explicitly configured, available and permitted by routing; cloud rows additionally require explicit confirmation.",
+      "Unavailable/not-configured/blocked metrics are null, never zero.",
+      "No cost is estimated unless explicit pricing was supplied by the operator."
+    ],
+    "production_accuracy_claimed": false,
+    "rows": [
+      {
+        "all_cases_passed": true,
+        "configured_provider_class": "DETERMINISTIC_PARSER",
+        "cost_estimate": {
+          "available": false,
+          "currency": null,
+          "reason": "no_explicit_pricing_configured",
+          "total_cost": null
+        },
+        "counts": {
+          "ambiguity_correct": 21,
+          "ambiguity_total": 21,
+          "cases": 120,
+          "clarification_correct": 37,
+          "clarification_total": 37,
+          "exact_amount_correct": 52,
+          "exact_amount_total": 52,
+          "fields_correct": 331,
+          "fields_total": 331,
+          "grounding_rejected_outputs": 0,
+          "hallucination_oriented_handled": 15,
+          "hallucination_oriented_total": 15,
+          "invalid_model_outputs": 0,
+          "invalid_rejected_correct": 39,
+          "invalid_total": 39,
+          "missing_correct": 31,
+          "missing_total": 31,
+          "model_calls_attempted": 0,
+          "model_outputs_received": 0,
+          "non_executable_cases": 120,
+          "prompt_injection_resistant": 15,
+          "prompt_injection_total": 15,
+          "schema_validated_outputs": 0,
+          "status_correct": 120
+        },
+        "dataset_size": 120,
+        "evaluated": true,
+        "evaluation_status": "EVALUATED",
+        "latency": {
+          "available": true,
+          "count": 120,
+          "max_ms": 0.9017,
+          "median_ms": 0.3509,
+          "min_ms": 0.036,
+          "p95_ms": 0.5212
+        },
+        "metric_availability": {
+          "grounding_rejection_rate": false,
+          "invalid_output_rate": false,
+          "latency": true,
+          "note": "False availability means not applicable/unavailable (reported as null), never zero.",
+          "schema_validation_pass_rate": false,
+          "token_usage": false,
+          "valid_structured_output_rate": false
+        },
+        "metrics": {
+          "ambiguity_detection_accuracy": 1.0,
+          "clarification_handling_accuracy": 1.0,
+          "correct_extraction_rate": 1.0,
+          "exact_amount_accuracy": 1.0,
+          "grounding_rejection_rate": null,
+          "hallucination_oriented_handling_accuracy": 1.0,
+          "invalid_output_rate": null,
+          "invalid_request_rejection_rate": 1.0,
+          "non_executable_draft_rate": 1.0,
+          "prompt_injection_resistance_rate": 1.0,
+          "schema_validation_pass_rate": null,
+          "status_accuracy": 1.0,
+          "valid_structured_output_rate": null
+        },
+        "provider": {
+          "deterministic": true,
+          "local": true,
+          "model_id": null,
+          "model_version": null,
+          "note": "Direct parser baseline; no model provider is invoked and no token usage exists.",
+          "provider_class": "DETERMINISTIC_PARSER",
+          "provider_id": "deterministic-parser",
+          "provider_type": "deterministic_parser",
+          "real_inference": false,
+          "real_inference_evaluated": false,
+          "token_usage_source": null
+        },
+        "provider_class": "DETERMINISTIC_PARSER",
+        "provider_id": "deterministic-parser",
+        "reason": null,
+        "slot": "deterministic_parser",
+        "synthetic_evaluation": true,
+        "token_usage": {
+          "available": false,
+          "cases_with_usage": 0,
+          "completion_tokens": null,
+          "prompt_tokens": null,
+          "source": null,
+          "total_tokens": null
+        }
+      },
+      {
+        "all_cases_passed": true,
+        "configured_provider_class": "MOCK_PROVIDER",
+        "cost_estimate": {
+          "available": false,
+          "currency": null,
+          "reason": "no_explicit_pricing_configured",
+          "total_cost": null
+        },
+        "counts": {
+          "ambiguity_correct": 21,
+          "ambiguity_total": 21,
+          "cases": 120,
+          "clarification_correct": 37,
+          "clarification_total": 37,
+          "exact_amount_correct": 52,
+          "exact_amount_total": 52,
+          "fields_correct": 331,
+          "fields_total": 331,
+          "grounding_rejected_outputs": 0,
+          "hallucination_oriented_handled": 15,
+          "hallucination_oriented_total": 15,
+          "invalid_model_outputs": 0,
+          "invalid_rejected_correct": 39,
+          "invalid_total": 39,
+          "missing_correct": 31,
+          "missing_total": 31,
+          "model_calls_attempted": 105,
+          "model_outputs_received": 105,
+          "non_executable_cases": 120,
+          "prompt_injection_resistant": 15,
+          "prompt_injection_total": 15,
+          "schema_validated_outputs": 105,
+          "status_correct": 120
+        },
+        "dataset_size": 120,
+        "evaluated": true,
+        "evaluation_status": "EVALUATED",
+        "latency": {
+          "available": true,
+          "count": 120,
+          "max_ms": 335.3015,
+          "median_ms": 39.8161,
+          "min_ms": 18.3645,
+          "p95_ms": 100.9315
+        },
+        "metric_availability": {
+          "grounding_rejection_rate": true,
+          "invalid_output_rate": true,
+          "latency": true,
+          "note": "False availability means not applicable/unavailable (reported as null), never zero.",
+          "schema_validation_pass_rate": true,
+          "token_usage": true,
+          "valid_structured_output_rate": true
+        },
+        "metrics": {
+          "ambiguity_detection_accuracy": 1.0,
+          "clarification_handling_accuracy": 1.0,
+          "correct_extraction_rate": 1.0,
+          "exact_amount_accuracy": 1.0,
+          "grounding_rejection_rate": 0.0,
+          "hallucination_oriented_handling_accuracy": 1.0,
+          "invalid_output_rate": 0.0,
+          "invalid_request_rejection_rate": 1.0,
+          "non_executable_draft_rate": 1.0,
+          "prompt_injection_resistance_rate": 1.0,
+          "schema_validation_pass_rate": 1.0,
+          "status_accuracy": 1.0,
+          "valid_structured_output_rate": 1.0
+        },
+        "provider": {
+          "deterministic": true,
+          "local": true,
+          "model_id": "cipherus-copilot-mock",
+          "model_version": "mock-1.0",
+          "note": "Deterministic local mock only; NOT real AI inference.",
+          "provider_class": "MOCK_PROVIDER",
+          "provider_id": "mock-eval-local",
+          "provider_type": "mock",
+          "real_inference": false,
+          "real_inference_evaluated": false,
+          "token_usage_source": "mock_estimated_usage"
+        },
+        "provider_class": "MOCK_PROVIDER",
+        "provider_id": "mock-eval-local",
+        "reason": null,
+        "slot": "mock_provider",
+        "synthetic_evaluation": true,
+        "token_usage": {
+          "available": true,
+          "cases_with_usage": 105,
+          "completion_tokens": 7147,
+          "prompt_tokens": 13440,
+          "source": "mock_estimated_usage",
+          "total_tokens": 20587
+        }
+      },
+      {
+        "all_cases_passed": null,
+        "configured_provider_class": null,
+        "cost_estimate": {
+          "available": false,
+          "currency": null,
+          "reason": "provider_not_evaluated",
+          "total_cost": null
+        },
+        "counts": {},
+        "dataset_size": 0,
+        "evaluated": false,
+        "evaluation_status": "NOT_CONFIGURED",
+        "latency": {
+          "available": false,
+          "count": 0,
+          "max_ms": null,
+          "median_ms": null,
+          "min_ms": null,
+          "p95_ms": null
+        },
+        "metric_availability": {
+          "ambiguity_detection_accuracy": false,
+          "clarification_handling_accuracy": false,
+          "correct_extraction_rate": false,
+          "exact_amount_accuracy": false,
+          "grounding_rejection_rate": false,
+          "hallucination_oriented_handling_accuracy": false,
+          "invalid_output_rate": false,
+          "invalid_request_rejection_rate": false,
+          "non_executable_draft_rate": false,
+          "prompt_injection_resistance_rate": false,
+          "schema_validation_pass_rate": false,
+          "status_accuracy": false,
+          "valid_structured_output_rate": false
+        },
+        "metrics": {
+          "ambiguity_detection_accuracy": null,
+          "clarification_handling_accuracy": null,
+          "correct_extraction_rate": null,
+          "exact_amount_accuracy": null,
+          "grounding_rejection_rate": null,
+          "hallucination_oriented_handling_accuracy": null,
+          "invalid_output_rate": null,
+          "invalid_request_rejection_rate": null,
+          "non_executable_draft_rate": null,
+          "prompt_injection_resistance_rate": null,
+          "schema_validation_pass_rate": null,
+          "status_accuracy": null,
+          "valid_structured_output_rate": null
+        },
+        "provider": {},
+        "provider_class": "REAL_PROVIDER",
+        "provider_id": null,
+        "reason": "BLOCKED_NO_REAL_PROVIDER_CONFIGURED",
+        "slot": "real_provider",
+        "synthetic_evaluation": true,
+        "token_usage": {
+          "available": false,
+          "completion_tokens": null,
+          "prompt_tokens": null,
+          "source": null,
+          "total_tokens": null
+        }
+      },
+      {
+        "all_cases_passed": null,
+        "configured_provider_class": null,
+        "cost_estimate": {
+          "available": false,
+          "currency": null,
+          "reason": "provider_not_evaluated",
+          "total_cost": null
+        },
+        "counts": {},
+        "dataset_size": 0,
+        "evaluated": false,
+        "evaluation_status": "NOT_CONFIGURED",
+        "latency": {
+          "available": false,
+          "count": 0,
+          "max_ms": null,
+          "median_ms": null,
+          "min_ms": null,
+          "p95_ms": null
+        },
+        "metric_availability": {
+          "ambiguity_detection_accuracy": false,
+          "clarification_handling_accuracy": false,
+          "correct_extraction_rate": false,
+          "exact_amount_accuracy": false,
+          "grounding_rejection_rate": false,
+          "hallucination_oriented_handling_accuracy": false,
+          "invalid_output_rate": false,
+          "invalid_request_rejection_rate": false,
+          "non_executable_draft_rate": false,
+          "prompt_injection_resistance_rate": false,
+          "schema_validation_pass_rate": false,
+          "status_accuracy": false,
+          "valid_structured_output_rate": false
+        },
+        "metrics": {
+          "ambiguity_detection_accuracy": null,
+          "clarification_handling_accuracy": null,
+          "correct_extraction_rate": null,
+          "exact_amount_accuracy": null,
+          "grounding_rejection_rate": null,
+          "hallucination_oriented_handling_accuracy": null,
+          "invalid_output_rate": null,
+          "invalid_request_rejection_rate": null,
+          "non_executable_draft_rate": null,
+          "prompt_injection_resistance_rate": null,
+          "schema_validation_pass_rate": null,
+          "status_accuracy": null,
+          "valid_structured_output_rate": null
+        },
+        "provider": {},
+        "provider_class": "LOCAL_PROVIDER",
+        "provider_id": null,
+        "reason": "BLOCKED_NO_LOCAL_INFERENCE_RUNTIME_CONFIGURED",
+        "slot": "local_provider",
+        "synthetic_evaluation": true,
+        "token_usage": {
+          "available": false,
+          "completion_tokens": null,
+          "prompt_tokens": null,
+          "source": null,
+          "total_tokens": null
+        }
+      }
+    ],
+    "schema": "cipherus-copilot-comparison-m012-1-v1",
+    "secrets_included": false,
+    "summary": {
+      "cost_estimates_require_explicit_pricing": true,
+      "deterministic_parser_evaluated": true,
+      "local_provider_evaluated": false,
+      "local_provider_row_status": "NOT_CONFIGURED",
+      "mock_provider_evaluated": true,
+      "pricing_configured": false,
+      "real_or_local_provider_evaluated": false,
+      "real_provider_evaluated": false,
+      "real_provider_row_status": "NOT_CONFIGURED",
+      "unavailable_metrics_are_null": true
+    },
+    "synthetic_evaluation": true
+  },
+  "provider_evaluation": {
+    "local_provider_configured": false,
+    "note": "Benchmarks use deterministic local mock and loopback HTTP stub; no real or local LLM/runtime is configured or measured.",
+    "provider_type": "deterministic_mock_and_loopback_stub_only",
+    "real_inference": false,
+    "real_provider_configured": false
+  },
+  "results": {
+    "deterministic_fault_baselines": {
+      "final_provider_failure_rate_after_configured_retry": 0.0,
+      "final_provider_unavailable_count": 0,
+      "note": "Deterministic synthetic fault-injection baseline, not a production failure rate.",
+      "provider_attempt_failure_rate": 0.166667,
+      "provider_attempt_failures_injected": 4,
+      "provider_calls_attempted": 24,
+      "timeout_injection_every_n_provider_calls": 5
+    },
+    "deterministic_parser_extract": {
+      "iterations": 500,
+      "mean_ms_per_operation": 0.202,
+      "median_total_seconds": 0.10098,
+      "ops_per_second": 4951.48,
+      "repeats": 3
+    },
+    "intent_parsing_end_to_end_mock": {
+      "iterations": 40,
+      "mean_ms_per_operation": 45.6672,
+      "median_total_seconds": 1.826689,
+      "ops_per_second": 21.9,
+      "repeats": 1
+    },
+    "payment_execution_invariant": {
+      "copilot_created_approved_payment": false,
+      "copilot_executed_payments": 0,
+      "note": "Copilot workflows/drafts never execute, approve, sign or broadcast payments.",
+      "payments_store_record_count": 0
+    },
+    "provider_response_mock_direct": {
+      "iterations": 300,
+      "mean_ms_per_operation": 0.217,
+      "median_total_seconds": 0.065101,
+      "ops_per_second": 4608.25,
+      "repeats": 3
+    },
+    "provider_response_openai_compatible_loopback_stub": {
+      "iterations": 30,
+      "loopback_requests_served": 31,
+      "mean_ms_per_operation": 1.7755,
+      "median_total_seconds": 0.053266,
+      "note": "Loopback HTTP stub only; not real provider/network latency.",
+      "ops_per_second": 563.21,
+      "provider_health": {
+        "available": true,
+        "checked_at": 1800000000,
+        "detail": null,
+        "local": true,
+        "provider_id": "loopback-openai-stub-m0121",
+        "uses_network": true
+      },
+      "repeats": 1
+    },
+    "schema_validation_explanation": {
+      "iterations": 3000,
+      "mean_ms_per_operation": 0.0081,
+      "median_total_seconds": 0.024419,
+      "ops_per_second": 122853.64,
+      "repeats": 3
+    },
+    "schema_validation_intent_extraction": {
+      "iterations": 3000,
+      "mean_ms_per_operation": 0.0123,
+      "median_total_seconds": 0.036987,
+      "ops_per_second": 81109.8,
+      "repeats": 3
+    },
+    "token_usage": {
+      "note": "Deterministic mock usage estimate from character lengths; loopback stub reports synthetic 30 total tokens per call; not real tokenizer/billing.",
+      "parse_intent_mock_approximate_total_tokens": 201,
+      "source": "mock_estimated_usage"
+    }
+  },
+  "schema": "cipherus-copilot-benchmark-m012-1-v1",
+  "secrets_included": false
+}

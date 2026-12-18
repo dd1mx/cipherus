@@ -1,0 +1,50 @@
+{
+  "audit": {
+    "db_path": ".state/copilot_audit.sqlite3",
+    "retention_days": 90,
+    "store_prompt_text": false
+  },
+  "context": {
+    "policy_db": ".state/policy.sqlite3",
+    "payments_db": ".state/payments.sqlite3",
+    "invoice_db": ".state/invoice.sqlite3",
+    "fraud_db": ".state/fraud.sqlite3"
+  },
+  "auth": {
+    "enabled": true,
+    "mode": "local_dev_sessions",
+    "db_path": ".state/ui_auth.sqlite3",
+    "session_ttl_seconds": 3600,
+    "max_failed_attempts": 5,
+    "attempt_window_seconds": 300,
+    "lockout_seconds": 300,
+    "pbkdf2_iterations": 200000
+  },
+  "operations": {},
+  "providers": [
+    {
+      "type": "mock",
+      "provider_id": "mock-local",
+      "model_id": "cipherus-copilot-mock",
+      "model_version": "mock-1.0",
+      "available": true
+    }
+  ],
+  "routing": {
+    "provider_order": [
+      "mock-local"
+    ],
+    "cloud_allowed_tasks": [],
+    "cloud_allowed_classifications": [],
+    "task_classifications": {}
+  },
+  "limits": {
+    "max_input_chars": 4000,
+    "max_output_chars": 16000,
+    "max_context_items": 20,
+    "max_context_chars": 12000,
+    "max_retries": 1,
+    "timeout_seconds": 10.0,
+    "backoff_seconds": 0.1
+  }
+}
