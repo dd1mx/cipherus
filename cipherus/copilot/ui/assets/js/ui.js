@@ -541,8 +541,12 @@ function reasonHint(reason) {
   return { text: "This part is not set up in this environment yet.", connect: false };
 }
 
+export function codeBlock(text) {
+  return h("div", { class: "code-block" }, h("pre", { class: "code-block__text", text }), copyButton(text, "Copy"));
+}
+
 export function openConnectHelp() {
-  const code = (text) => h("pre", { class: "json-block", text });
+  const code = codeBlock;
   openDrawer("Connect your data", h("div", { class: "stack" },
     h("div", {}, h("h3", { class: "drawer-section__title", text: "1. Wallet" }), h("p", { class: "subtle", text: "Set the testnet wallet address in the .env file, then restart the console." }), code("ZECD_RPC_URL=http://127.0.0.1:18232/")),
     h("div", {}, h("h3", { class: "drawer-section__title", text: "2. Payments, invoices, rules and risk" }), h("p", { class: "subtle", text: "Start the console with the paths to the databases you have. Each one is optional." }), code("python -m cipherus copilot ui --payments-db <path> --invoice-db <path> --policy-db <path> --fraud-db <path>")),
@@ -669,13 +673,23 @@ export function jsonDetails(summary, value) {
 
 let activeDrawer = null;
 
-export function closeDrawer() {
+const prefersReducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function closeDrawer(options = {}) {
   if (!activeDrawer) return;
   const { overlay, previousFocus } = activeDrawer;
   activeDrawer = null;
   document.removeEventListener("keydown", activeDrawerKeyHandler);
-  overlay.remove();
   document.body.classList.remove("drawer-open");
+  const immediate = Boolean(options && options.immediate === true) || prefersReducedMotion();
+  if (immediate) overlay.remove();
+  else {
+    // Slide out, then remove. A timer backs up animationend in case it never fires.
+    overlay.classList.add("is-closing");
+    const done = () => overlay.remove();
+    overlay.addEventListener("animationend", (event) => { if (event.target === overlay) done(); }, { once: true });
+    setTimeout(done, 260);
+  }
   if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
 }
 
@@ -684,13 +698,13 @@ function activeDrawerKeyHandler(event) {
 }
 
 export function openDrawer(title, content, { subtitle = null } = {}) {
-  closeDrawer();
+  closeDrawer({ immediate: true });
   const previousFocus = document.activeElement;
   const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close details", onClick: closeDrawer }, icon("x", { size: 19 }));
   const panel = h("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
     h("header", { class: "drawer__head" },
       h("div", {},
-        h("h2", { class: "drawer__title", text: title }),
+        h("h2", { class: `drawer__title${/^[A-Z]{2,}[A-Z0-9]*-[\w-]+$/.test(String(title)) ? " drawer__title--id" : ""}`, text: title }),
         subtitle ? h("p", { class: "drawer__subtitle", text: subtitle }) : null,
       ),
       closeBtn,

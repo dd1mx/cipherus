@@ -110,7 +110,7 @@ function openTopAccountMenu(menuEl, btn, displayName) {
       h("div", { class: "account-menu__role", text: state.auth ? `${state.auth.role || "operator"} · local-development session` : "Local development interface" }),
     ),
     h("a", { class: "account-menu__item", href: "#/settings", role: "menuitem", onClick: () => closeTopAccountMenu() }, icon("sliders", { size: 15 }), h("span", { text: "Settings" })),
-    h("button", { class: "account-menu__item", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); openHelpDrawer(); } }, icon("help-circle", { size: 15 }), h("span", { text: "Quick help" })),
+    h("button", { class: "account-menu__item", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); openHelpDrawer(); } }, icon("help-circle", { size: 15 }), h("span", { text: "Help" })),
     h("button", { class: "account-menu__item account-menu__item--danger", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); logout(); } }, icon("lock", { size: 15 }), h("span", { text: "Log out" })),
   );
   menuEl.append(pop);
@@ -142,42 +142,43 @@ function helpRow(term, text) {
 function openHelpDrawer() {
   const content = h("div", { class: "stack help-panel" },
     h("div", { class: "callout callout--accent" }, icon("shield-check", { size: 17 }), h("div", {},
-      h("div", { class: "callout__title", text: "Start here / Начните здесь" }),
-      "This console is a read-only dashboard for a local Zcash testnet demo. It shows what the system knows. It cannot move money, approve payments, sign transactions, or change rules.",
-      h("div", { class: "help-ru", text: "Этот интерфейс только показывает состояние тестовой системы. Здесь нельзя отправить деньги, подтвердить платёж, подписать транзакцию или изменить правила." }),
+      h("div", { class: "callout__title", text: "Start here" }),
+      "CIPHERUS is a treasury console for shielded Zcash payments on testnet. It shows payments, invoices, approvals and rules. It is read-only: it can't move money, approve payments, sign transactions or change rules.",
     )),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "What to do first / С чего начать" }),
+      h("h3", { class: "help-section__title", text: "Where things are" }),
       h("ol", { class: "help-steps" },
-        h("li", {}, h("strong", { text: "Overview" }), " — your wallet balance, payments in motion and what needs attention."),
-        h("li", {}, h("strong", { text: "Wallet" }), " — open Portfolio, Assets and Activity for the read-only wallet view."),
-        h("li", {}, h("strong", { text: "Finance and Security" }), " — Payments, Invoices, Treasury, Approvals, Risk and Audit & Trust."),
-        h("li", {}, h("strong", { text: "AI Copilot" }), " — click a suggested question to get an explanation in plain language."),
+        h("li", {}, h("strong", { text: "Home" }), " — balance, payments on their way, what needs attention and the daily limit."),
+        h("li", {}, h("strong", { text: "Payments" }), " — every payment with its status, privacy and link to the testnet explorer."),
+        h("li", {}, h("strong", { text: "Invoices" }), " — checks and risk for each invoice, plus a ZIP 321 payment request with a QR code."),
+        h("li", {}, h("strong", { text: "Approvals, Rules, Risk" }), " — who still has to sign, the spending rules, and risk findings."),
+        h("li", {}, h("strong", { text: "Copilot" }), " — ask in plain words, for example \"Why was this payment blocked?\""),
+        h("li", {}, h("strong", { text: "More" }), " — activity, audit, system status and settings."),
       ),
-      h("div", { class: "help-ru", text: "На главной странице видно общее состояние. Слева — разделы Wallet, Finance, Security. В AI Copilot можно нажать готовый вопрос и получить объяснение простыми словами." }),
     ),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "What the words mean / Что означают слова" }),
-      helpRow("Read-only", "You can look, search and open details, but this page cannot change financial state. / Можно смотреть и искать, но нельзя ничего изменить."),
-      helpRow("Payment", "A request to pay and its progress: approved → broadcast → confirmed. / Платёж и его статус."),
-      helpRow("Approval", "A required sign-off from authorised roles before a payment can proceed. / Обязательное согласование."),
-      helpRow("Policy decision", "ALLOW = may proceed; REQUIRE_APPROVAL = needs sign-off; BLOCK = refused. / Разрешение, требование согласования или запрет."),
-      helpRow("Trust & verification", "Local checks prove this computer's records are intact. Independent external verification is not configured yet. / Локальная проверка не заменяет внешнюю независимую проверку."),
-      helpRow("broadcast_unknown", "Shown in the interface as \"Needs investigation\". The system is not sure whether the payment reached the network. It never auto-resends; reconcile it against wallet history first. / В интерфейсе — «Needs investigation»; автоматически повторять нельзя."),
-      helpRow("Copilot", "An explanation helper. It is advisory only and never has execution authority. / Помощник только объясняет и ничего не выполняет."),
-      helpRow("Not available", "This data or feature is not configured in the local demo. It is not zero and no fake value is shown. / Данные не настроены; прочерк не означает ноль."),
+      h("h3", { class: "help-section__title", text: "What the words mean" }),
+      helpRow("Shielded", "Sent to a private address. Amount, sender, recipient and memo are encrypted on the chain."),
+      helpRow("Ironwood", "The current Orchard-family shielded pool on Zcash, active since the NU6.3 upgrade."),
+      helpRow("Memo", "A short encrypted note inside a shielded payment. CIPHERUS puts the invoice number there."),
+      helpRow("TAZ", "Testnet ZEC. It has no value; it exists for testing."),
+      helpRow("TxID", "The transaction ID. Open it on testnet.zecblock.com to see the payment on the chain."),
+      helpRow("Approval", "A signature from an allowed role (treasury, compliance, risk). The rules say how many are needed."),
+      helpRow("Blocked", "The rules refused the payment, for example an amount above the limit or an invoice paid twice."),
+      helpRow("Needs investigation", "We don't know whether the payment reached the network. CIPHERUS never resends it automatically; check the wallet history first."),
+      helpRow("ZIP 321", "The Zcash standard for payment links and QR codes: wallets fill in the address, amount and memo."),
     ),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "Keyboard & shortcuts" }),
-      helpRow("Esc", "Close an open detail panel or menu."),
+      h("h3", { class: "help-section__title", text: "Keyboard" }),
+      helpRow("Esc", "Close a detail panel or menu."),
       helpRow("Enter / Space", "Open the focused table row."),
     ),
     h("div", { class: "callout callout--warn" }, icon("lock", { size: 16 }), h("div", {},
-      h("div", { class: "callout__title", text: "Never enter secrets / Никогда не вводите секреты" }),
-      "This demo never asks for wallet seeds, private keys, viewing/spending keys, RPC passwords, or provider API keys. / Не вводите seed-фразу, приватные ключи и пароли RPC.",
+      h("div", { class: "callout__title", text: "Never enter secrets" }),
+      "CIPHERUS never asks for seed phrases, private or viewing keys, RPC passwords or API keys.",
     )),
   );
-  openDrawer("Quick help / Краткая помощь", content, { subtitle: "Plain-language guide — English + Русский" });
+  openDrawer("Help", content, { subtitle: "How to read this console" });
 }
 
 let moreMenuOutsideHandler = null;
@@ -408,6 +409,12 @@ async function handleRoute(resolved) {
   updateTitle(route.label || "CIPHERUS", sectionPath);
   if (!pageEl) return;
   pageEl.scrollTop = 0;
+  if (window.scrollY) window.scrollTo(0, 0);
+  pageEl.classList.remove("is-entering");
+  void pageEl.offsetWidth; // restart the enter animation on every route change
+  pageEl.classList.add("is-entering");
+  clearTimeout(pageEl.__enterTimer);
+  pageEl.__enterTimer = setTimeout(() => pageEl.classList.remove("is-entering"), 900);
   try {
     await route.render(pageEl, ctx, resolved);
   } catch (error) {
