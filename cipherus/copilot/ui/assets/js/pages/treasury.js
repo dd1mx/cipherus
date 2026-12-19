@@ -152,6 +152,22 @@ function renderTreasury(container, ctx, payload) {
     ),
   );
 
+  const recipientRules = [
+    { label: "Transparent recipients", value: policy.allow_transparent_recipients === false ? badge("Blocked", "warn") : "Allowed", tip: "Whether a transparent (non-shielded) recipient address is permitted by this policy." },
+    { label: "Trusted recipients", value: `${policy.trusted_recipient_count ?? (policy.trusted_recipients || []).length ?? 0} on allowlist` },
+    { label: "Recipient spending limit", value: typeof policy.recipient_limit_zatoshis === "number" ? `${formatZecShort(policy.recipient_limit_zatoshis)} per ${policy.recipient_limit_period || "period"}` : "Not configured", tip: "The most a single recipient may receive in the configured period." },
+    { label: "New recipient", value: `+${policy.new_recipient_extra_approvals ?? 0} extra approval${Number(policy.new_recipient_extra_approvals) === 1 ? "" : "s"}`, tip: "Additional approvals required when paying a recipient for the first time." },
+    { label: "Returning untrusted recipient", value: `+${policy.returning_untrusted_extra_approvals ?? 0} extra approval${Number(policy.returning_untrusted_extra_approvals) === 1 ? "" : "s"}` },
+    { label: "Trusted recipient reduction", value: `${policy.trusted_recipient_approval_reduction ?? 0} fewer approval${Number(policy.trusted_recipient_approval_reduction) === 1 ? "" : "s"}` },
+  ];
+  const approvalRuleFacts = [
+    { label: "Approval tiers", value: tiers.length ? tiers.join(" · ") : "No tiers configured" },
+    { label: "Roles allowed to approve", value: (policy.allowed_approval_roles || []).join(", ") || "Not recorded" },
+    { label: "Specific roles required", value: (policy.required_approval_roles || []).join(", ") || "No specific role required by policy" },
+    { label: "Duplicate invoice", value: policy.block_duplicate_invoice ? badge("Blocked", "warn") : "Allowed by policy setting" },
+    { label: "Minimum payment", value: typeof policy.min_amount_zatoshis === "number" ? formatZecShort(policy.min_amount_zatoshis) : "Not configured" },
+  ];
+
   const limits = h("div", { class: "policy-limits" },
     [
       ["Maximum per payment", policy.max_amount_zatoshis],
@@ -261,9 +277,19 @@ function renderTreasury(container, ctx, payload) {
       "This interface only explains the active rules. There is no policy editor or change action in this console; policy changes must go through existing authorized backend workflows.",
       { tone: "info", iconName: "lock" },
     ),
-    h("div", { class: "section-gap" }, card("Active treasury policy", "Three plain-language outcomes, the spending limits behind them, and the decisions recorded so far", h("div", { class: "stack" },
+    h("div", { class: "section-gap" }, card("Active treasury policy", "Spending overview, payment limits and the three policy outcomes — ALLOW, REQUIRES APPROVAL and BLOCKED", h("div", { class: "stack" },
       pillars,
       h("div", { class: "section-gap" }, limits),
+      h("div", { class: "treasury-detail-grid section-gap" },
+        h("div", { class: "treasury-detail-block" },
+          h("h4", { class: "treasury-detail-block__title", text: "Recipient restrictions" }),
+          factsList(recipientRules),
+        ),
+        h("div", { class: "treasury-detail-block" },
+          h("h4", { class: "treasury-detail-block__title", text: "Approval requirements" }),
+          factsList(approvalRuleFacts),
+        ),
+      ),
     ), { actions: [provenanceBadge("live")] })),
     h("div", { class: "section-gap" },
       card("Budget utilization", "From the latest recorded policy check — an evaluation-time snapshot, not a live forecast", utilizationBody, { actions: [provenanceBadge(latestSpending ? "live" : "unavailable")] }),

@@ -123,10 +123,10 @@ function renderSettings(container, ctx, settingsPayload, statusPayload, metadata
     h("p", { class: "subtle", text: "Preference is stored in non-sensitive browser preference storage. No financial data, tokens or personal data are stored there." }),
   ));
 
-  const appCard = card("Application information", "CIPHERUS Console — M017 user-centered redesign", kvList([
+  const appCard = card("Application information", "CIPHERUS Console — M018 institutional crypto finance UI", kvList([
     { label: "Name", value: data.application?.name || "CIPHERUS Console" },
-    { label: "Revision", value: "M017 UI" },
-    { label: "Milestone", value: "M017 — User-Centered UI/UX Redesign (API contracts preserved)" },
+    { label: "Revision", value: "M018 UI" },
+    { label: "Milestone", value: "M018 — Institutional Crypto Finance UI (API contracts preserved)" },
     { label: "Frontend architecture", value: "No-build static ES modules + custom CSS design system (Node toolchain not available in environment)" },
     { label: "Secrets included in bundle", value: badge("NO", "success") },
     { label: "Data classifications", value: (data.classification || []).join(", ") || "—" },

@@ -38,16 +38,16 @@ function buildProgressSteps(record) {
   const rawStatus = String(record.status || "").toLowerCase();
 
   if (record.created_at !== undefined && record.created_at !== null) {
-    steps.push(step("Created", "success", `Payment record created on ${formatShortTime(record.created_at)}.`));
+    steps.push(step("Intent created", "success", `Payment intent recorded on ${formatShortTime(record.created_at)}.`));
   } else {
-    steps.push(step("Created", "muted", "Creation time was not recorded."));
+    steps.push(step("Intent created", "muted", "Creation time was not recorded."));
   }
 
   if (record.policy_decision_id || decision.decision) {
     const outcome = decision.decision || "";
     const reasons = plainPolicyReasonText(decision.reason_codes || []);
     steps.push(step(
-      "Policy checked",
+      "Policy evaluated",
       outcome === "BLOCK" ? "danger" : "success",
       `${outcome ? policyOutcomeLabel(outcome) : "Decision recorded"}${reasons ? ` — ${reasons}` : ""}.`,
     ));
@@ -72,24 +72,24 @@ function buildProgressSteps(record) {
   if (record.txid || record.broadcast_at || record.ambiguous_broadcast) {
     let detail;
     if (record.ambiguous_broadcast) detail = "Broadcast outcome unknown — reconciliation is required before any further action.";
-    else if (record.txid) detail = `Submitted to the network${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}.`;
-    else detail = `Submission recorded${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}; no transaction ID is recorded yet.`;
-    steps.push(step("Submitted", record.ambiguous_broadcast ? "warn" : "success", detail));
+    else if (record.txid) detail = `Broadcast to the network${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}.`;
+    else detail = `Broadcast recorded${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}; no transaction ID is recorded yet.`;
+    steps.push(step("Broadcast", record.ambiguous_broadcast ? "warn" : "success", detail));
   } else if (["broadcasting"].includes(rawStatus)) {
-    steps.push(step("Submitted", "warn", "Submission is in progress; no transaction ID is recorded yet."));
+    steps.push(step("Broadcast", "warn", "Broadcast is in progress; no transaction ID is recorded yet."));
   } else if (!["confirmed", "failed", "expired", "broadcast_unknown"].includes(rawStatus)) {
-    steps.push(step("Submitted", "muted", "Not submitted yet."));
+    steps.push(step("Broadcast", "muted", "Not broadcast yet."));
   }
 
   if (record.confirmed || record.confirmed_at || rawStatus === "confirmed") {
     const confirmations = record.confirmations ?? 0;
-    steps.push(step("Confirmed", "success", `${confirmations} confirmation(s) observed${record.confirmed_at ? ` by ${formatShortTime(record.confirmed_at)}` : ""}.`));
+    steps.push(step("Confirmation", "success", `${confirmations} confirmation(s) observed${record.confirmed_at ? ` by ${formatShortTime(record.confirmed_at)}` : ""}.`));
   } else if (rawStatus === "failed") {
-    steps.push(step("Confirmed", "danger", "Not confirmed — the payment failed."));
+    steps.push(step("Confirmation", "danger", "Not confirmed — the payment failed."));
   } else if (rawStatus === "expired") {
-    steps.push(step("Confirmed", "muted", "Not confirmed — the request expired."));
+    steps.push(step("Confirmation", "muted", "Not confirmed — the request expired."));
   } else if (!record.ambiguous_broadcast) {
-    steps.push(step("Confirmed", "muted", record.txid ? "Waiting for the required network confirmations." : "Not confirmed yet."));
+    steps.push(step("Confirmation", "muted", record.txid ? "Waiting for the required network confirmations." : "Not confirmed yet."));
   }
   return steps;
 }
@@ -130,27 +130,32 @@ function renderPaymentDetail(record) {
   const fullAddress = record.recipient_address || "";
 
   const infoRows = [
-    { label: "Amount", value: h("span", { class: "amount-main", text: formatZecFromZats(record.amount_zatoshis) }), hint: formatZats(record.amount_zatoshis) },
-    { label: "Asset", value: record.asset || "—" },
+    { label: "Amount", value: h("span", { class: "amount-main", text: formatZecFromZats(record.amount_zatoshis) }), hint: `${formatZats(record.amount_zatoshis)} · ${record.asset || "ZEC"}`, tip: "Amount in ZEC and zats. 1 ZEC = 100,000,000 zats." },
     { label: "Recipient", value: h("span", { class: "mono break", text: fullAddress || "Not recorded" }) },
-    { label: "Invoice reference", value: record.invoice_id || "Not recorded" },
+    { label: "Payment reference", value: reference, hint: record.intent_id ? `Intent ${shortHash(record.intent_id, 14, 6)}` : null },
+    { label: "Current status", value: paymentStatusBadge(record.status, { ambiguous: record.ambiguous_broadcast }), hint: record.ambiguous_broadcast ? "Network outcome unknown — reconcile before any further action." : null },
+    { label: "Asset / network", value: `${record.asset || "ZEC"} · ${record.network || "zcash-testnet"}` },
     { label: "Created", value: formatShortTime(record.created_at) },
   ];
   if (record.memo && record.memo !== record.invoice_id) infoRows.push({ label: "Memo", value: record.memo });
   if (record.approval_roles?.length) infoRows.push({ label: "Approval roles recorded", value: record.approval_roles.join(", ") });
+  const reconciliationEvidence = (record.ambiguous_broadcast || record.requires_reconciliation)
+    ? "Required — network outcome unknown. Reconcile against wallet history before further action; never automatically rebroadcast."
+    : "Not required — no ambiguous broadcast is recorded for this payment.";
 
   const technicalRows = [
     ["Intent ID", h("span", { class: "mono break", text: record.intent_id || "—" })],
     ["Invoice ID", record.invoice_id || "—"],
-    ["Raw internal status", h("span", { class: "mono", text: record.status || "—" })],
-    ["Transaction ID", record.txid ? h("span", { class: "mono break", text: record.txid }) : "Not recorded"],
+    ["Internal lifecycle state", h("span", { class: "mono", text: record.status || "—" })],
+    ["TxID", record.txid ? h("span", { class: "mono break", text: record.txid }) : "Not recorded"],
     ["Network", record.network || "—"],
     ["Asset", record.asset || "—"],
-    ["Network fee", record.fee !== undefined && record.fee !== null ? formatAmount(record.fee) : "Not available — not recorded in PaymentStore"],
+    ["Fee", record.fee !== undefined && record.fee !== null ? formatAmount(record.fee) : "Not available — not recorded in PaymentStore"],
     ["Confirmations", String(record.confirmations ?? "—")],
+    ["Reconciliation evidence", reconciliationEvidence],
+    ["Ambiguous broadcast", record.ambiguous_broadcast ? "Yes" : "No"],
     ["Block height", record.block_height ?? "—"],
     ["Block hash", record.block_hash ? h("span", { class: "mono break", text: record.block_hash }) : "—"],
-    ["Ambiguous broadcast", record.ambiguous_broadcast ? "Yes" : "No"],
     ["Policy decision", record.policy_decision ? policyOutcomeLabel(record.policy_decision.decision) : "—"],
     ["Policy decision ID", record.policy_decision_id ? h("span", { class: "mono break", text: record.policy_decision_id }) : "—"],
     ["Policy", record.policy_id ? `${record.policy_id} v${record.policy_version ?? "?"}` : "—"],
@@ -189,11 +194,11 @@ function renderPaymentDetail(record) {
       h("span", { class: "subtle", text: `${record.network || "zcash-testnet"} · ${record.asset || "ZEC"}` }),
     ),
     h("section", { class: "drawer-section" },
-      h("h3", { class: "drawer-section__title", text: "Payment information" }),
+      h("h3", { class: "drawer-section__title", text: "Overview" }),
       factsList(infoRows),
     ),
     h("section", { class: "drawer-section" },
-      h("h3", { class: "drawer-section__title", text: "Payment progress" }),
+      h("h3", { class: "drawer-section__title", text: "Progress" }),
       renderProgressSteps(record),
     ),
     notice("Read-only record", "This page only shows recorded information. Approval, signing and broadcasting happen in existing secure CIPHERUS workflows, never in this browser.", { tone: "info", iconName: "lock" }),
@@ -201,6 +206,15 @@ function renderPaymentDetail(record) {
       h("div", { class: "drawer-section" },
         h("h4", { class: "drawer-section__title", text: "Identifiers, network and raw state" }),
         keyValueGrid(technicalRows),
+      ),
+      h("div", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Reconciliation & broadcast evidence" }),
+        factsList([
+          { label: "Ambiguous broadcast", value: record.ambiguous_broadcast ? "Yes — outcome unknown" : "No" },
+          { label: "Requires reconciliation", value: record.ambiguous_broadcast || record.requires_reconciliation ? "Yes" : "No" },
+          { label: "Last error", value: record.last_error || "None recorded" },
+          { label: "Review note", value: record.review_note || "None recorded" },
+        ]),
       ),
       h("div", { class: "drawer-section" },
         h("h4", { class: "drawer-section__title", text: "Deterministic policy decision" }),
@@ -216,7 +230,7 @@ function renderPaymentDetail(record) {
   );
 }
 
-async function openPaymentDetail(ctx, intentId) {
+export async function openPaymentDetail(ctx, intentId) {
   const payload = await ctx.api.getPayment(intentId);
   const data = payload.data || {};
   if (!payload.available) {

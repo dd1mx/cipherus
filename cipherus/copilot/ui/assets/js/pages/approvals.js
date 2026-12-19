@@ -95,6 +95,7 @@ function buildApprovalDetail(item, recipientMap) {
         { label: "Recorded approvals", value: `${recorded ?? 0}${recordedRoles.length ? ` · roles: ${recordedRoles.join(", ")}` : " · no roles recorded"}`, tip: "Approvals already stored by the backend. This page cannot add or sign an approval." },
         { label: "Specific roles required", value: requiredRoles.length ? requiredRoles.join(", ") : "No specific role required by policy" },
         { label: "Roles allowed to approve", value: allowedRoles.length ? allowedRoles.join(", ") : "Not recorded" },
+        { label: "Policy binding", value: decision.policy_id ? `${decision.policy_id} v${decision.policy_version ?? "?"}` : (approval.policy_decision ? `Treasury policy · ${approval.policy_decision}` : "Not recorded"), tip: "The policy and version that produced this approval requirement. Full hashes and decision identifiers are in Technical details." },
         { label: "What happens next", value: nextStepText(approval, item.payment_status) },
       ]),
       recordedRoles.length ? h("div", { class: "chips" }, recordedRoles.map((role) => badge(role, "success"))) : null,
@@ -176,7 +177,7 @@ function renderApprovals(container, ctx, payload, recipientMap) {
     { label: "Payment", render: (item) => h("div", {}, h("div", { class: "cell-main", text: item.invoice_id || `Payment ${shortHash(item.intent_id, 8, 4)}` }), h("div", { class: "cell-sub mono", text: shortHash(item.intent_id, 8, 4) })) },
     { label: "Recipient", render: (item) => renderRecipient(item, recipientMap) },
     { label: "Amount", className: "num", render: (item) => h("div", { class: "amount-stack" }, h("div", { class: "amount-main", text: formatZecFromZats(item.amount_zatoshis) }), h("div", { class: "cell-sub", text: formatZats(item.amount_zatoshis) })) },
-    { label: "Why approval is needed", render: (item) => h("span", { class: "cell-reason", text: humanApprovalReasonText(item.decision || {}) }) },
+    { label: "Why approval is needed", render: (item) => { const decision = item.decision || {}; return h("div", {}, h("span", { class: "cell-reason", text: humanApprovalReasonText(decision) }), h("div", { class: "cell-sub", text: `Policy ${decision.policy_id || "—"} v${decision.policy_version ?? "?"}` })); } },
     { label: "Roles needed", render: (item) => { const roles = rolesText(item); return h("div", {}, h("div", { text: roles.main }), roles.hint ? h("div", { class: "cell-sub", text: roles.hint }) : null); } },
     { label: "Approval progress", render: (item) => {
         const approval = item.approval || {};

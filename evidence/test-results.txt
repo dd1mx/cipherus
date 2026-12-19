@@ -882,3 +882,60 @@ M017 user-centered UI/UX redesign -- usability pass over the M016 console (2026-
 - Static validation/build PASS: 29 files, 613098 bytes, manifest SHA-256 bb80c2ededb8ee7d0b9acd72aaf07afcd0d42c9e15ed793c3bd89911e206e82c, findings [], node_toolchain_available=false.
 - Evidence: evidence/m017-frontend-evidence.json; 58 checks all passed; 28 screenshots evidence/screenshots/m017-*.png (login, overview desktop/mobile/1920, help drawer, 11 page views, 7 detail/copilot views, 6 mobile views); desktop 1920 overflow 0px; mobile 390 overflow 0px for overview/payments/treasury/approvals/copilot/audit; serious browser errors [].
 - Test-maintenance note: presentation assertions updated in test_m016_frontend.py (new IA/labels), test_frontend_ui.py and m015 frontend API test (treasury/payment human labels & details disclosure); all security/no-execution/no-secret assertions preserved. Historical M001-M015 reports/evidence untouched except additive sections.
+
+
+================================================================================
+M018 - INSTITUTIONAL CRYPTO FINANCE UI ADDENDUM (additive; prefix bytes preserved)
+Date: 2026-12-19
+Scope: static ES-module frontend redesign under cipherus/copilot/ui/ only.
+No backend endpoints, auth/RBAC/sessions, CSP policy, static-server logic or
+historical M001-M017 reports/evidence were modified.
+================================================================================
+
+- Build & static validation: python -m compileall -q cipherus tests scripts -> exit 0.
+- build_frontend() / validate_ui_sources(): PASS - 33 files, 680,100 bytes,
+  manifest sha256 091ed1341d50378afd5cbcc21c7a96a0eb78b748ecbcfa1ab3dcd309b74ce210,
+  findings [], node_toolchain_available=false.
+- Security sink scan: no innerHTML/outerHTML/insertAdjacentHTML/eval/new Function/document.write;
+  only assets/js/api.js calls fetch(); no non-allowlisted external URLs; no inline handlers;
+  local Inter + IBM Plex Mono fonts only (9 files under assets/fonts/).
+- Palette tokens verified in CSS: #0b0e11 canvas, #101419 sidebar, #151b21 surface,
+  #1b232b surface-2, #28313a border, #10b981 accent, #22c55e success, #f5b942 warn,
+  #ef4444 danger, #60a5fa info.
+
+- M018 frontend evidence generator: python scripts/m018_generate_evidence.py -> exit 0.
+  evidence/m018-frontend-evidence.json: schema cipherus-m018-frontend-evidence-v1,
+  96 checks passed (checks_all_passed=true), failed_checks [], secrets_included=false,
+  frontend_tested=true, 35 screenshots under evidence/screenshots/m018-*.png.
+  - Typography: Inter loaded, IBM Plex Mono loaded; body 14.5px, page title 30px,
+    section title 18px, nav 14px, button 14px, secondary minimum 13px.
+  - Desktop overflow 0px at 1920x1080 and 1280x900; mobile 390x844 overflow 0px for
+    overview/portfolio/assets/activity/payments/treasury/approvals/copilot/audit;
+    mobile navigation works; serious browser errors [].
+  - Verified: navigation groups Overview / Wallet / Finance / Security / Intelligence / System,
+    collapsed Advanced tools (Infrastructure, Trust & Checkpoints), topbar account menu,
+    portfolio Overview (no metric-card KPI grid), explicit disconnected wallet state with
+    separate wallet/RPC/backend/network signals, disabled Send/Receive, compact attention
+    center with why/next step, human activity columns, single supported asset ZEC only,
+    hidden technical hashes, new Portfolio/Assets/Activity real-data views with no fake
+    balances/tokens/market data, Payments progress stages and reconciliation technical
+    fields, Treasury plain-language policy bands + recipient restrictions + approval
+    requirements, Approvals visible policy binding, Risk detected/rules/AI/action structure,
+    Audit timeline + checkpoint/external status, Operations readiness matrix, Copilot
+    workspace/suggestions/structured advisory answer and honest no-blocked-payment notice.
+
+- Frontend suite: python -m pytest tests/frontend -q -> 36 passed, 0 failed, 0 errors,
+  0 skipped in 83.746s (includes new tests/frontend/test_m018_frontend.py; presentation-only
+  assertions in test_m016_frontend.py/test_m017_frontend.py updated, security assertions kept).
+- Focused frontend + M015 API/frontend: python -m pytest tests/frontend tests/integration/m015/test_frontend_api.py -o addopts="" -q -> 37 passed in 85.16s, exit 0.
+- Full repository regression: python -m pytest -q --tb=short (with default -q addopts) ->
+  exit 0; 1220 tests collected, 1218 passed, 2 skipped, 0 failed, 0 errors
+  (~538.7s wall clock). Skipped tests are the pre-existing environment-gated ones.
+
+- Test-maintenance note: presentation/label/selector assertions updated in
+  test_m016_frontend.py, test_m017_frontend.py and m015 test_frontend_api.py for the M018
+  IA and balance panel; all security/no-execution/no-secret assertions preserved.
+  Historical evidence files m001..m017 and historical docs were not modified.
+- Deliverables: docs/m018/{DESIGN_RESEARCH,UX_ARCHITECTURE,DESIGN_SYSTEM,IMPLEMENTATION_REPORT,KNOWN_LIMITATIONS}.md;
+  scripts/m018_generate_evidence.py; tests/frontend/test_m018_frontend.py;
+  evidence/m018-frontend-evidence.json; evidence/screenshots/m018-*.png (35).

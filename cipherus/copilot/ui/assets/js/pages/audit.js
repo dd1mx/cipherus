@@ -159,16 +159,25 @@ function renderAudit(container, ctx, payload, state) {
   );
 
   const humanRows = filtered.slice(0, 12);
-  const humanTable = dataTable([
-    { label: "When", render: (e) => h("span", { class: "subtle nowrap", text: formatShortTime(e.timestamp) }) },
-    { label: "Activity", render: (e) => h("div", {}, h("div", { class: "cell-main", text: humanEventLabel(e.event_type) }), h("div", { class: "cell-sub", text: humanTaskLabel(e.task_category) })) },
-    { label: "Result", render: (e) => badge(humanOutcomeLabel(e.validation_outcome || e.result_classification), validationTone(e.validation_outcome || e.result_classification)) },
-    { label: "Provider", render: (e) => h("span", { class: "subtle", text: humanProvider(e.provider_id) }) },
-    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 15 })) },
-  ], humanRows, {
-    empty: emptyState("No audit events yet", events.length ? "No activity matches the current filters." : "No Copilot audit events have been recorded yet.", { iconName: "shield-check" }),
-    onRowClick: openEventDrawer,
-  });
+  const timelineTone = (event) => {
+    const tone = validationTone(event.validation_outcome || event.result_classification);
+    return tone === "success" ? "success" : tone === "danger" ? "danger" : tone === "warn" ? "warn" : "muted";
+  };
+  const humanTable = humanRows.length
+    ? h("div", { class: "activity-timeline", role: "list" }, humanRows.map((event) => h("button", {
+        type: "button", class: "activity-timeline__item", role: "listitem", onClick: () => openEventDrawer(event),
+      },
+      h("span", { class: `activity-timeline__dot activity-timeline__dot--${timelineTone(event)}` }),
+      h("span", { class: "activity-timeline__main" },
+        h("span", { class: "activity-timeline__title", text: humanEventLabel(event.event_type) }),
+        h("span", { class: "activity-timeline__desc", text: `${humanTaskLabel(event.task_category)} · ${humanProvider(event.provider_id)}` }),
+      ),
+      h("span", { class: "activity-timeline__side" },
+        badge(humanOutcomeLabel(event.validation_outcome || event.result_classification), validationTone(event.validation_outcome || event.result_classification)),
+        h("span", { class: "activity-timeline__time", text: formatShortTime(event.timestamp) }),
+      ),
+    )))
+    : emptyState("No audit events yet", events.length ? "No activity matches the current filters." : "No Copilot audit events have been recorded yet.", { iconName: "shield-check" });
 
   const rawTable = dataTable([
     { label: "Time", render: (e) => h("span", { class: "subtle nowrap", text: formatTime(e.timestamp) }) },
@@ -249,8 +258,9 @@ function renderAudit(container, ctx, payload, state) {
         h("p", { class: "subtle", text: "These checks confirm that local records have not changed unexpectedly. They are for local use only and are not independent external proof." }),
         storeList,
       ), { actions: [provenanceBadge("local")] }),
-      card("External verification & trust posture", "What is not verified by this page", h("div", { class: "stack" },
+      card("External verification & trust posture", "Local checkpoint, external verification and runtime trust status", h("div", { class: "stack" },
         factsList([
+          { label: "Local checkpoint", value: badge(trust.trust_checkpoint?.available ? String(trust.trust_checkpoint.status || "AVAILABLE").toUpperCase() : "NOT AVAILABLE", trust.trust_checkpoint?.available ? "success" : "muted"), hint: "Local/development checkpoints are never independent external trust." },
           { label: "External trust anchor", value: badge(externalLabel, externalAnchor.deployed ? "success" : "warn"), hint: externalAnchor.deployed ? "Reported as deployed by the backend." : "No independent external anchor is deployed." },
           { label: "Independent external verification", value: badge(externalAnchor.deployed ? "AVAILABLE" : "NOT PERFORMED", externalAnchor.deployed ? "success" : "muted"), hint: "Only an explicit independent verifier can mark this verified." },
           { label: "TrustGate", value: badge(trustGate.available ? String(trustGate.status || "AVAILABLE").toUpperCase() : "NOT EXPOSED", trustGate.available ? "success" : "muted"), hint: "Deterministic execution-gate state is not wired into this read-only UI." },

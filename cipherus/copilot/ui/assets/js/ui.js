@@ -320,12 +320,24 @@ export function recipientLabel(record) {
 
 const PAGE_META = {
   "Overview": {
-    kicker: "Home / Overview",
-    guide: "Your starting point: see how much is available, what needs attention, and whether core services are working.",
+    kicker: "Overview / Portfolio summary",
+    guide: "Your portfolio at a glance: available balance, payments in motion, treasury rules and system health. Read-only.",
+  },
+  "Portfolio": {
+    kicker: "Wallet / Portfolio",
+    guide: "Wallet connection, asset balances and recent activity in one read-only view. Sending, receiving and swapping are not available here.",
+  },
+  "Assets": {
+    kicker: "Wallet / Assets",
+    guide: "Assets supported by this local environment, their network and available balance. No fabricated market prices or extra assets.",
+  },
+  "Activity": {
+    kicker: "Wallet / Activity",
+    guide: "Payment and treasury activity recorded in the local stores. Open a row for details; nothing here can send money.",
   },
   "Payments": {
     kicker: "Finance / Payments",
-    guide: "Track each payment from policy check to confirmation. Open a payment to see what happened; nothing can be sent from this page.",
+    guide: "Track each payment from intent to confirmation. Open a payment for its full timeline and technical details; nothing can be sent from this page.",
   },
   "Invoices": {
     kicker: "Finance / Invoices",
@@ -333,27 +345,27 @@ const PAGE_META = {
   },
   "Treasury & Policies": {
     kicker: "Finance / Treasury",
-    guide: "See what your treasury rules allow, when extra approval is needed, and what is blocked. Policy rules cannot be edited in this console.",
+    guide: "Spending limits, budget use, recipient rules and the three policy outcomes: ALLOW, REQUIRES APPROVAL and BLOCKED. Rules cannot be edited in this console.",
   },
   "Approvals": {
     kicker: "Security / Approvals",
-    guide: "See which payments need approval, who is allowed to approve, and how many approvals are recorded. Approving happens in existing secure workflows, never in this browser.",
+    guide: "Review payments that need authorization: amount, recipient, reason, roles and recorded progress. Approving happens in existing secure workflows, never in this browser.",
   },
   "Risk Intelligence": {
-    kicker: "Security / Risk",
-    guide: "Understand what risk checks found for an invoice. A risk score is a warning signal, not a probability of fraud.",
+    kicker: "Security / Risk Intelligence",
+    guide: "See what deterministic rules and the advisory AI model detected for an invoice, and what action is recommended. Scores are not fraud probabilities.",
   },
   "Audit & Trust": {
     kicker: "Security / Audit & Trust",
-    guide: "Check that local records are intact and see what is—and is not—independently verified. Local checks are not external proof.",
+    guide: "Readable activity timeline plus local integrity, checkpoint and external verification status. Local checks are not external proof.",
   },
   "AI Copilot": {
     kicker: "Intelligence / AI Copilot",
-    guide: "Ask questions in everyday language. Copilot explains records and rules, but it cannot approve, sign, send money or change policies.",
+    guide: "Ask questions in everyday language about payments, policy and risk. Copilot is advisory only and cannot approve, sign, send or change rules.",
   },
   "Operations": {
     kicker: "System / Operations",
-    guide: "Technical status and advanced tools for troubleshooting the local CIPHERUS environment.",
+    guide: "Backend, wallet and RPC connectivity, infrastructure readiness and Copilot provider availability, with advanced diagnostics behind expandable details.",
   },
   "Settings": {
     kicker: "System / Settings",
@@ -361,11 +373,11 @@ const PAGE_META = {
   },
   "Infrastructure": {
     kicker: "System / Infrastructure diagnostics",
-    guide: "Developer view of wallet, RPC, network and infrastructure availability. This page is read-only.",
+    guide: "Advanced developer view of wallet, RPC, network and infrastructure availability. Read-only.",
   },
   "Trust & Checkpoints": {
     kicker: "System / Trust checkpoints",
-    guide: "Developer view separating local checkpoints from independent external verification. A local checkpoint is never external trust.",
+    guide: "Advanced developer view separating local checkpoints from independent external verification. A local checkpoint is never external trust.",
   },
 };
 
@@ -389,6 +401,16 @@ export function pageHeader(title, subtitle, actions = [], { kicker = null } = {}
 /* -------------------------------------------------------------------------- */
 /* Cards, metrics, buttons, notices, details                                   */
 /* -------------------------------------------------------------------------- */
+
+export function sectionHeader(title, subtitle = null, actions = [], { className = "" } = {}) {
+  return h("div", { class: `section-heading section-heading--bar ${className}`.trim() },
+    h("div", { class: "section-heading__copy" },
+      h("h2", { class: "section-heading__title", text: title }),
+      subtitle ? h("div", { class: "section-heading__sub", text: subtitle }) : null,
+    ),
+    actions && actions.length ? h("div", { class: "section-heading__meta" }, actions) : null,
+  );
+}
 
 export function metricCard(label, value, iconName, { provenance = null, meta = null, foot = null, small = false, tone = "", className = "", iconTone = "" } = {}) {
   const textValue = value === null || value === undefined || value === "" ? "Not available" : String(value);

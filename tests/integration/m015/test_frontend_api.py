@@ -93,7 +93,8 @@ def test_login_and_readonly_frontend_matches_authoritative_m015_backend_states(t
         assert token not in str(storage["localKeys"]) and token not in str(storage["localValues"])
         assert token not in storage["html"] and token not in session.text()
         # 3. Overview wallet status now comes from authoritative injected visibility (not a stale hardcoded placeholder).
-        wallet_card = session.evaluate("[...document.querySelectorAll('.metric-card')].find(c => c.innerText.toLowerCase().includes('wallet balance'))?.innerText || ''")
+        # M018: primary balance lives in the portfolio balance panel, not a generic KPI card.
+        wallet_card = session.evaluate("document.querySelector('#page .balance-panel')?.innerText || ''")
         assert "0.01000000 ZEC" in wallet_card and "NOT AVAILABLE" not in wallet_card.upper(), wallet_card
         overview = session.text()
         assert "Confirmed" in overview or "confirmed" in overview

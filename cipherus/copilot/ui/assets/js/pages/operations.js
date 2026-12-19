@@ -2,8 +2,9 @@ import { icon } from "../icons.js";
 import {
   h, clear, pageHeader, card, badge, statusBadge, provenanceBadge, formatAmount, formatTime, shortHash,
   loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails, notice, humanizeCode,
+  keyValueGrid, kvList, jsonDetails, notice, humanizeCode, detailsPanel, sectionHeader,
 } from "../ui.js";
+import { deriveWalletState } from "../wallet_state.js";
 
 function readinessLabel(value) {
   const raw = String(value || "").toLowerCase();
@@ -117,10 +118,12 @@ async function openOperationDetail(ctx, operationId) {
   openDrawer("Operation detail", renderLifecycleDetail(data.operation), { subtitle: data.operation.invoice_id ? `Invoice ${data.operation.invoice_id}` : "Derived read-only operational lifecycle" });
 }
 
-function renderList(container, ctx, payload, state, healthPayload) {
+function renderList(container, ctx, payload, state, healthPayload, walletPayload = null, copilotPayload = null) {
   const data = payload.data || {};
   const items = data.items || [];
   const healthData = healthPayload && healthPayload.available ? (healthPayload.data || {}) : null;
+  const wallet = deriveWalletState({ data: { backend: { healthy: true }, network: { name: (healthData && healthData.network) || "zcash-testnet", asset: "ZEC" } } }, walletPayload);
+  const copilot = copilotPayload || {};
   const states = Array.from(new Set([...Object.keys(data.lifecycle_state_counts || {}), "CONFIRMED", "BROADCAST_UNKNOWN", "AWAITING_APPROVALS", "AWAITING_EXECUTION", "BLOCKED_BY_POLICY", "FAILED", "EXPIRED"])).sort();
   const filterBar = h("form", { class: "filters", onSubmit: (event) => { event.preventDefault(); state.q = event.currentTarget.elements.q.value.trim(); state.status = event.currentTarget.elements.status.value; render(container, ctx, { preserveFilters: true }); } },
     h("div", { class: "input-wrap" }, icon("search", { size: 15 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search operation, invoice, policy decision, status…", value: state.q || "", "aria-label": "Search operations" })),
@@ -142,12 +145,38 @@ function renderList(container, ctx, payload, state, healthPayload) {
   });
   const apiOk = healthData && healthData.api ? healthData.api.status === "ok" : true;
   const integrityRaw = (healthData && healthData.local_integrity_status) || "UNKNOWN";
-  const systemSummary = h("div", { class: "summary-strip" },
-    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Backend API" }), h("div", { class: "summary-strip__value" }, badge(apiOk ? "Connected" : "Not connected", apiOk ? "success" : "danger")), h("div", { class: "summary-strip__meta", text: healthData?.api?.local_loopback ? "Local loopback API" : "Connectivity from health check" })),
-    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Network" }), h("div", { class: "summary-strip__value", text: healthData?.network || "zcash-testnet" }), h("div", { class: "summary-strip__meta", text: "Deterministic test network · no production RPC" })),
-    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Operational readiness" }), h("div", { class: "summary-strip__value summary-strip__value--text", text: readinessLabel(healthData?.operational_readiness) }), h("div", { class: "summary-strip__meta", text: "Not production ready" })),
-    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Local integrity" }), h("div", { class: "summary-strip__value" }, badge(integrityRaw, integrityRaw === "VERIFIED" ? "success" : "warn")), h("div", { class: "summary-strip__meta", text: "Local checks only — not external proof" })),
+  const realInference = Boolean(copilot.real_inference_available);
+  const mockAvailable = Boolean(copilot.deterministic_mock_available || copilot.mock_provider_available);
+  const copilotLabel = realInference ? "Real inference available" : mockAvailable ? "Mock provider · real inference blocked" : "Unavailable";
+  const copilotTone = realInference ? "success" : mockAvailable ? "warn" : "danger";
+  const cell = (label, valueNode, hint) => h("div", { class: "ops-readiness__cell" },
+    h("div", { class: "ops-readiness__label", text: label }),
+    h("div", { class: "ops-readiness__value" }, valueNode),
+    h("div", { class: "ops-readiness__hint", text: hint }),
   );
+  const systemSummary = h("div", { class: "ops-readiness" },
+    cell("Backend API", badge(apiOk ? "Connected" : "Not connected", apiOk ? "success" : "danger"), healthData?.api?.local_loopback ? "Local loopback API" : "Connectivity from health check"),
+    cell("Wallet connectivity", badge(wallet.connected ? "Connected" : "Not connected", wallet.connected ? "success" : "muted"), wallet.connected ? "Wallet backend reports a connection (read-only)" : "No wallet backend is connected; backend API can still be online"),
+    cell("Zcash RPC", badge(wallet.rpcConnected ? "Connected" : "Not available", wallet.rpcConnected ? "success" : "muted"), wallet.rpcConnected ? "RPC connectivity reported" : "Live RPC is not connected or not exposed"),
+    cell("Infrastructure readiness", h("span", { class: "ops-readiness__text", text: readinessLabel(healthData?.operational_readiness) }), healthData?.production_ready ? "Reported as production ready" : "Not production ready"),
+    cell("Copilot provider", badge(copilotLabel, copilotTone), realInference ? "Real model configured" : mockAvailable ? "Deterministic mock replies only" : "No provider available"),
+    cell("Network", h("span", { class: "ops-readiness__text", text: healthData?.network || wallet.network || "zcash-testnet" }), "Deterministic test network · no production RPC"),
+    cell("Local integrity", badge(integrityRaw, integrityRaw === "VERIFIED" ? "success" : "warn"), "Local checks only — not external proof"),
+  );
+  const connectivityTech = detailsPanel("Technical connectivity details", keyValueGrid([
+    ["Backend API status", statusBadge(apiOk ? "ok" : "unavailable")],
+    ["Wallet visibility endpoint", wallet.walletAvailable ? "Available" : "Unavailable"],
+    ["Wallet reason", wallet.reason || "—"],
+    ["Wallet connected", wallet.connected ? "Yes" : "No"],
+    ["RPC connected", wallet.rpcConnected ? "Yes" : "No"],
+    ["Balance available", wallet.hasBalance ? "Yes" : "No"],
+    ["Copilot real inference", String(realInference)],
+    ["Copilot mock available", String(mockAvailable)],
+    ["Copilot status", copilot.real_inference_status || "—"],
+    ["Network", healthData?.network || wallet.network || "—"],
+    ["Operational readiness", healthData?.operational_readiness || "—"],
+    ["Unavailable components", (healthData?.unavailable_components || []).join(", ") || "None reported"],
+  ]));
   const advanced = h("div", { class: "grid grid--4 advanced-links" },
     advancedLink("Infrastructure diagnostics", "Wallet balance source, RPC connectivity, network configuration and component availability.", "#/infrastructure", "server"),
     advancedLink("Trust & Checkpoints", "Checkpoint freshness, TrustGate state, recovery status and external anchor scope.", "#/trust", "shield-check"),
@@ -162,10 +191,9 @@ function renderList(container, ctx, payload, state, healthPayload) {
       linkButton("Ask Copilot for operations summary", "#/copilot", { variant: "primary", iconName: "sparkles" }),
     ]),
     systemSummary,
+    connectivityTech,
     h("div", { class: "section-gap" },
-      h("div", { class: "section-heading" },
-        h("div", {}, h("h2", { class: "section-heading__title", text: "Advanced tools" }), h("div", { class: "section-heading__sub", text: "Developer-oriented views remain available when you need to troubleshoot." })),
-      ),
+      sectionHeader("Advanced tools", "Developer-oriented views remain available when you need to troubleshoot."),
       advanced,
     ),
     notice(
@@ -186,17 +214,19 @@ export async function render(container, ctx, route = {}) {
   container.__operationsState = state;
   if (!params.operationId) clear(container).appendChild(loadingState("Loading operational lifecycle…"));
   try {
-    const [payload, health] = await Promise.all([
+    const [payload, health, walletPayload, copilotPayload] = await Promise.all([
       ctx.api.getOperations({ status: state.status || undefined, q: state.q || undefined, limit: 100 }),
       ctx.api.getHealth().catch(() => null),
+      ctx.api.getWallet().catch(() => null),
+      ctx.api.getCopilotStatus().catch(() => null),
     ]);
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!params.operationId) {
       if (!payload.available) { clear(container).append(pageHeader("Operations", "Derived operational lifecycle view."), capabilityGate(payload, "Operations")); return; }
-      renderList(container, ctx, payload, state, health);
+      renderList(container, ctx, payload, state, health, walletPayload, copilotPayload);
     } else {
-      if (payload.available) renderList(container, ctx, payload, state, health);
+      if (payload.available) renderList(container, ctx, payload, state, health, walletPayload, copilotPayload);
       try { await openOperationDetail(ctx, params.operationId); }
       catch (detailError) { openDrawer("Operation detail", errorState(detailError, () => openOperationDetail(ctx, params.operationId).catch(() => {}))); }
     }

@@ -4,6 +4,9 @@ import { icon } from "./icons.js";
 import { h, clear, badge, errorState, openDrawer, closeDrawer } from "./ui.js";
 
 import * as overviewPage from "./pages/overview.js";
+import * as portfolioPage from "./pages/portfolio.js";
+import * as assetsPage from "./pages/assets.js";
+import * as activityPage from "./pages/activity.js";
 import * as operationsPage from "./pages/operations.js";
 import * as infrastructurePage from "./pages/infrastructure.js";
 import * as trustPage from "./pages/trust.js";
@@ -18,6 +21,9 @@ import * as settingsPage from "./pages/settings.js";
 
 const NAV_ITEMS = [
   { path: "/overview", name: "overview", label: "Overview", icon: "layout-dashboard", render: overviewPage.render },
+  { path: "/portfolio", name: "portfolio", label: "Portfolio", icon: "wallet", render: portfolioPage.render },
+  { path: "/assets", name: "assets", label: "Assets", icon: "layers", render: assetsPage.render },
+  { path: "/activity", name: "activity", label: "Activity", icon: "activity", render: activityPage.render },
   { path: "/operations", name: "operations", label: "Operations", icon: "list", render: operationsPage.render },
   { path: "/operations/:operationId", name: "operation-detail", label: "Operations", icon: "list", render: operationsPage.render, hidden: true, parent: "/operations" },
   { path: "/infrastructure", name: "infrastructure", label: "Infrastructure", icon: "server", render: infrastructurePage.render },
@@ -27,7 +33,7 @@ const NAV_ITEMS = [
   { path: "/invoices/:recordId", name: "invoice-detail", label: "Invoices", icon: "file-text", render: invoicesPage.render, hidden: true, parent: "/invoices" },
   { path: "/risk", name: "risk", label: "Risk Intelligence", icon: "shield-alert", render: riskPage.render },
   { path: "/risk/:assessmentId", name: "risk-detail", label: "Risk Intelligence", icon: "shield-alert", render: riskPage.render, hidden: true, parent: "/risk" },
-  { path: "/treasury", name: "treasury", label: "Treasury & Policies", icon: "landmark", render: treasuryPage.render },
+  { path: "/treasury", name: "treasury", label: "Treasury", icon: "landmark", render: treasuryPage.render },
   { path: "/approvals", name: "approvals", label: "Approvals", icon: "check-square", render: approvalsPage.render },
   { path: "/copilot", name: "copilot", label: "AI Copilot", icon: "sparkles", render: copilotPage.render },
   { path: "/trust", name: "trust", label: "Trust & Checkpoints", icon: "shield-check", render: trustPage.render },
@@ -36,7 +42,8 @@ const NAV_ITEMS = [
 ];
 const SIDEBAR_ITEMS = NAV_ITEMS.filter((item) => !item.hidden);
 const NAV_GROUPS = [
-  { label: "Home", paths: ["/overview"] },
+  { label: "Overview", paths: ["/overview"] },
+  { label: "Wallet", paths: ["/portfolio", "/assets", "/activity"] },
   { label: "Finance", paths: ["/payments", "/invoices", "/treasury"] },
   { label: "Security", paths: ["/approvals", "/risk", "/audit"] },
   { label: "Intelligence", paths: ["/copilot"] },
@@ -44,7 +51,8 @@ const NAV_GROUPS = [
 ];
 const ADVANCED_NAV_PATHS = ["/infrastructure", "/trust"];
 const NAV_SECTION_BY_PATH = {
-  "/overview": "Home",
+  "/overview": "Overview",
+  "/portfolio": "Wallet", "/assets": "Wallet", "/activity": "Wallet",
   "/payments": "Finance", "/invoices": "Finance", "/treasury": "Finance",
   "/approvals": "Security", "/risk": "Security", "/audit": "Security",
   "/copilot": "Intelligence",
@@ -91,6 +99,41 @@ const appRoot = document.getElementById("app");
 let shell = null;
 let pageEl = null;
 let router = null;
+let activeAccountMenu = null;
+let accountMenuOutsideHandler = null;
+
+function closeTopAccountMenu() {
+  if (!activeAccountMenu) return;
+  const { menu, btn } = activeAccountMenu;
+  menu.classList.remove("is-open");
+  if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", "false");
+  const pop = menu.querySelector(".account-menu__pop");
+  if (pop) pop.remove();
+  activeAccountMenu = null;
+}
+
+function openTopAccountMenu(menuEl, btn, displayName) {
+  closeTopAccountMenu();
+  const pop = h("div", { class: "account-menu__pop", role: "menu" },
+    h("div", { class: "account-menu__head" },
+      h("div", { class: "account-menu__name", text: displayName }),
+      h("div", { class: "account-menu__role", text: state.auth ? `${state.auth.role || "operator"} · local-development session` : "Local development interface" }),
+    ),
+    h("a", { class: "account-menu__item", href: "#/settings", role: "menuitem", onClick: () => closeTopAccountMenu() }, icon("sliders", { size: 15 }), h("span", { text: "Settings" })),
+    h("button", { class: "account-menu__item", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); openHelpDrawer(); } }, icon("help-circle", { size: 15 }), h("span", { text: "Quick help" })),
+    h("button", { class: "account-menu__item account-menu__item--danger", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); logout(); } }, icon("lock", { size: 15 }), h("span", { text: "Log out" })),
+  );
+  menuEl.append(pop);
+  menuEl.classList.add("is-open");
+  btn.setAttribute("aria-expanded", "true");
+  activeAccountMenu = { menu: menuEl, btn };
+  if (!accountMenuOutsideHandler) {
+    accountMenuOutsideHandler = (event) => {
+      if (activeAccountMenu && !activeAccountMenu.menu.contains(event.target)) closeTopAccountMenu();
+    };
+    document.addEventListener("click", accountMenuOutsideHandler);
+  }
+}
 
 function connectionLabel(status) {
   if (status === "connected") return "Backend connected";
@@ -116,11 +159,12 @@ function openHelpDrawer() {
     h("div", { class: "help-section" },
       h("h3", { class: "help-section__title", text: "What to do first / С чего начать" }),
       h("ol", { class: "help-steps" },
-        h("li", {}, h("strong", { text: "Overview" }), " — see what needs attention and whether core services are working."),
-        h("li", {}, h("strong", { text: "Use the left menu" }), " to open Payments, Treasury, Approvals or Risk. The Help button is always in the top bar."),
+        h("li", {}, h("strong", { text: "Overview" }), " — your wallet balance, payments in motion and what needs attention."),
+        h("li", {}, h("strong", { text: "Wallet" }), " — open Portfolio, Assets and Activity for the read-only wallet view."),
+        h("li", {}, h("strong", { text: "Finance and Security" }), " — Payments, Invoices, Treasury, Approvals, Risk and Audit & Trust."),
         h("li", {}, h("strong", { text: "AI Copilot" }), " — click a suggested question to get an explanation in plain language."),
       ),
-      h("div", { class: "help-ru", text: "На главной странице видно общее состояние. Слева — разделы. В AI Copilot можно нажать готовый вопрос и получить объяснение простыми словами." }),
+      h("div", { class: "help-ru", text: "На главной странице видно общее состояние. Слева — разделы Wallet, Finance, Security. В AI Copilot можно нажать готовый вопрос и получить объяснение простыми словами." }),
     ),
     h("div", { class: "help-section" },
       h("h3", { class: "help-section__title", text: "What the words mean / Что означают слова" }),
@@ -148,10 +192,11 @@ function openHelpDrawer() {
 }
 
 function buildShell() {
+  closeTopAccountMenu();
   const overlay = h("div", { class: "mobile-overlay", onClick: () => setMobileOpen(false) });
   const brandRow = h("div", { class: "sidebar__brand-row" },
     h("div", { class: "brand-mark" }, icon("shield-check", { size: 19 })),
-    h("div", { class: "brand-copy" }, h("span", { class: "brand-name", text: "CIPHERUS" }), h("span", { class: "brand-sub", text: "Treasury Console" })),
+    h("div", { class: "brand-copy" }, h("span", { class: "brand-name", text: "CIPHERUS" }), h("span", { class: "brand-sub", text: "Institutional Treasury" })),
     h("button", { class: "sidebar__collapse", type: "button", "aria-label": "Collapse sidebar", title: "Collapse sidebar", onClick: toggleSidebar }, icon("chevron-left", { size: 16 })),
   );
   const navChildren = [];
@@ -195,20 +240,32 @@ function buildShell() {
   );
   const sidebar = h("aside", { class: "sidebar", "aria-label": "CIPHERUS navigation" },
     brandRow, nav,
-    h("div", { class: "sidebar__footer" }, connection, account, h("div", { class: "sidebar__footer-copy subtle", text: `CIPHERUS Console · ${config.appVersion === "m013-ui-v1" ? "M017 UI" : config.appVersion}` })),
+    h("div", { class: "sidebar__footer" }, connection, account, h("div", { class: "sidebar__footer-copy subtle", text: `CIPHERUS Console · ${config.appVersion === "m013-ui-v1" ? "M018 UI" : config.appVersion}` })),
   );
 
   const titleEl = h("div", { class: "topbar__title", id: "page-title", text: "Overview" });
   const eyebrowEl = h("div", { class: "topbar__eyebrow", id: "page-eyebrow", text: "CIPHERUS / OVERVIEW" });
   const menuBtn = h("button", { class: "icon-btn topbar__menu", type: "button", "aria-label": "Open navigation", onClick: () => setMobileOpen(true) }, icon("menu", { size: 20 }));
+  const displayName = state.auth ? (state.auth.display_name || state.auth.operator_id) : "Local operator";
+  const accountMenu = h("div", { class: "account-menu", id: "account-menu" });
+  const accountBtn = h("button", {
+    class: "topbar__account", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Account menu", title: "Account menu",
+    onClick: (event) => { event.stopPropagation(); if (accountMenu.classList.contains("is-open")) closeTopAccountMenu(); else openTopAccountMenu(accountMenu, accountBtn, displayName); },
+  },
+    h("span", { class: "topbar__avatar" }, icon("user", { size: 15 })),
+    h("span", { class: "topbar__account-name", text: displayName }),
+    icon("chevron-down", { size: 13, class: "topbar__account-chevron" }),
+  );
+  accountMenu.append(accountBtn);
   const topbar = h("header", { class: "topbar" },
     menuBtn,
     h("div", { class: "topbar__title-wrap" }, eyebrowEl, titleEl),
     h("div", { class: "topbar__spacer" }),
     h("div", { class: "topbar__badges" },
-      h("button", { class: "topbar__help", type: "button", title: "Quick help — English / Русский", "aria-label": "Open quick help", onClick: openHelpDrawer }, icon("help-circle", { size: 16 }), h("span", { class: "topbar__help-label", text: "Help" })),
-      h("span", { class: "top-pill top-pill--local" }, icon("lock", { size: 13 }), "Local development"),
+      h("span", { class: "top-pill top-pill--network", title: "Network: Zcash testnet" }, icon("network", { size: 14 }), "zcash-testnet"),
       h("span", { class: "top-pill", id: "topbar-connection" }, h("span", { class: "status-dot" }), h("span", { text: "Checking…" })),
+      h("button", { class: "topbar__help", type: "button", title: "Quick help — English / Русский", "aria-label": "Open quick help", onClick: openHelpDrawer }, icon("help-circle", { size: 16 }), h("span", { class: "topbar__help-label", text: "Help" })),
+      accountMenu,
     ),
   );
   pageEl = h("main", { class: "page", id: "page", tabindex: "-1" });
@@ -280,6 +337,7 @@ function handleShellKeydown(event) {
     event.preventDefault();
     toggleSidebar();
   } else if (event.key === "Escape") {
+    closeTopAccountMenu();
     setMobileOpen(false);
   }
 }
@@ -422,6 +480,7 @@ const ctx = {
 
 async function handleRoute(resolved) {
   if (config.authMode === "local_dev_sessions" && !state.auth) return;
+  closeTopAccountMenu();
   closeDrawer();
   setMobileOpen(false);
   const token = ++state.renderToken;

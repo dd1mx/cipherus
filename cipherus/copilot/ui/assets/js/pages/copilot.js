@@ -323,11 +323,12 @@ function renderThread(container, ctx, copilot, sessionId, onSuggestion = null) {
   clear(threadEl);
   if (!thread.length) {
     threadEl.append(
-      h("div", { class: "state state--empty copilot-empty" },
-        h("div", { class: "state__icon" }, icon("message-square", { size: 24 })),
-        h("div", {},
-          h("div", { class: "state__title", text: "What would you like to know?" }),
-          h("div", { class: "state__message", text: "Choose a suggested question below or type your own. Copilot explains your recorded data and rules in plain language. It is advisory only and cannot approve, sign, send money or change policies." }),
+      h("div", { class: "copilot-welcome" },
+        h("div", { class: "copilot-welcome__orb" }, icon("sparkles", { size: 26 })),
+        h("div", { class: "copilot-welcome__copy" },
+          h("div", { class: "eyebrow-label", text: "CIPHERUS Copilot" }),
+          h("h2", { class: "copilot-welcome__title", text: "How can I help with your treasury?" }),
+          h("p", { class: "copilot-welcome__text", text: "Explain recorded payments, treasury rules and risk findings in plain language. Answers are grounded in your CIPHERUS data, clearly separate verified facts from AI interpretation, and stay advisory only." }),
         ),
       ),
     );
@@ -415,7 +416,6 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
   const textInput = h("textarea", { class: "textarea", id: "copilot-text", placeholder: "Ask about a payment, treasury rule or risk finding…", "aria-label": "Copilot request text" });
   const idInput = h("input", { class: "input", id: "copilot-id", type: "text", placeholder: "Decision ID, invoice ID, assessment ID or payment intent ID", "aria-label": "Copilot object ID" });
   const idField = field("Record identifier", idInput, "Required only when you choose an explain action for a specific record. IDs are shown in the details panel of the relevant page.");
-  field("Your question", textInput, null);
   const errorLine = h("div", { class: "copilot-error-line", role: "alert", "aria-live": "assertive" });
   const sendBtn = h("button", { class: "btn btn--primary", type: "submit" }, icon("send", { size: 16 }), h("span", { text: "Send to Copilot" }));
 
@@ -623,8 +623,13 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
   ), { className: "copilot-advanced" });
 
   const composer = h("form", { class: "copilot-composer", onSubmit: (event) => { event.preventDefault(); submitRequest(); } },
-    field("Your question", textInput, "Ask in plain language, or open “More ways to ask” to pick a specific action."),
-    h("div", { class: "composer-row" }, sendBtn),
+    h("div", { class: "copilot-composer__box" },
+      textInput,
+      h("div", { class: "copilot-composer__footer" },
+        h("span", { class: "copilot-composer__hint", text: "Advisory answers · grounded in recorded CIPHERUS data · no financial actions" }),
+        sendBtn,
+      ),
+    ),
     advancedDetails,
     errorLine,
   );
@@ -685,17 +690,21 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
     composerHost,
   );
 
+  const statusText = realAvailable ? "Real inference available" : mockAvailable ? "Mock provider · advisory" : "No provider available";
+  const statusTone = realAvailable ? "success" : mockAvailable ? "warn" : "danger";
   const app = h("div", { class: "copilot-app" },
     h("div", { class: "copilot-head" },
       h("div", { class: "copilot-head__identity" },
         h("div", { class: "copilot-head__avatar" }, icon("sparkles", { size: 21 })),
         h("div", {},
           h("h2", { class: "copilot-head__title", text: "CIPHERUS Copilot" }),
-          h("p", { class: "copilot-head__sub", text: "Advisory assistant for payments, treasury and risk" }),
+          h("p", { class: "copilot-head__sub", text: "Advisory intelligence for payments, treasury and risk" }),
         ),
       ),
       h("div", { class: "copilot-head__actions" },
-        provenanceBadge("advisory"),
+        h("span", { class: `copilot-status-indicator copilot-status-indicator--${statusTone}`, title: `Provider status: ${status.real_inference_status || statusText}` },
+          h("span", { class: `status-dot status-dot--${statusTone}` }), statusText,
+        ),
         activeSessionId ? badge(`Conversation ${shortHash(activeSessionId, 10, 4)}`, "muted") : badge("New conversation", "muted"),
       ),
     ),

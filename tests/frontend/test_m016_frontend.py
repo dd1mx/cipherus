@@ -1,6 +1,6 @@
-"""M016/M017 redesigned frontend validation: task-based navigation, core/supporting UX, Copilot suggestions, progressive disclosure, responsive layout and preserved security boundaries.
+"""M016/M017/M018 redesigned frontend validation: institutional crypto-finance shell, task navigation, Overview balance panel, Payments/Treasury/Approvals progressive disclosure, Copilot workspace, responsive layout and preserved security boundaries.
 
-Presentation assertions from the earlier M016 redesign were updated for the M017 user-centered IA and copy; security/no-execution/no-secret boundaries are unchanged.
+Presentation assertions from earlier milestones were updated for the M018 institutional crypto-finance layout and copy; security/no-execution/no-secret boundaries are unchanged.
 """
 from __future__ import annotations
 
@@ -48,17 +48,28 @@ def test_redesigned_shell_grouped_navigation_breadcrumbs_kickers_and_sidebar_sho
     try:
         session.wait_for("document.querySelector('.page-title')?.textContent === 'Overview'", timeout=15)
         groups = session.evaluate("[...document.querySelectorAll('.nav-section-label')].map(el => el.textContent.trim())")
-        assert groups == ["Home", "Finance", "Security", "Intelligence", "System"], groups
-        assert session.evaluate("document.querySelectorAll('.nav-group').length") == 5
+        assert groups == ["Overview", "Wallet", "Finance", "Security", "Intelligence", "System"], groups
+        assert session.evaluate("document.querySelectorAll('.nav-group').length") == 6
         assert session.evaluate("document.querySelector('.nav-more') !== null && document.querySelector('.nav-more:not([open])') !== null") is True
         assert session.evaluate("document.querySelector('.nav-more .nav-item[data-path=\"/infrastructure\"]') !== null") is True
         assert session.evaluate("document.querySelector('.nav-more .nav-item[data-path=\"/trust\"]') !== null") is True
+        for path in ("/portfolio", "/assets", "/activity", "/payments", "/invoices", "/treasury", "/approvals", "/risk", "/audit", "/copilot", "/operations", "/settings"):
+            assert session.evaluate(f"document.querySelector('.nav-item[data-path=\"{path}\"]') !== null") is True, path
         assert session.evaluate("document.querySelectorAll('.nav-item__index').length") == 0
         assert "OVERVIEW" in session.text("#page-eyebrow") and session.text("#page-eyebrow").startswith("CIPHERUS /")
-        assert "home / overview" in session.text(".page-header__kicker").lower()
+        assert "overview / portfolio summary" in session.text(".page-header__kicker").lower()
         assert session.evaluate("document.querySelector('.page-guide') !== null") is True
         assert "in plain words" in session.text(".page-guide").lower()
         assert session.evaluate("document.querySelector('.nav-item[data-path=\"/overview\"]').classList.contains('is-active')") is True
+        # Topbar: network indicator, connection status, Help and functional account menu.
+        topbar_text = session.text(".topbar")
+        assert "zcash-testnet" in topbar_text and "Connected" in topbar_text and "Help" in topbar_text
+        session.evaluate("document.querySelector('.topbar__account').click(); true")
+        session.wait_for("document.querySelector('.account-menu__pop') !== null", timeout=8)
+        account_menu = session.text(".account-menu__pop")
+        assert "Settings" in account_menu and "Log out" in account_menu
+        session.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true")
+        session.wait_for("document.querySelector('.account-menu__pop') === null", timeout=8)
         # Bilingual quick-help drawer is reachable from the topbar and closes cleanly.
         session.evaluate("document.querySelector('.topbar__help').click(); true")
         session.wait_for("document.querySelector('.drawer') !== null", timeout=10)
@@ -66,7 +77,7 @@ def test_redesigned_shell_grouped_navigation_breadcrumbs_kickers_and_sidebar_sho
         assert "Начните здесь" in help_text and "broadcast_unknown" in help_text and "Никогда не вводите секреты" in help_text
         session.evaluate("document.querySelector('.drawer .icon-btn').click(); true")
         session.wait_for("document.querySelector('.drawer') === null", timeout=10)
-        # Keyboard shortcut "[" collapses the sidebar; active nav labels hide as before.
+        # Keyboard shortcut "[" collapses the sidebar; labels hide.
         session.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '[', bubbles: true })); true")
         session.wait_for("document.querySelector('.app-shell').classList.contains('is-collapsed')", timeout=5)
         assert session.evaluate("getComputedStyle(document.querySelector('.nav-item__label')).display") == "none"
@@ -84,30 +95,49 @@ def test_redesigned_shell_grouped_navigation_breadcrumbs_kickers_and_sidebar_sho
         session.close()
 
 
-def test_overview_financial_summary_attention_and_redesigned_dashboard_hierarchy(m016_env):
+def test_overview_balance_panel_activity_attention_and_redesigned_hierarchy(m016_env):
     base = m016_env["base"]
     session = ChromeSession(url=base + "/#/overview", width=1440, height=1050)
     try:
         session.wait_for("document.querySelector('.page-title')?.textContent === 'Overview'", timeout=15)
         session.wait_for("document.querySelector('#page')?.innerText.includes('Recent payments')", timeout=15)
         text = session.text("#page")
-        # Simplified task dashboard: no quick-link grid or old clutter.
-        assert session.evaluate("document.querySelectorAll('.quick-link').length") == 0
-        assert "Operational snapshot" not in text and "Risk intelligence" not in text and "Invoice intelligence" not in text
-        assert session.evaluate("document.querySelectorAll('.metric-card').length") == 4
-        for label in ("Wallet balance", "Pending payments", "Awaiting approval", "System status"):
-            assert label in text, label
-        assert "Wallet not connected" in text and "Not available" in text
-        assert "Attention required" in text
-        assert "What happened" in text and "Why it matters" in text and "What to do next" in text
-        assert "LOCAL DEVELOPMENT" in session.text() and "NO EXECUTION AUTHORITY" in session.text()
-        assert "Treasury policy status" in text and "Audit & trust events" in text and "AI Copilot" in text
-        assert "LIVE BACKEND" in text
-        # Navigation still works from the simplified sidebar.
+        # M018: a portfolio-oriented composition, not a grid of identical KPI cards.
+        assert session.evaluate("document.querySelectorAll('#page .overview-kpis').length") == 0
+        assert session.evaluate("document.querySelectorAll('#page .metric-card').length") == 0
+        balance = session.text(".balance-panel")
+        for phrase in ("Wallet balance", "Wallet not connected", "Not available", "Zcash (ZEC)", "zcash-testnet", "Wallet connection", "Zcash RPC", "Backend API"):
+            assert phrase in balance, phrase
+        # Unsupported quick actions are visibly disabled; existing functionality is interactive.
+        quick = session.evaluate("[...document.querySelectorAll('#page .quick-actions .btn')].map(b => ({text: b.textContent.trim(), tag: b.tagName, disabled: b.disabled, href: b.getAttribute('href'), title: b.getAttribute('title') || ''}))")
+        by_text = {item["text"]: item for item in quick}
+        assert by_text["Send"]["tag"] == "BUTTON" and by_text["Send"]["disabled"] is True and "Not available" in by_text["Send"]["title"]
+        assert by_text["Receive"]["tag"] == "BUTTON" and by_text["Receive"]["disabled"] is True and "Not available" in by_text["Receive"]["title"]
+        assert by_text["View payments"]["tag"] == "A" and by_text["View payments"]["href"] == "#/payments"
+        assert by_text["Open Copilot"]["tag"] == "A" and by_text["Open Copilot"]["href"] == "#/copilot"
+        # Secondary financial summary and compact attention center.
+        summary = session.text(".folio-summary")
+        for phrase in ("Treasury at a glance", "Pending payments", "Awaiting approval", "Remaining budget today", "System status", "Operational"):
+            assert phrase in summary, phrase
+        assert "Attention center" in text and "Attention required" not in text
+        attention = session.text(".attention-center")
+        assert "Wallet not connected" in attention and "Open Operations" in attention
+        assert session.evaluate("document.querySelectorAll('.attention-center .attention-row').length >= 1") is True
+        assert session.evaluate("getComputedStyle(document.querySelector('.attention-row__why')).display") != "none"
+        # Portfolio / Assets and recent activity tables.
+        assert "Portfolio / Assets" in text and "Supported asset" in text and "ZEC" in text
+        assert "Recent activity" in text and "Recent payments" in text
+        assert "Treasury summary" in text and "Treasury policy status" in text and "Maximum payment amount" in text and "Daily spending limit" in text and "Remaining budget" in text
+        assert "Audit & trust events" in text and "AI Copilot" in text and "External verification" in text and "NOT DEPLOYED" in text
+        assert "LOCAL DEVELOPMENT" in session.text() and "NO EXECUTION AUTHORITY" in session.text() and "LIVE BACKEND" in text
+        # Technical policy hash remains behind Technical details.
+        assert "07433633bfaa" not in text
+        session.evaluate("[...document.querySelectorAll('#page .tech-details')].find(d => d.innerText.includes('Technical policy details')).open = true; true")
+        assert "07433633bfaa" in session.text("#page")
+        # Navigation still works; developer tools stay in the collapsed Advanced group.
         session.evaluate("document.querySelector('.nav-item[data-path=\"/copilot\"]').click(); true")
         session.wait_for("document.querySelector('.page-title')?.textContent === 'AI Copilot'", timeout=12)
         _open(session, base, "overview", "Overview", "Recent payments")
-        # Operations is a top-level System item; developer tools live in the collapsed Advanced group and auto-open when active.
         _open(session, base, "operations", "Operations", "Operational lifecycle")
         assert session.evaluate("document.querySelector('.nav-more').open") is False
         _open(session, base, "infrastructure", "Infrastructure", "Wallet visibility")
@@ -124,9 +154,7 @@ def test_payments_human_statuses_columns_filters_and_structured_detail(m016_env)
         session.wait_for("document.querySelector('.page-title')?.textContent === 'Payments'", timeout=15)
         session.wait_for("document.querySelector('#page')?.innerText.includes('Payment history')", timeout=15)
         page_text = session.text("#page")
-        assert "Completed" in page_text
-        assert "INV-M008-1" in page_text
-        # The status guide is progressively disclosed behind a summary.
+        assert "Completed" in page_text and "INV-M008-1" in page_text
         session.evaluate("document.querySelector('#page .guide-details').open = true; true")
         legend_text = session.text("#page .lifecycle-legend")
         for label in ("Draft", "Awaiting approval", "Approved", "Processing", "Completed", "Failed", "Needs investigation", "Expired"):
@@ -134,23 +162,21 @@ def test_payments_human_statuses_columns_filters_and_structured_detail(m016_env)
         assert "broadcast_unknown" not in legend_text.lower()
         headers = session.evaluate("[...document.querySelectorAll('#page table thead th')].map(th => th.textContent.trim())")
         assert {"Payment", "Recipient", "Amount", "Status", "Date"}.issubset(set(headers)), headers
-        # Real search/filter interaction through the existing GET API.
         session.evaluate("""(() => { const i = document.querySelector('#page input[name=q]'); i.value = 'no-such-payment-xyz'; document.querySelector('#page form.filters').requestSubmit(); return true; })()""")
         session.wait_for("document.querySelector('#page')?.innerText.includes('No matching payments')", timeout=12)
         session.evaluate("[...document.querySelectorAll('#page button')].find(b => b.textContent.includes('Reset')).click(); true")
         session.wait_for("document.querySelectorAll('#page table tbody tr').length >= 1", timeout=12)
-        # Detail drawer: structured sections, supported-only progress steps and technical details behind disclosure.
         session.evaluate("document.querySelector('#page table tbody tr').click(); true")
         session.wait_for("document.querySelector('.drawer') !== null", timeout=12)
         drawer = session.text(".drawer")
-        assert "Payment information" in drawer and "Payment progress" in drawer
-        for step_title in ("Created", "Policy checked", "Approval completed", "Submitted", "Confirmed"):
-            assert step_title in drawer, step_title
+        for phrase in ("Overview", "Progress", "Payment reference", "Current status", "Intent created", "Policy evaluated", "Approval completed", "Broadcast", "Confirmation"):
+            assert phrase in drawer, phrase
         assert session.evaluate("document.querySelectorAll('.drawer .lifecycle-step').length") == 5
-        assert "Transaction ID" not in drawer
+        assert "TxID" not in drawer and "Internal lifecycle state" not in drawer
         session.evaluate("const d = document.querySelector('.drawer .tech-details'); d.open = true; true")
         tech = session.text(".drawer")
-        assert "Transaction ID" in tech and "Raw internal status" in tech and "confirmed" in tech.lower()
+        for phrase in ("TxID", "Fee", "Network", "Internal lifecycle state", "Reconciliation evidence", "confirmed"):
+            assert phrase.lower() in tech.lower(), phrase
         assert "Press Esc to close" in drawer or "Esc" in drawer
         buttons = session.evaluate("[...document.querySelectorAll('.drawer button')].map(b => b.textContent.trim().toLowerCase())")
         for forbidden in ("execute payment", "approve payment", "sign payment", "broadcast payment", "rebroadcast", "reconcile now"):
@@ -170,27 +196,24 @@ def test_treasury_plain_language_rules_budget_utilization_and_approvals_progress
         assert len(pillars) == 3
         assert any("ALLOW" in item for item in pillars) and any("REQUIRES APPROVAL" in item for item in pillars) and any("BLOCKED" in item for item in pillars), pillars
         text = session.text("#page")
-        assert "Payment follows treasury rules" in text and "Additional authorization is required" in text and "Payment violates a treasury rule" in text
-        assert "Budget utilization" in text and "latest recorded policy check" in text
+        for phrase in ("Payment follows treasury rules", "Additional authorization is required", "Payment violates a treasury rule", "Budget utilization", "latest recorded policy check", "Recipient restrictions", "Approval requirements", "Transparent recipients"):
+            assert phrase in text, phrase
         assert session.evaluate("document.querySelectorAll('.progress__native').length") >= 3
         assert "Policy modification is not available in the frontend" in text
-        # Hashes and versions stay in the advanced details panel.
         assert "07433633bfaa" not in text
         session.evaluate("document.querySelector('#page .tech-details').open = true; true")
         assert "07433633bfaa" in session.text("#page")
-        # Approvals workspace: human progress, reasons and policy-binding note.
         _open(session, base, "approvals", "Approvals", "Approval requirements")
         assert session.evaluate("document.querySelectorAll('#page .progress__native').length") >= 1
         approvals_text = session.text("#page")
-        assert "Completed" in approvals_text and "INV-M008-1" in approvals_text
-        assert "2 of 2" in approvals_text or "2 required" in approvals_text
+        for phrase in ("Completed", "INV-M008-1", "Policy cipherus-treasury v1", "Why approval is needed", "Approval progress", "Expires"):
+            assert phrase in approvals_text, phrase
         session.evaluate("document.querySelector('#page table tbody tr').click(); true")
         session.wait_for("document.querySelector('.drawer') !== null", timeout=12)
         drawer = session.text(".drawer")
-        assert "Payment information" in drawer and "Approval progress" in drawer
-        assert "Signature verification & policy binding" in drawer
+        for phrase in ("Payment information", "Why approval is needed", "Approval progress", "Policy binding", "Signature verification & policy binding", "never in the browser"):
+            assert phrase in drawer, phrase
         assert "Policy version binding" not in drawer
-        assert "never in the browser" in drawer
         session.evaluate("const d = document.querySelector('.drawer .tech-details'); d.open = true; true")
         assert "Policy version binding" in session.text(".drawer")
         buttons = session.evaluate("[...document.querySelectorAll('.drawer button')].map(b => b.textContent.trim().toLowerCase())")
@@ -206,11 +229,11 @@ def test_copilot_suggested_questions_and_structured_answers(m016_env):
     try:
         session.wait_for("document.querySelector('.page-title')?.textContent === 'AI Copilot'", timeout=15)
         session.wait_for("document.querySelector('#copilot-text') !== null", timeout=15)
+        assert "How can I help with your treasury?" in session.text("#copilot-thread")
         suggestions = session.evaluate("[...document.querySelectorAll('.suggestion-card')].map(b => b.innerText.replace(/\\s+/g, ' ').trim())")
         assert len(suggestions) == 5, suggestions
         for expected in ("Explain my recent payments.", "Why was this payment blocked?", "What requires my attention?", "Explain the current treasury policy.", "Summarize recent risk findings."):
             assert any(expected in item for item in suggestions), (expected, suggestions)
-        # Clicking a suggested question performs a supported request and renders a structured advisory answer.
         session.evaluate("[...document.querySelectorAll('.suggestion-card')].find(b => b.innerText.includes('Explain my recent payments')).click(); true")
         session.wait_for("document.querySelector('#copilot-thread')?.innerText.toLowerCase().includes('verified facts')", timeout=25)
         session.wait_for("document.querySelector('#copilot-thread')?.innerText.includes('TREASURY_SUMMARY')", timeout=25)
@@ -237,6 +260,9 @@ def test_redesigned_pages_mobile_responsive_and_settings_show_current_ui_revisio
     try:
         mobile_pages = [
             ("overview", "Overview", "Recent payments"),
+            ("portfolio", "Portfolio", "Total wallet balance"),
+            ("assets", "Assets", "Supported assets"),
+            ("activity", "Activity", "Transaction activity"),
             ("payments", "Payments", "Payment history"),
             ("invoices", "Invoices", "Invoice records"),
             ("treasury", "Treasury & Policies", "Active treasury policy"),
@@ -252,12 +278,11 @@ def test_redesigned_pages_mobile_responsive_and_settings_show_current_ui_revisio
             overflow = session.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert overflow <= 2, (route, overflow)
             assert _serious_errors(session) == [], (route, _serious_errors(session))
-        # Settings desktop: current UI revision is surfaced while legacy token flow stays intact.
         session.set_viewport(1440, 1000, mobile=False)
         _open(session, base, "settings", "Settings", "Backend connection")
         text = session.text()
-        assert "M017 — User-Centered UI/UX Redesign" in text
-        assert "M017 UI" in text
+        assert "M018 — Institutional Crypto Finance UI" in text
+        assert "M018 UI" in text
         assert "No secret entry for provider/wallet credentials" in text
         assert _serious_errors(session) == []
     finally:
