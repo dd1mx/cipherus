@@ -233,7 +233,7 @@ export async function render(container, ctx) {
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!payload.available) {
-      clear(container).append(pageHeader("Approvals", "Read-only approval requirements and recorded status."), capabilityGate(payload, "Approvals"));
+      clear(container).append(pageHeader("Approvals", "Read-only approval requirements and recorded status."), capabilityGate(payload, "approvals"));
       return;
     }
     const items = (payload.data || {}).items || [];

@@ -138,7 +138,7 @@ function renderPortfolio(container, ctx, { overview, walletPayload, paymentsPayl
           ]),
           paymentsData
             ? activityTable
-            : (paymentsPayload ? capabilityGate(paymentsPayload, "Payment activity") : notice("Payment activity unavailable", "Payment records could not be loaded in this view.", { tone: "info", iconName: "info" })),
+            : (paymentsPayload ? capabilityGate(paymentsPayload, "payment activity") : notice("Payment activity unavailable", "Payment records could not be loaded in this view.", { tone: "info", iconName: "info" })),
         ),
       ),
       h("div", { class: "stack" },

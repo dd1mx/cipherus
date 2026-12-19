@@ -115,13 +115,6 @@ function renderSettings(container, ctx, settingsPayload, statusPayload, metadata
     { label: "Mode / reason", render: (c) => h("span", { class: "subtle break", text: c.available ? (c.mode || "read_only") : (c.reason || "not implemented") }) },
   ], capabilities, { empty: emptyState("No capability matrix", "No capability metadata returned.", { iconName: "list" }) });
 
-  const displayCard = card("Display preferences", "Local non-sensitive UI preferences only", h("div", { class: "stack stack--sm" },
-    h("label", { class: "row", for: "setting-collapsed" },
-      h("input", { id: "setting-collapsed", type: "checkbox", checked: Boolean(ctx.sidebarCollapsed), onChange: (event) => ctx.setSidebarCollapsed(event.currentTarget.checked) }),
-      h("span", { text: "Collapse sidebar navigation by default" }),
-    ),
-    h("p", { class: "subtle", text: "Preference is stored in non-sensitive browser preference storage. No financial data, tokens or personal data are stored there." }),
-  ));
 
   const appCard = card("Application information", "CIPHERUS Console — M018 institutional crypto finance UI", kvList([
     { label: "Name", value: data.application?.name || "CIPHERUS Console" },
@@ -138,7 +131,7 @@ function renderSettings(container, ctx, settingsPayload, statusPayload, metadata
     pageHeader("Settings", "Backend connection, environment, Copilot provider metadata, display preferences and application information. Secrets are never entered or stored here.", [
       button("Refresh status", { iconName: "refresh-cw", onClick: () => render(container, ctx) }),
     ]),
-    h("div", { class: "grid grid--2" }, connectionCard, h("div", { class: "stack" }, environmentCard, displayCard)),
+    h("div", { class: "grid grid--2" }, connectionCard, environmentCard),
     h("div", { class: "section-gap" }, safetyCard),
     h("div", { class: "section-gap" }, card("Copilot providers", "Actual configured provider state — real inference is not pretended", providerTable, { actions: [provenanceBadge(status.real_inference_available ? "live" : "unavailable"), badge(status.real_inference_status || "UNKNOWN", status.real_inference_available ? "success" : "warn")] })),
     h("div", { class: "section-gap" }, card("Capability matrix", "Implemented vs unavailable backend capabilities", capabilitiesTable)),

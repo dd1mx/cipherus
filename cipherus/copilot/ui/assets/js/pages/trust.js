@@ -133,7 +133,7 @@ export async function render(container, ctx) {
     const payload = await ctx.api.getTrust();
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
-    if (!payload.available) { clear(container).append(pageHeader("Trust & Checkpoints", "Trust and checkpoint visibility."), capabilityGate(payload, "Trust & Checkpoints")); return; }
+    if (!payload.available) { clear(container).append(pageHeader("Trust & Checkpoints", "Trust and checkpoint visibility."), capabilityGate(payload, "checkpoints")); return; }
     renderTrust(container, ctx, payload);
   } catch (error) {
     if (!ctx.isCurrent()) return;

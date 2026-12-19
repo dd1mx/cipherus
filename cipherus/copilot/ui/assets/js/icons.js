@@ -3,6 +3,8 @@
 const NS = "http://www.w3.org/2000/svg";
 
 const PATHS = {
+  "arrow-up-right": ["M7 17L17 7", "M8 7h9v9"],
+  "shield": ["M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"],
   "layout-dashboard": ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M14 14h7v7h-7z", "M3 14h7v7H3z"],
   "arrow-left-right": ["M7 7h11", "m14 3 4 4-4 4", "M17 17H6", "m10 21-4-4 4-4"],
   "file-text": ["M6 2h9l4 4v16H6z", "M14 2v5h5", "M9 13h7", "M9 17h7", "M9 9h2"],

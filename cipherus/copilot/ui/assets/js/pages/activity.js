@@ -94,7 +94,7 @@ export async function render(container, ctx, route = {}) {
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!payload.available) {
-      clear(container).append(pageHeader("Activity", "Payment and treasury activity recorded in the local stores."), capabilityGate(payload, "Activity"));
+      clear(container).append(pageHeader("Activity", "Payment and treasury activity recorded in the local stores."), capabilityGate(payload, "activity"));
       return;
     }
     renderActivity(container, ctx, payload, state);

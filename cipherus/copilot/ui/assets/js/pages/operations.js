@@ -113,9 +113,9 @@ function renderLifecycleDetail(operation) {
 async function openOperationDetail(ctx, operationId) {
   const payload = await ctx.api.getOperation(operationId);
   const data = payload.data || {};
-  if (!payload.available) { openDrawer("Operation detail", capabilityGate(payload, "Operation detail")); return; }
-  if (!data.found) { openDrawer("Operation detail", emptyState("Operation not found", `No authoritative payment/policy records exist for operation ${operationId}.`, { iconName: "list" })); return; }
-  openDrawer("Operation detail", renderLifecycleDetail(data.operation), { subtitle: data.operation.invoice_id ? `Invoice ${data.operation.invoice_id}` : "Derived read-only operational lifecycle" });
+  if (!payload.available) { openDrawer("operation details", capabilityGate(payload, "operation details")); return; }
+  if (!data.found) { openDrawer("operation details", emptyState("Operation not found", `No authoritative payment/policy records exist for operation ${operationId}.`, { iconName: "list" })); return; }
+  openDrawer("operation details", renderLifecycleDetail(data.operation), { subtitle: data.operation.invoice_id ? `Invoice ${data.operation.invoice_id}` : "Derived read-only operational lifecycle" });
 }
 
 function renderList(container, ctx, payload, state, healthPayload, walletPayload = null, copilotPayload = null) {
@@ -223,12 +223,12 @@ export async function render(container, ctx, route = {}) {
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!params.operationId) {
-      if (!payload.available) { clear(container).append(pageHeader("Operations", "Derived operational lifecycle view."), capabilityGate(payload, "Operations")); return; }
+      if (!payload.available) { clear(container).append(pageHeader("Operations", "Derived operational lifecycle view."), capabilityGate(payload, "operations")); return; }
       renderList(container, ctx, payload, state, health, walletPayload, copilotPayload);
     } else {
       if (payload.available) renderList(container, ctx, payload, state, health, walletPayload, copilotPayload);
       try { await openOperationDetail(ctx, params.operationId); }
-      catch (detailError) { openDrawer("Operation detail", errorState(detailError, () => openOperationDetail(ctx, params.operationId).catch(() => {}))); }
+      catch (detailError) { openDrawer("operation details", errorState(detailError, () => openOperationDetail(ctx, params.operationId).catch(() => {}))); }
     }
   } catch (error) {
     if (!ctx.isCurrent()) return;

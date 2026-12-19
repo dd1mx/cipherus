@@ -723,7 +723,7 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
   renderThread(container, ctx, copilot, activeSessionId, applySuggestion);
 }
 
-export async function render(container, ctx) {
+export async function render(container, ctx, resolved = null) {
   clear(container).appendChild(loadingState("Loading Copilot…"));
   try {
     const [statusPayload, healthPayload, metadataPayload] = await Promise.all([
@@ -754,6 +754,9 @@ export async function render(container, ctx) {
       return;
     }
     buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload, metadataPayload);
+    const prefill = resolved && resolved.query && typeof resolved.query.q === "string" ? resolved.query.q.slice(0, 500) : "";
+    const input = prefill ? container.querySelector("#copilot-text") : null;
+    if (input) { input.value = prefill; input.focus(); }
   } catch (error) {
     if (!ctx.isCurrent()) return;
     ctx.handleApiError(error);
