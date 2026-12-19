@@ -1,26 +1,29 @@
 import { icon } from "../icons.js";
 import {
-  h, clear, pageHeader, badge, statusBadge, classBadge, provenanceBadge, formatTime, shortHash, formatZecFromZats,
-  loadingState, errorState, emptyState, button, field, kvList, jsonDetails, openDrawer,
+  h, clear, pageHeader, badge, statusBadge, classBadge, provenanceBadge, formatTime, shortHash, formatZecFromZats, formatZats,
+  loadingState, errorState, emptyState, button, field, kvList, jsonDetails, detailsPanel, linkButton, notice, humanizeCode,
+  paymentStatusLabel, policyOutcomeLabel, plainPolicyReasonText, riskLevelLabel,
 } from "../ui.js";
 
 const EXAMPLE_ADDRESS = "utest19qmlj80tj3z84vgct8pga7zp7wk6r0e2zuss3ylpu9ej2u6jarnzkm5ymaweszu9wqwg05dfcq5ayqc6vfl3kaknla8c3w3z7y95lm8c";
+
 const ACTIONS = [
-  { value: "chat", label: "Chat / natural-language request", needsText: true },
-  { value: "parse-intent", label: "Parse Payment Intent draft", needsText: true },
-  { value: "explain-policy", label: "Explain policy decision", needsId: true, idLabel: "Decision ID (pd_…) or Intent ID" },
-  { value: "explain-invoice", label: "Explain invoice", needsId: true, idLabel: "Record ID (inv_…) or Invoice ID" },
-  { value: "explain-risk", label: "Explain fraud risk", needsId: true, idLabel: "Assessment ID (fa_…) or invoice record ID" },
-  { value: "explain-payment", label: "Explain payment status", needsId: true, idLabel: "Payment intent ID (UUID)" },
-  { value: "treasury-summary", label: "Treasury summary", needsId: false },
+  { value: "chat", label: "Ask a question / describe a payment", needsText: true },
+  { value: "parse-intent", label: "Prepare a payment draft", needsText: true },
+  { value: "explain-policy", label: "Explain a policy decision", needsId: true, idLabel: "Decision ID (pd_…) or Payment intent ID" },
+  { value: "explain-invoice", label: "Explain an invoice", needsId: true, idLabel: "Invoice record ID (inv_…) or Invoice number" },
+  { value: "explain-risk", label: "Explain a risk finding", needsId: true, idLabel: "Risk assessment ID (fa_…) or Invoice record ID" },
+  { value: "explain-payment", label: "Explain a payment status", needsId: true, idLabel: "Payment intent ID" },
+  { value: "treasury-summary", label: "Treasury and payments summary", needsId: false },
   { value: "audit-summary", label: "Audit summary", needsId: false },
 ];
 
 const SUGGESTIONS = [
-  { id: "operations", label: "Operations summary", hint: "Confirmed, blocked and ambiguous lifecycle counts", iconName: "activity" },
-  { id: "treasury", label: "Treasury summary", hint: "Policy outcomes, approvals and payment status", iconName: "landmark" },
-  { id: "audit", label: "Audit summary", hint: "Operational audit events and verification status", iconName: "shield-check" },
-  { id: "draft", label: "Draft example payment", hint: "Prepare a non-executable Payment Intent draft", iconName: "file-text" },
+  { id: "recent-payments", label: "Explain my recent payments.", hint: "Payments on record, their statuses and anything unresolved", iconName: "arrow-left-right" },
+  { id: "blocked", label: "Why was this payment blocked?", hint: "Check whether any payment was blocked and see the reason", iconName: "shield-alert" },
+  { id: "attention", label: "What requires my attention?", hint: "Approvals, policy warnings and unresolved payments", iconName: "alert-triangle" },
+  { id: "policy", label: "Explain the current treasury policy.", hint: "What the active rules allow, require approval for or block", iconName: "landmark" },
+  { id: "risk", label: "Summarize recent risk findings.", hint: "What the latest invoice risk assessment found", iconName: "scale" },
 ];
 
 function ensureCopilotState(ctx) {
@@ -31,7 +34,7 @@ function ensureCopilotState(ctx) {
 async function ensureSession(ctx, copilot) {
   if (copilot.activeId && copilot.sessions.some((s) => s.id === copilot.activeId)) return copilot.activeId;
   const created = await ctx.api.createSession();
-  const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: `Session ${copilot.sessions.length + 1}` };
+  const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: `Conversation ${copilot.sessions.length + 1}` };
   copilot.sessions.unshift(session);
   copilot.activeId = session.id;
   if (!copilot.threads.has(session.id)) copilot.threads.set(session.id, []);
@@ -42,7 +45,7 @@ async function loadHistory(ctx, copilot, sessionId) {
   try {
     const response = await ctx.api.getHistory(sessionId, 50);
     copilot.history.set(sessionId, response.history || []);
-  } catch (error) {
+  } catch {
     copilot.history.set(sessionId, []);
   }
 }
@@ -54,11 +57,11 @@ function describeObject(value, emptyText = "No structured data returned.") {
   const primitiveRows = [];
   const nested = {};
   for (const [key, item] of entries) {
-    if (item === null || item === undefined) primitiveRows.push({ label: key.replace(/_/g, " "), value: "—" });
-    else if (typeof item === "string") primitiveRows.push({ label: key.replace(/_/g, " "), value: item.length > 280 ? `${item.slice(0, 277)}…` : item });
-    else if (typeof item === "number" || typeof item === "boolean") primitiveRows.push({ label: key.replace(/_/g, " "), value: String(item) });
+    if (item === null || item === undefined) primitiveRows.push({ label: humanizeCode(key), value: "—" });
+    else if (typeof item === "string") primitiveRows.push({ label: humanizeCode(key), value: item.length > 280 ? `${item.slice(0, 277)}…` : item });
+    else if (typeof item === "number" || typeof item === "boolean") primitiveRows.push({ label: humanizeCode(key), value: String(item) });
     else if (Array.isArray(item) && item.every((entry) => ["string", "number", "boolean"].includes(typeof entry))) {
-      primitiveRows.push({ label: key.replace(/_/g, " "), value: item.length ? item.join(", ") : "—" });
+      primitiveRows.push({ label: humanizeCode(key), value: item.length ? item.join(", ") : "—" });
     } else nested[key] = item;
   }
   return h("div", { class: "stack stack--sm" },
@@ -69,7 +72,7 @@ function describeObject(value, emptyText = "No structured data returned.") {
 
 function responseBlock(title, iconName, body, extraClass = "") {
   return h("div", { class: `response-block ${extraClass}`.trim() },
-    h("div", { class: "response-block__head" }, icon(iconName, { size: 14 }), title),
+    h("div", { class: "response-block__head" }, icon(iconName, { size: 15 }), title),
     h("div", { class: "response-block__body" }, body),
   );
 }
@@ -83,63 +86,99 @@ function renderDraft(draft) {
   );
   return h("div", { class: "draft-card" },
     h("div", { class: "draft-card__head" },
-      h("div", { class: "row row--tight" }, icon("file-text", { size: 16 }), h("span", { class: "draft-card__title", text: "Payment Intent draft" }), statusBadge(draft.draft_status || "DRAFT")),
-      h("span", { class: "provenance provenance--unavailable" }, icon("lock", { size: 12 }), "NON-EXECUTABLE DRAFT"),
+      h("div", { class: "row row--tight" }, icon("file-text", { size: 17 }), h("span", { class: "draft-card__title", text: "Payment Intent draft — non-executable draft" }), statusBadge(draft.draft_status || "DRAFT_READY")),
+      badge("NON-EXECUTABLE DRAFT", "muted"),
     ),
     h("div", { class: "draft-card__body" },
       flags,
-      h("div", { class: "row row--tight" }, badge(`execution_authority: ${draft.execution_authority || "none"}`, "muted"), draft.requires_existing_approval_workflow ? badge("EXISTING APPROVAL WORKFLOW REQUIRED", "warn") : null, badge(`validation: ${draft.validation?.status || "NOT_RUN"}`, draft.validation?.status === "PASSED" ? "success" : "muted")),
-      kvList([
-        { label: "Amount", value: h("span", { class: "mono", text: draft.amount_zatoshis !== null && draft.amount_zatoshis !== undefined ? `${formatZecFromZats(draft.amount_zatoshis)} · ${Number(draft.amount_zatoshis).toLocaleString("en-US")} zats` : (draft.amount || "—") }) },
-        { label: "Currency / asset", value: `${draft.currency || "—"} · ${draft.asset || "—"}` },
-        { label: "Network", value: draft.network || "—" },
-        { label: "Recipient name", value: draft.recipient_name || "—" },
-        { label: "Recipient address", value: h("span", { class: "mono break", text: draft.recipient_address || "—" }) },
-        { label: "Recipient resolution", value: draft.recipient_resolution || "—" },
-        { label: "Invoice ID", value: draft.invoice_id || "—" },
-        { label: "Memo", value: draft.memo || "—" },
-        { label: "Purpose", value: draft.purpose || "—" },
-        { label: "Description", value: draft.description || "—" },
-        { label: "Missing fields", value: (draft.missing_fields || []).join(", ") || "None" },
-        { label: "Ambiguities", value: (draft.ambiguities || []).join(", ") || "None" },
-      ]),
-      h("div", { class: "callout callout--warn" }, icon("alert-triangle", { size: 15 }), h("div", {}, h("div", { class: "callout__title", text: "Draft only — no approval, signature or broadcast" }), "Existing deterministic Payment Intent validation, policy, KMS approvals and broadcast services remain required. Copilot cannot execute, approve or sign.")),
+      h("div", { class: "row row--tight" },
+        badge(`execution_authority: ${draft.execution_authority || "none"}`, "muted"),
+        draft.requires_existing_approval_workflow ? badge("Existing approval workflow required", "warn") : null,
+        badge(`validation: ${draft.validation?.status || "NOT_RUN"}`, draft.validation?.status === "PASSED" ? "success" : "muted"),
+      ),
+      h("div", { class: "answer-section__text" },
+        draft.amount_zatoshis !== null && draft.amount_zatoshis !== undefined
+          ? `Draft amount: ${formatZecFromZats(draft.amount_zatoshis)} (${formatZats(draft.amount_zatoshis)}) on ${draft.network || "zcash-testnet"} for invoice ${draft.invoice_id || "—"}.`
+          : `Draft amount: ${draft.amount || "not specified"} on ${draft.network || "zcash-testnet"}.`,
+        h("div", { class: "subtle", text: `Recipient: ${draft.recipient_address || "—"}` }),
+      ),
+      notice("Draft only — no approval, signature or broadcast", "Existing deterministic payment validation, policy, approval and signing services remain required. Copilot cannot execute, approve or sign this draft.", { tone: "warn", iconName: "alert-triangle" }),
     ),
   );
 }
 
-function renderResponse(response) {
-  const status = response.status || "UNKNOWN";
-  const provider = response.provider || {};
-  const grounding = response.grounding || {};
-  const draft = response.draft;
-  const blocks = [];
-  const headerRow = h("div", { class: "row row--between" },
-    h("div", { class: "row row--tight" },
-      statusBadge(status),
-      response.task_category ? badge(response.task_category, "muted") : null,
-      provider.provider_class ? classBadge(provider.provider_class) : null,
-      provider.model_id ? badge(`model ${provider.model_id}`, "muted") : null,
-      response.execution_authority ? badge(`authority: ${response.execution_authority}`, "muted") : null,
-    ),
-    h("div", { class: "row row--tight" },
-      grounding.model_output_trusted === false ? badge("MODEL OUTPUT UNTRUSTED", "muted") : null,
-      provider.prompt_version ? badge(provider.prompt_version, "muted") : null,
-    ),
-  );
-  const feedback = h("div", { class: "row row--tight" },
-    response.error ? badge(`error: ${response.error.code || "unknown"}`, "danger") : null,
-    response.executable === false ? badge("executable=false", "muted") : null,
-    response.approved === false ? badge("approved=false", "muted") : null,
-    response.broadcast === false ? badge("broadcast=false", "muted") : null,
-    response.result_classification ? badge(`result: ${response.result_classification}`, "muted") : null,
-  );
-  if (response.error) {
-    blocks.push(responseBlock("Error", "alert-triangle", h("div", { class: "stack stack--sm" },
-      h("div", { class: "break", text: response.error.message || "Request failed." }),
-      response.error.candidates && response.error.candidates.length ? jsonDetails("Routing candidates", response.error.candidates) : null,
-    ), "response-block--advisory"));
+function deterministicLines(response) {
+  const det = response.deterministic_decision;
+  if (!det || typeof det !== "object") return [];
+  const lines = [];
+  if (det.total_payment_count !== undefined) {
+    const counts = det.status_counts && typeof det.status_counts === "object"
+      ? Object.entries(det.status_counts).map(([status, count]) => `${count} ${paymentStatusLabel(status).toLowerCase()}`).join(", ")
+      : "";
+    lines.push(`Payments on record: ${det.total_payment_count}${counts ? ` (${counts})` : ""}.`);
+    if (Number(det.unresolved_broadcast_count) > 0) lines.push(`${det.unresolved_broadcast_count} payment(s) have an unknown network outcome and need investigation.`);
+  } else if (det.decision) {
+    const reasons = plainPolicyReasonText(det.reason_codes || []);
+    lines.push(`Treasury policy outcome: ${policyOutcomeLabel(det.decision)}.${reasons ? ` ${reasons.replace(/^./, (ch) => ch.toUpperCase())}.` : ""}${det.required_approvals !== undefined && det.required_approvals !== null ? ` Required approvals: ${det.required_approvals}.` : ""}`);
+  } else if (det.combined_risk_level || det.risk_level) {
+    const level = det.combined_risk_level || det.risk_level;
+    const score = det.combined_risk_score ?? det.risk_score;
+    lines.push(`Risk assessment: ${riskLevelLabel(level)} risk${score !== undefined && score !== null ? `, score ${score}/100` : ""} (not a probability of fraud).`);
+    if (det.recommended_action) {
+      const actionCode = String(det.recommended_action).toUpperCase();
+      const actionText = ["ALLOW", "PROCEED_UNDER_TREASURY_POLICY", "PROCEED"].includes(actionCode)
+        ? "Proceed under normal treasury rules"
+        : ["REVIEW", "MANUAL_REVIEW", "HOLD"].includes(actionCode)
+          ? "Review manually before paying"
+          : actionCode === "BLOCK" ? "Blocked by risk rules" : humanizeCode(det.recommended_action);
+      lines.push(`Recommended action: ${actionText}.`);
+    }
+  } else if (det.event_count !== undefined) {
+    lines.push(`The local Copilot activity log contains ${det.event_count} recent event(s).`);
+  } else if (det.status !== undefined || det.ambiguous_broadcast !== undefined || det.confirmed !== undefined) {
+    lines.push(`Payment status: ${paymentStatusLabel(det.status)}${det.requires_reconciliation ? " — reconciliation is required." : "."}${det.confirmations !== undefined ? ` Confirmations recorded: ${det.confirmations}.` : ""}`);
+  } else {
+    const primitives = Object.entries(det).filter(([, value]) => value === null || ["string", "number", "boolean"].includes(typeof value));
+    if (primitives.length) lines.push(primitives.slice(0, 8).map(([key, value]) => `${humanizeCode(key)}: ${value === null ? "—" : String(value)}`).join(" · "));
   }
+  return lines;
+}
+
+function renderWhatHappened(response) {
+  const nodes = [];
+  const draft = response.draft;
+  const lines = deterministicLines(response);
+  if (draft) {
+    nodes.push(h("p", { class: "answer-section__text", text: "Copilot prepared a payment draft. It is non-executable and not approved, signed or broadcast." }));
+    nodes.push(renderDraft(draft));
+  } else if (response.error) {
+    nodes.push(h("p", { class: "answer-section__text", text: response.error.message || "Copilot could not complete this request." }));
+    const chips = [];
+    if (response.error.code) chips.push(badge(response.error.code, "danger"));
+    if (response.security_detection || (response.security_flags || []).length) chips.push(badge("Security signals", "danger"));
+    if (chips.length) nodes.push(h("div", { class: "answer-context" }, ...chips));
+    if (response.security_detection) {
+      const categories = (response.security_detection.categories || []).map((cat) => humanizeCode(cat)).join(", ");
+      nodes.push(h("p", { class: "subtle", text: categories ? `Copilot detected restricted instructions (${categories}) and did not treat them as a request.` : "Copilot did not act on this request." }));
+    }
+  } else if (lines.length) {
+    for (const line of lines) nodes.push(h("p", { class: "answer-section__text", text: line }));
+  } else {
+    nodes.push(h("p", { class: "answer-section__text", text: "Copilot retrieved verified application facts for this request. Open Technical details to inspect the structured facts." }));
+  }
+  return nodes;
+}
+
+function fallbackNextStep(response) {
+  if (response.draft) return "Review the draft carefully. It is non-executable and not approved; use the existing secure payment workflow if you decide to proceed.";
+  if (response.error) return "Try rephrasing your question, choose one of the suggested questions, or open the related page to review the record directly.";
+  return "Use the verified facts above as a guide and open the related page for details. Copilot is advisory and cannot approve, sign, send or change anything.";
+}
+
+function buildTechnical(response) {
+  const blocks = [];
+  const grounding = response.grounding || {};
+  const provider = response.provider || {};
   if (response.security_detection || (response.security_flags || []).length) {
     blocks.push(responseBlock("Security signals", "shield-alert", h("div", { class: "stack stack--sm" },
       response.security_detection ? h("div", { class: "chips" }, (response.security_detection.categories || []).map((cat) => badge(cat, "danger"))) : null,
@@ -147,29 +186,23 @@ function renderResponse(response) {
       h("div", { class: "subtle", text: "Copilot cannot act on instruction-override or forbidden financial-admin requests." }),
     ), "response-block--advisory"));
   }
-  if (draft) blocks.push(renderDraft(draft));
-  if (response.status === "PROVIDER_UNAVAILABLE") {
-    blocks.push(responseBlock("AI provider unavailable", "wifi-off", h("div", { class: "stack stack--sm" },
-      h("div", { text: response.error?.message || "No permitted and available model provider." }),
-      h("div", { class: "subtle", text: "No trusted AI interpretation was produced. Deterministic facts, when present, remain separate and authoritative." }),
-    ), "response-block--advisory"));
-  }
   if (response.verified_facts !== undefined && response.verified_facts !== null) {
-    blocks.push(responseBlock("Verified facts", "database", describeObject(response.verified_facts, "No verified facts supplied.")));
+    blocks.push(responseBlock("Verified facts (structured)", "database", describeObject(response.verified_facts, "No verified facts supplied.")));
   }
   if (response.deterministic_decision !== undefined && response.deterministic_decision !== null) {
-    blocks.push(responseBlock("Deterministic decision", "scale", describeObject(response.deterministic_decision, "No deterministic decision supplied."), "response-block--decision"));
+    blocks.push(responseBlock("Deterministic decision (structured)", "scale", describeObject(response.deterministic_decision, "No deterministic decision supplied."), "response-block--decision"));
   }
-  if (response.ai_interpretation !== undefined) {
-    blocks.push(responseBlock("AI interpretation — advisory only", "sparkles", response.ai_interpretation
-      ? h("p", { class: "break", text: response.ai_interpretation })
-      : h("span", { class: "subtle", text: "No AI interpretation available for this response." }), "response-block--advisory"));
+  if (response.verified_facts === null && response.deterministic_decision === null && !response.draft) {
+    blocks.push(responseBlock("Verified facts", "database", h("span", { class: "subtle", text: "No verified facts were returned for this response." })));
+  }
+  if (response.ai_interpretation !== undefined && response.ai_interpretation !== null) {
+    blocks.push(responseBlock("AI interpretation — advisory only", "sparkles", h("p", { class: "break", text: String(response.ai_interpretation) }), "response-block--advisory"));
   }
   if (Array.isArray(response.advisory_recommendations) && response.advisory_recommendations.length) {
     blocks.push(responseBlock("Advisory recommendations", "list", h("ul", { class: "recommendations" }, response.advisory_recommendations.map((item) => h("li", { text: item }))), "response-block--advisory"));
   }
   if (Array.isArray(response.uncertainties) && response.uncertainties.length) {
-    blocks.push(responseBlock("Uncertainties", "info", h("ul", { class: "recommendations" }, response.uncertainties.map((item) => h("li", { text: item }))), "response-block--advisory"));
+    blocks.push(responseBlock("Uncertainties & limitations", "info", h("ul", { class: "recommendations" }, response.uncertainties.map((item) => h("li", { text: item }))), "response-block--advisory"));
   }
   if (Array.isArray(response.evidence) && response.evidence.length) {
     blocks.push(responseBlock("Evidence & provenance", "file-search", h("div", { class: "stack stack--sm" }, response.evidence.map((ev) => h("div", { class: "list-row" },
@@ -182,17 +215,16 @@ function renderResponse(response) {
   }
   if (response.issues?.length || response.missing_fields?.length || response.ambiguities?.length) {
     blocks.push(responseBlock("Validation details", "info", describeObject({
-      issues: response.issues || [], missing_fields: response.missing_fields || [], ambiguities: response.ambiguities || [],
-      validation: response.validation || null,
+      issues: response.issues || [], missing_fields: response.missing_fields || [], ambiguities: response.ambiguities || [], validation: response.validation || null,
     })));
   }
   if (Object.keys(grounding).length) {
     blocks.push(responseBlock("Grounding & validation", "shield-check", h("div", { class: "stack stack--sm" },
       h("div", { class: "chips" },
-        badge(`model_output_called=${Boolean(grounding.model_output_called)}`, "muted"),
-        badge(`model_output_validated=${Boolean(grounding.model_output_validated)}`, "muted"),
-        badge(`model_output_trusted=${Boolean(grounding.model_output_trusted)}`, grounding.model_output_trusted ? "danger" : "success"),
-        grounding.model_matches_deterministic_extraction !== undefined ? badge(`matches_deterministic=${Boolean(grounding.model_matches_deterministic_extraction)}`, "muted") : null,
+        badge(`model output called: ${Boolean(grounding.model_output_called)}`, "muted"),
+        badge(`output validated: ${Boolean(grounding.model_output_validated)}`, "muted"),
+        badge(`output trusted: ${Boolean(grounding.model_output_trusted)}`, grounding.model_output_trusted ? "danger" : "success"),
+        grounding.model_matches_deterministic_extraction !== undefined ? badge(`matches deterministic extraction: ${Boolean(grounding.model_matches_deterministic_extraction)}`, "muted") : null,
       ),
       jsonDetails("Grounding metadata", grounding),
     )));
@@ -204,54 +236,114 @@ function renderResponse(response) {
       local: provider.local, real_inference: provider.real_inference, prompt_version: provider.prompt_version,
       output_schema_version: provider.output_schema_version, routing_reason: provider.routing_reason, policy_hash: provider.policy_hash,
     };
-    blocks.push(responseBlock("Provider & grounding metadata", "server", kvList(Object.entries(providerFacts).filter(([, v]) => v !== undefined).map(([k, v]) => ({ label: k.replace(/_/g, " "), value: v === null ? "—" : String(v) })))));
+    blocks.push(responseBlock("Provider metadata", "server", kvList(Object.entries(providerFacts).filter(([, value]) => value !== undefined).map(([key, value]) => ({ label: humanizeCode(key), value: value === null ? "—" : String(value) })))));
   }
+  blocks.push(jsonDetails("Raw structured response", response));
+  return h("div", { class: "stack stack--sm" }, ...blocks);
+}
+
+function renderAnswer(response) {
+  const status = response.status || "UNKNOWN";
+  const task = response.task_category || "";
+  const isDraft = Boolean(response.draft);
+  const hasVerified = Boolean(response.verified_facts || response.deterministic_decision || response.draft);
+  const uncertainties = Array.isArray(response.uncertainties) ? response.uncertainties : [];
+  const recommendations = Array.isArray(response.advisory_recommendations) ? response.advisory_recommendations : [];
+  const whyText = isDraft
+    ? "A draft is not a payment. It cannot be approved, signed, sent or broadcast until it goes through the existing secure CIPHERUS approval and payment workflow, if you decide to proceed."
+    : "This explanation helps you understand what the system recorded, but it does not change anything. CIPHERUS deterministic services remain authoritative for policy, approvals, balances and payment status.";
+  const techContent = buildTechnical(response);
+
+  const cardCls = `answer-card ${response.error ? "answer-card--error" : ""}`.trim();
   return h("div", { class: "response-stack" },
-    headerRow, feedback, ...blocks,
-    jsonDetails("Raw structured response (minimized model response envelope)", response),
+    h("div", { class: cardCls },
+      h("div", { class: "answer-card__top" },
+        statusBadge(status),
+        task ? h("span", { class: "answer-card__type", text: task }) : h("span", { class: "answer-card__type", text: "ADVISORY" }),
+      ),
+      h("section", { class: "answer-section" },
+        h("div", { class: "answer-section__head" },
+          h("h3", { class: "answer-section__title", text: "What happened" }),
+          hasVerified ? badge("Verified facts", "success") : null,
+          response.deterministic_decision ? h("span", { class: "answer-section__badge", text: "Deterministic decision included" }) : null,
+        ),
+        ...renderWhatHappened(response),
+      ),
+      h("section", { class: "answer-section" },
+        h("div", { class: "answer-section__head" },
+          h("h3", { class: "answer-section__title", text: "What it means" }),
+          badge("AI interpretation · advisory", "warn"),
+        ),
+        response.ai_interpretation
+          ? h("p", { class: "answer-section__text", text: String(response.ai_interpretation) })
+          : h("p", { class: "answer-section__text subtle", text: "No AI interpretation is available for this response. The verified facts above still apply." }),
+      ),
+      h("section", { class: "answer-section" },
+        h("div", { class: "answer-section__head" },
+          h("h3", { class: "answer-section__title", text: "Why it matters" }),
+          badge("Advisory only", "muted"),
+        ),
+        h("p", { class: "answer-section__text", text: whyText }),
+        uncertainties.length ? h("div", { class: "stack stack--sm" },
+          h("span", { class: "answer-section__badge", text: "Keep in mind" }),
+          h("ul", { class: "answer-list" }, uncertainties.map((item) => h("li", { text: item }))),
+        ) : null,
+      ),
+      h("section", { class: "answer-section" },
+        h("div", { class: "answer-section__head" },
+          h("h3", { class: "answer-section__title", text: "Recommended next step" }),
+          badge("Advisory", "muted"),
+        ),
+        recommendations.length
+          ? h("ul", { class: "answer-list" }, recommendations.map((item) => h("li", { text: item })))
+          : h("p", { class: "answer-section__text", text: fallbackNextStep(response) }),
+      ),
+      detailsPanel("Technical details — verified facts, provider and grounding", techContent, { className: "answer-card__tech" }),
+    ),
+  );
+}
+
+function renderLocalNotice(message) {
+  return h("div", { class: "response-stack" },
+    h("div", { class: "answer-card answer-card--notice" },
+      h("div", { class: "answer-card__top" }, badge("CIPHERUS data", "info"), h("span", { class: "answer-card__type", text: "NOT AI" })),
+      h("section", { class: "answer-section" },
+        h("div", { class: "answer-section__head" }, h("h3", { class: "answer-section__title", text: message.title || "What the records show" }), badge("Verified facts", "success")),
+        h("p", { class: "answer-section__text", text: message.text }),
+      ),
+      message.actionLabel && message.href ? h("section", { class: "answer-section" }, linkButton(message.actionLabel, message.href, { variant: "ghost", iconName: "arrow-right" })) : null,
+    ),
   );
 }
 
 function renderThread(container, ctx, copilot, sessionId, onSuggestion = null) {
   const thread = copilot.threads.get(sessionId) || [];
-  const history = copilot.history.get(sessionId) || [];
   const threadEl = container.querySelector("#copilot-thread");
   if (!threadEl) return;
   clear(threadEl);
   if (!thread.length) {
-    threadEl.append(h("div", { class: "state state--empty copilot-empty" },
-      h("div", { class: "state__icon" }, icon("sparkles", { size: 22 })),
-      h("div", {},
-        h("div", { class: "state__title", text: "Advisory Copilot workspace" }),
-        h("div", { class: "state__message", text: "Use natural-language payment requests, structured explanations, treasury summaries or audit summaries. Copilot can prepare non-executable drafts and explain deterministic results; it cannot approve, sign, execute or broadcast." }),
+    threadEl.append(
+      h("div", { class: "state state--empty copilot-empty" },
+        h("div", { class: "state__icon" }, icon("message-square", { size: 24 })),
+        h("div", {},
+          h("div", { class: "state__title", text: "What would you like to know?" }),
+          h("div", { class: "state__message", text: "Choose a suggested question below or type your own. Copilot explains your recorded data and rules in plain language. It is advisory only and cannot approve, sign, send money or change policies." }),
+        ),
       ),
-    ));
+    );
     if (typeof onSuggestion === "function") {
       threadEl.append(h("div", { class: "suggestions-block" },
-        h("div", { class: "suggestions-block__head" }, icon("message-square", { size: 14 }), h("span", { text: "Suggested questions" })),
-        h("div", { class: "suggestions-hint", text: "Click a question — no typing needed. / Нажмите на вопрос — отвечу без ввода текста." }),
+        h("div", { class: "suggestions-block__head" }, icon("sparkles", { size: 16 }), h("span", { text: "Suggested questions" })),
+        h("div", { class: "suggestions-hint", text: "Click a question — no typing needed." }),
         h("div", { class: "suggestion-grid" }, SUGGESTIONS.map((item) => h("button", {
-          type: "button", class: "suggestion-card", onClick: () => onSuggestion(item.id),
+          type: "button", class: "suggestion-card", "data-suggestion": item.id, onClick: () => onSuggestion(item.id),
         },
-          h("span", { class: "suggestion-card__icon" }, icon(item.iconName, { size: 15 })),
+          h("span", { class: "suggestion-card__icon" }, icon(item.iconName, { size: 17 })),
           h("span", { class: "suggestion-card__copy" },
             h("span", { class: "suggestion-card__title", text: item.label }),
             h("span", { class: "suggestion-card__hint", text: item.hint }),
           ),
-          h("span", { class: "suggestion-card__chevron", "aria-hidden": "true" }, icon("chevron-right", { size: 13 })),
-        ))),
-      ));
-    }
-    if (history.length) {
-      threadEl.append(h("div", { class: "stack stack--sm" },
-        h("div", { class: "subtle", text: "Recorded turns for this session (minimized backend history):" }),
-        h("div", { class: "stack-list" }, history.slice(-8).map((entry) => h("div", { class: "list-row" },
-          h("div", { class: "list-row__icon" }, icon("history", { size: 15 })),
-          h("div", { class: "list-row__main" },
-            h("div", { class: "list-row__title", text: `${entry.task_category || "chat"} · ${entry.status || entry.result_classification || "recorded"}` }),
-            h("div", { class: "list-row__sub", text: `${formatTime(entry.timestamp)} · ${entry.provider_id || "no provider"} · ${shortHash(entry.request_id, 12, 5)}` }),
-          ),
-          h("div", { class: "list-row__side" }, statusBadge(entry.status || entry.result_classification || "UNKNOWN")),
+          h("span", { class: "suggestion-card__chevron", "aria-hidden": "true" }, icon("chevron-right", { size: 15 })),
         ))),
       ));
     }
@@ -260,31 +352,40 @@ function renderThread(container, ctx, copilot, sessionId, onSuggestion = null) {
   for (const message of thread) {
     if (message.role === "user") {
       threadEl.append(h("div", { class: "msg msg--user" },
-        h("div", { class: "msg__label" }, icon("user", { size: 12 }), "Local operator request"),
+        h("div", { class: "msg__label" }, icon("user", { size: 13 }), "You"),
         h("div", { class: "msg__bubble", text: message.label || message.text || "" }),
       ));
     } else if (message.pending) {
       threadEl.append(h("div", { class: "msg msg--assistant msg--pending" },
-        h("div", { class: "msg__label" }, icon("sparkles", { size: 12 }), "CIPHERUS Copilot · advisory", provenanceBadge("advisory")),
+        h("div", { class: "msg__label" }, icon("sparkles", { size: 13 }), "CIPHERUS Copilot"),
         h("div", { class: "msg__content" }, h("div", { class: "pending-response", role: "status", "aria-live": "polite" },
           h("span", { class: "spinner", "aria-hidden": "true" }),
-          h("span", { text: "Copilot is preparing a grounded advisory response…" }),
+          h("span", { text: "Copilot is preparing an answer…" }),
+        )),
+      ));
+    } else if (message.localNotice) {
+      threadEl.append(h("div", { class: "msg msg--assistant" },
+        h("div", { class: "msg__label" }, icon("database", { size: 13 }), "CIPHERUS · from recorded data"),
+        h("div", { class: "msg__content" }, renderLocalNotice(message.localNotice)),
+      ));
+    } else if (message.error) {
+      threadEl.append(h("div", { class: "msg msg--assistant" },
+        h("div", { class: "msg__label" }, icon("sparkles", { size: 13 }), "CIPHERUS Copilot"),
+        h("div", { class: "msg__content" }, h("div", { class: "response-stack" },
+          h("div", { class: "answer-card answer-card--error" },
+            h("div", { class: "answer-card__top" }, badge("Request failed", "danger")),
+            h("section", { class: "answer-section" },
+              h("p", { class: "answer-section__text", text: message.error.message || "Unknown error" }),
+              h("div", { class: "answer-context" }, badge(message.error.code || "unknown", "danger")),
+            ),
+            h("section", { class: "answer-section" }, h("p", { class: "answer-section__text subtle", text: "Check that the local backend is running, then try again or use one of the suggested questions." })),
+          ),
         )),
       ));
     } else {
-      const content = message.error
-        ? h("div", { class: "callout callout--danger" },
-            icon("alert-triangle", { size: 16 }),
-            h("div", {},
-              h("div", { class: "callout__title", text: "Request failed" }),
-              message.error.message || "Unknown error",
-              h("div", { class: "subtle", text: `Code: ${message.error.code || "unknown"}` }),
-            ),
-          )
-        : renderResponse(message.response);
-      threadEl.append(h("div", { class: "msg" },
-        h("div", { class: "msg__label" }, icon("sparkles", { size: 12 }), "CIPHERUS Copilot · advisory", provenanceBadge("advisory")),
-        h("div", { class: "msg__content" }, content),
+      threadEl.append(h("div", { class: "msg msg--assistant" },
+        h("div", { class: "msg__label" }, icon("sparkles", { size: 13 }), "CIPHERUS Copilot · advisory"),
+        h("div", { class: "msg__content" }, renderAnswer(message.response)),
       ));
     }
   }
@@ -302,39 +403,44 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
 
   const sessionsEl = h("div", { class: "session-list", id: "copilot-sessions" });
   const threadEl = h("div", { class: "copilot-thread", id: "copilot-thread", "aria-live": "polite" });
-  const composerHost = h("div", { class: "copilot-composer", id: "copilot-composer" });
+  const composerHost = h("div", { id: "copilot-composer" });
 
   let action = "chat";
   let pending = false;
+  let lookupPending = false;
+  let advancedDetails = null;
   const actionSelect = h("select", { class: "select", "aria-label": "Copilot action" },
     ...ACTIONS.map((item) => h("option", { value: item.value, text: item.label })),
   );
-  const textInput = h("textarea", { class: "textarea", id: "copilot-text", placeholder: `Natural-language request, e.g. Pay 15 TAZ to ${EXAMPLE_ADDRESS} on zcash-testnet for invoice INV-1042.`, "aria-label": "Copilot request text" });
-  const idInput = h("input", { class: "input", id: "copilot-id", type: "text", placeholder: "Decision ID, invoice ID, assessment ID or intent ID", "aria-label": "Copilot object ID" });
-  const idField = field("Object identifier", idInput, "Required for explanation actions. IDs are documented in Payments, Invoices, Risk and Treasury pages.");
-  const textField = field("Request", textInput, "Natural-language financial requests or draft preparation text. Drafts are always non-executable.");
-  const errorLine = h("div", { class: "subtle", "aria-live": "assertive" });
+  const textInput = h("textarea", { class: "textarea", id: "copilot-text", placeholder: "Ask about a payment, treasury rule or risk finding…", "aria-label": "Copilot request text" });
+  const idInput = h("input", { class: "input", id: "copilot-id", type: "text", placeholder: "Decision ID, invoice ID, assessment ID or payment intent ID", "aria-label": "Copilot object ID" });
+  const idField = field("Record identifier", idInput, "Required only when you choose an explain action for a specific record. IDs are shown in the details panel of the relevant page.");
+  field("Your question", textInput, null);
+  const errorLine = h("div", { class: "copilot-error-line", role: "alert", "aria-live": "assertive" });
   const sendBtn = h("button", { class: "btn btn--primary", type: "submit" }, icon("send", { size: 16 }), h("span", { text: "Send to Copilot" }));
 
   function syncActionFields() {
     const spec = ACTIONS.find((item) => item.value === action) || ACTIONS[0];
-    textField.style.display = spec.needsText || (!spec.needsId && spec.value === "chat") ? "" : "none";
     idField.style.display = spec.needsId ? "" : "none";
-    if (spec.needsId) idInput.placeholder = spec.idLabel || "Object identifier";
+    idInput.placeholder = spec.idLabel || "Record identifier";
     sendBtn.disabled = pending;
   }
-  actionSelect.addEventListener("change", () => { action = actionSelect.value; errorLine.textContent = ""; syncActionFields(); });
+  actionSelect.addEventListener("change", () => {
+    action = actionSelect.value;
+    errorLine.textContent = "";
+    syncActionFields();
+    if ((ACTIONS.find((item) => item.value === action) || {}).needsId && advancedDetails) advancedDetails.open = true;
+  });
 
   function sessionsUI() {
     clear(sessionsEl);
     if (!copilot.sessions.length) {
-      sessionsEl.append(h("span", { class: "subtle", text: "No sessions yet." }));
+      sessionsEl.append(h("span", { class: "subtle", text: "No conversations yet." }));
       return;
     }
     for (const session of copilot.sessions) {
       const active = session.id === copilot.activeId;
       sessionsEl.append(h("button", { type: "button", class: `session-item ${active ? "is-active" : ""}`.trim(), onClick: async () => {
-          closeDrawerIfAny();
           copilot.activeId = session.id;
           if (!copilot.threads.has(session.id)) copilot.threads.set(session.id, []);
           if (!copilot.history.has(session.id)) await loadHistory(ctx, copilot, session.id);
@@ -342,31 +448,66 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
           sessionsUI();
           renderThread(container, ctx, copilot, session.id, applySuggestion);
         } },
-        h("span", { class: "session-item__id", text: session.id }),
-        h("span", { class: "session-item__meta", text: `${session.label} · isolated history` }),
+        h("span", { class: "session-item__id", text: shortHash(session.id, 14, 5) }),
+        h("span", { class: "session-item__meta", text: `${session.label} · private to this conversation` }),
       ));
     }
   }
 
-  async function submitRequest() {
+  async function newConversation() {
+    try {
+      const created = await ctx.api.createSession();
+      const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: `Conversation ${copilot.sessions.length + 1}` };
+      copilot.sessions.unshift(session);
+      copilot.activeId = session.id;
+      copilot.threads.set(session.id, []);
+      copilot.history.set(session.id, []);
+      sessionsUI();
+      renderThread(container, ctx, copilot, session.id, applySuggestion);
+    } catch (error) {
+      ctx.handleApiError(error);
+      errorLine.textContent = `${error.code || "error"}: ${error.message || "Could not start a new conversation."}`;
+    }
+  }
+
+  async function addLocalReply(question, noticeMessage) {
+    try {
+      const sessionId = await ensureSession(ctx, copilot);
+      const thread = copilot.threads.get(sessionId) || [];
+      thread.push({ role: "user", label: question, at: Date.now() });
+      thread.push({ role: "assistant", localNotice: noticeMessage, at: Date.now() });
+      copilot.threads.set(sessionId, thread);
+      sessionsUI();
+      renderThread(container, ctx, copilot, sessionId, applySuggestion);
+    } catch (error) {
+      ctx.handleApiError(error);
+      errorLine.textContent = `${error.code || "error"}: ${error.message || "Could not open a conversation."}`;
+    }
+  }
+
+  async function submitRequest(override = null) {
     if (pending) return;
-    const spec = ACTIONS.find((item) => item.value === action) || ACTIONS[0];
-    const text = textInput.value.trim();
-    const objectId = idInput.value.trim();
-    if (spec.needsText && !text) { errorLine.textContent = "Enter request text."; textInput.focus(); return; }
-    if (spec.needsId && !objectId) { errorLine.textContent = "Enter an object identifier."; idInput.focus(); return; }
+    const spec = ACTIONS.find((item) => item.value === (override ? override.action : action)) || ACTIONS[0];
+    const text = override ? String(override.text || "") : textInput.value.trim();
+    const objectId = override ? String(override.id || "") : idInput.value.trim();
+    if (!override) {
+      if (spec.needsText && !text) { errorLine.textContent = "Enter a question or request first."; textInput.focus(); return; }
+      if (spec.needsId && !objectId) { errorLine.textContent = "Enter a record identifier."; idInput.focus(); return; }
+    }
     errorLine.textContent = "";
     pending = true;
     sendBtn.disabled = true;
-    sendBtn.querySelector("span").textContent = "Waiting…";
+    sendBtn.querySelector("span").textContent = "Thinking…";
     try {
       const sessionId = await ensureSession(ctx, copilot);
       if (!copilot.threads.has(sessionId)) copilot.threads.set(sessionId, []);
       const thread = copilot.threads.get(sessionId);
-      let label = spec.label;
-      if (spec.value === "chat") label = `Chat request: ${text}`;
+      let label;
+      if (override && override.label) label = override.label;
+      else if (spec.value === "chat") label = `Chat request: ${text}`;
       else if (spec.value === "parse-intent") label = `Prepare draft: ${text}`;
       else if (spec.needsId) label = `${spec.label}: ${objectId}`;
+      else label = spec.label;
       thread.push({ role: "user", label, at: Date.now() });
       thread.push({ role: "assistant", pending: true, at: Date.now() });
       renderThread(container, ctx, copilot, sessionId, applySuggestion);
@@ -380,8 +521,7 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
       else if (spec.value === "treasury-summary") response = await ctx.api.treasurySummary({ sessionId, limit: 20 });
       else if (spec.value === "audit-summary") response = await ctx.api.explainAudit({ sessionId, limit: 20, source: "copilot" });
       thread[thread.length - 1] = { role: "assistant", response, at: Date.now() };
-      textInput.value = "";
-      // Refresh minimized backend history summary for this session.
+      if (!override) textInput.value = "";
       await loadHistory(ctx, copilot, sessionId).catch(() => {});
       ctx.setConnection("connected");
     } catch (error) {
@@ -404,98 +544,178 @@ function buildWorkspaceDOM(container, ctx, copilot, statusPayload, healthPayload
     }
   }
 
-  function applySuggestion(kind) {
-    if (pending) return;
+  async function applySuggestion(kind) {
+    if (pending || lookupPending) return;
     errorLine.textContent = "";
-    if (kind === "operations") {
-      action = "chat"; actionSelect.value = "chat"; textInput.value = "operations summary"; syncActionFields(); submitRequest();
-    } else if (kind === "treasury") {
-      action = "treasury-summary"; actionSelect.value = "treasury-summary"; syncActionFields(); submitRequest();
-    } else if (kind === "audit") {
-      action = "audit-summary"; actionSelect.value = "audit-summary"; syncActionFields(); submitRequest();
-    } else if (kind === "draft") {
-      action = "chat"; actionSelect.value = "chat"; textInput.value = `Pay 15 TAZ to ${EXAMPLE_ADDRESS} on zcash-testnet for invoice INV-1042.`; syncActionFields(); submitRequest();
+    if (kind === "recent-payments") {
+      await submitRequest({ action: "treasury-summary", label: "Explain my recent payments." });
+      return;
+    }
+    if (kind === "attention") {
+      await submitRequest({ action: "chat", text: "operations summary", label: "What requires my attention?" });
+      return;
+    }
+    lookupPending = true;
+    try {
+      if (kind === "blocked") {
+        let treasury = null;
+        try { treasury = await ctx.api.getTreasury({ limit: 50 }); } catch { treasury = null; }
+        if (!ctx.isCurrent()) return;
+        const decisions = treasury && treasury.available ? ((treasury.data || {}).decisions || []) : [];
+        const blocked = decisions.find((decision) => String(decision.decision || "").toUpperCase() === "BLOCK");
+        if (blocked) {
+          await submitRequest({ action: "explain-policy", id: blocked.decision_id, label: "Why was this payment blocked?" });
+        } else {
+          let text;
+          if (decisions.length) {
+            const counts = {};
+            for (const decision of decisions) {
+              const label = policyOutcomeLabel(decision.decision);
+              counts[label] = (counts[label] || 0) + 1;
+            }
+            const summary = Object.entries(counts).map(([label, count]) => `${count} ${label.toLowerCase()}`).join(", ");
+            text = `No blocked payments are currently recorded. Recorded policy outcomes: ${summary}. If a payment was blocked elsewhere, open Treasury & Policies to review the active rules and decisions.`;
+          } else {
+            text = "No policy decisions are recorded yet, so there is no blocked payment to explain. Open Treasury & Policies to review the active rules.";
+          }
+          await addLocalReply("Why was this payment blocked?", { title: "No blocked payment is recorded", text, actionLabel: "Open Treasury & Policies", href: "#/treasury" });
+        }
+      } else if (kind === "policy") {
+        let treasury = null;
+        try { treasury = await ctx.api.getTreasury({ limit: 50 }); } catch { treasury = null; }
+        if (!ctx.isCurrent()) return;
+        const decisions = treasury && treasury.available ? ((treasury.data || {}).decisions || []) : [];
+        const latest = [...decisions].sort((a, b) => (Number(b.evaluated_at) || 0) - (Number(a.evaluated_at) || 0))[0];
+        if (latest) {
+          await submitRequest({ action: "explain-policy", id: latest.decision_id, label: "Explain the current treasury policy." });
+        } else {
+          await addLocalReply("Explain the current treasury policy.", {
+            title: "No policy decisions to explain yet",
+            text: "No policy decisions have been recorded yet, so there is no decision to explain. You can view the active limits and plain-language rules in Treasury & Policies.",
+            actionLabel: "Open Treasury & Policies", href: "#/treasury",
+          });
+        }
+      } else if (kind === "risk") {
+        let risk = null;
+        try { risk = await ctx.api.getRisk({ limit: 1 }); } catch { risk = null; }
+        if (!ctx.isCurrent()) return;
+        const items = risk && risk.available ? ((risk.data || {}).items || []) : [];
+        if (items.length) {
+          await submitRequest({ action: "explain-risk", id: items[0].assessment_id, label: "Summarize recent risk findings." });
+        } else {
+          await addLocalReply("Summarize recent risk findings.", {
+            title: "No risk assessments recorded yet",
+            text: "No invoice risk assessments are recorded yet, so there are no findings to summarize. Open Risk Intelligence to review the page again later.",
+            actionLabel: "Open Risk Intelligence", href: "#/risk",
+          });
+        }
+      }
+    } finally {
+      lookupPending = false;
     }
   }
 
+  const actionField = field("Choose an action", actionSelect, null);
+  advancedDetails = detailsPanel("More ways to ask — specific actions and record IDs", h("div", { class: "stack stack--sm" },
+    actionField,
+    idField,
+    h("p", { class: "subtle", text: "Use these options to prepare a non-executable payment draft or explain a specific recorded decision, invoice, risk finding or payment." }),
+  ), { className: "copilot-advanced" });
+
   const composer = h("form", { class: "copilot-composer", onSubmit: (event) => { event.preventDefault(); submitRequest(); } },
-    actionSelect, textField, idField,
+    field("Your question", textInput, "Ask in plain language, or open “More ways to ask” to pick a specific action."),
     h("div", { class: "composer-row" }, sendBtn),
+    advancedDetails,
     errorLine,
   );
   composerHost.appendChild(composer);
 
-  const providerList = providers.map((p) => h("div", { class: "provider-mini" },
-    h("div", { class: "row row--between row--tight" },
-      h("span", { class: "provider-mini__name", text: p.provider_id || "provider" }),
-      classBadge(p.provider_class),
+  const providerList = providers.map((p) => h("div", { class: "status-list__row" },
+    h("div", {},
+      h("div", { class: "verification-item__name", text: p.provider_id || "provider" }),
+      h("div", { class: "verification-item__detail", text: `${p.provider_type || "—"} · ${p.health?.available ? "Available" : `Unavailable${p.health?.detail ? ` — ${p.health.detail}` : ""}`}` }),
     ),
-    h("div", { class: "provider-mini__value", text: `${p.provider_type || "—"} · model ${((p.capabilities || {}).models || [])[0] || "—"}` }),
-    h("div", { class: "subtle", text: p.health?.available ? "available" : `unavailable${p.health?.detail ? ` · ${p.health.detail}` : ""}` }),
+    classBadge(p.provider_class || "MOCK_PROVIDER"),
   ));
 
-  const sessionPanel = h("div", { class: "copilot-sessions" },
-    h("div", { class: "card" },
-      h("div", { class: "card__head" },
-        h("div", {}, h("h2", { class: "card__title", text: "Sessions" }), h("p", { class: "card__subtitle", text: "Isolated Copilot history per session" })),
-        button("New", { variant: "secondary", iconName: "plus", className: "btn--sm", onClick: async () => {
-            try {
-              const created = await ctx.api.createSession();
-              const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: `Session ${copilot.sessions.length + 1}` };
-              copilot.sessions.unshift(session);
-              copilot.activeId = session.id;
-              copilot.threads.set(session.id, []);
-              copilot.history.set(session.id, []);
-              sessionsUI();
-              renderThread(container, ctx, copilot, session.id, applySuggestion);
-            } catch (error) { ctx.handleApiError(error); errorLine.textContent = `${error.code}: ${error.message}`; }
-          } }),
-      ),
-      h("div", { class: "card__body" }, sessionsEl),
+  const providerTech = h("div", { class: "stack stack--sm" },
+    providerList.length ? h("div", { class: "status-list" }, providerList) : emptyState("No providers configured", "Provider health is unavailable.", { iconName: "server" }),
+    kvList([
+      { label: "Real inference available", value: String(realAvailable) },
+      { label: "Deterministic mock available", value: String(mockAvailable) },
+      { label: "Provider status", value: status.real_inference_status || (realAvailable ? "AVAILABLE" : "BLOCKED") },
+      { label: "Registered prompts", value: String((metadata.prompts || []).length) },
+      { label: "Registered models", value: String((metadata.models || []).length) },
+    ]),
+  );
+
+  const side = h("aside", { class: "copilot-side" },
+    h("section", { class: "copilot-side__section" },
+      h("div", { class: "row row--between" }, h("h2", { class: "copilot-side__title", text: "Conversations" })),
+      sessionsEl,
+      button("New conversation", { iconName: "plus", variant: "secondary", className: "btn--sm", onClick: newConversation }),
     ),
-    h("div", { class: "card" },
-      h("div", { class: "card__head" }, h("div", {}, h("h2", { class: "card__title", text: "Provider state" }), h("p", { class: "card__subtitle", text: "Actual configuration — no real model pretended" }))),
-      h("div", { class: "card__body stack stack--sm" },
-        h("div", { class: "row row--tight" },
-          badge(realAvailable ? "REAL/LOCAL INFERENCE AVAILABLE" : "REAL INFERENCE BLOCKED", realAvailable ? "success" : "warn"),
-          badge(mockAvailable ? "MOCK AVAILABLE" : "NO MOCK", mockAvailable ? "muted" : "danger"),
-        ),
-        providers.length ? h("div", { class: "stack-list" }, providerList) : emptyState("No providers", "Provider health is unavailable.", { iconName: "server" }),
+    h("section", { class: "copilot-side__section" },
+      h("h2", { class: "copilot-side__title", text: "Assistant status" }),
+      h("div", { class: "row row--tight" },
+        badge(realAvailable ? "REAL INFERENCE AVAILABLE" : "REAL INFERENCE BLOCKED", realAvailable ? "success" : "warn"),
+        badge(mockAvailable ? "MOCK AVAILABLE" : "NO MOCK", mockAvailable ? "muted" : "danger"),
       ),
+      h("p", { class: "copilot-side__note", text: mockAvailable && !realAvailable ? "A local mock provider generates replies so you can explore the assistant. No real AI model is connected." : "Answers are generated by the configured Copilot provider and remain advisory only." }),
+      detailsPanel("Technical provider details", providerTech, { className: "copilot-side__details" }),
+    ),
+    h("section", { class: "copilot-side__section" },
+      h("h2", { class: "copilot-side__title", text: "Privacy" }),
+      h("p", { class: "copilot-side__note", text: "Conversations are private to this session. Raw prompts and private financial context are minimized and not stored by default." }),
     ),
   );
 
-  const workspace = h("div", { class: "card copilot-main" },
-    h("div", { class: "card__head" },
-      h("div", {},
-        h("h2", { class: "card__title", text: "Copilot conversation" }),
-        h("p", { class: "card__subtitle", text: "Structured advisory responses: verified facts, deterministic decisions, AI interpretation, recommendations, uncertainties, evidence." }),
+  const chatCol = h("div", { class: "copilot-chat" },
+    h("div", { class: "copilot-main" },
+      h("div", { class: "row row--between" },
+        h("div", {},
+          h("h2", { class: "card__title", text: "Copilot conversation" }),
+          h("p", { class: "card__subtitle", text: "Ask about payments, treasury rules or risk findings. Answers are based on your recorded CIPHERUS data and are advisory only." }),
+        ),
+        activeSessionId ? provenanceBadge("advisory") : null,
       ),
-      h("div", { class: "copilot-meta" }, provenanceBadge("advisory"), activeSessionId ? badge(`session ${shortHash(activeSessionId, 14, 5)}`, "muted") : badge("new session on first request", "muted")),
-    ),
-    h("div", { class: "card__body stack" },
-      h("div", { class: "callout callout--warn" }, icon("alert-triangle", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Copilot is advisory — deterministic CIPHERUS systems remain authoritative" }), "Drafts are non-executable and unapproved. AI interpretation cannot override policy, approvals, invoice verification, risk findings or payment status.")),
+      h("div", { class: "copilot-notice" }, notice("Copilot is advisory", "It explains recorded data and policy rules, but cannot approve, sign, move money or change policies. Drafts are non-executable.", { tone: "warn", iconName: "shield-alert" })),
       threadEl,
-      composerHost,
     ),
+    composerHost,
+  );
+
+  const app = h("div", { class: "copilot-app" },
+    h("div", { class: "copilot-head" },
+      h("div", { class: "copilot-head__identity" },
+        h("div", { class: "copilot-head__avatar" }, icon("sparkles", { size: 21 })),
+        h("div", {},
+          h("h2", { class: "copilot-head__title", text: "CIPHERUS Copilot" }),
+          h("p", { class: "copilot-head__sub", text: "Advisory assistant for payments, treasury and risk" }),
+        ),
+      ),
+      h("div", { class: "copilot-head__actions" },
+        provenanceBadge("advisory"),
+        activeSessionId ? badge(`Conversation ${shortHash(activeSessionId, 10, 4)}`, "muted") : badge("New conversation", "muted"),
+      ),
+    ),
+    h("div", { class: "copilot-body" }, chatCol, side),
   );
 
   clear(container);
   container.append(
-    pageHeader("AI Copilot", "Conversation workspace over existing Copilot endpoints: natural-language drafts, grounded explanations, treasury and audit summaries.", [
-      button("Refresh provider state", { iconName: "refresh-cw", variant: "secondary", onClick: () => render(container, ctx) }),
+    pageHeader("AI Copilot", "Ask questions about your payments, treasury rules and risk findings in plain language.", [
+      button("Refresh assistant status", { iconName: "refresh-cw", variant: "secondary", onClick: () => render(container, ctx) }),
     ]),
-    h("div", { class: "copilot-layout" }, sessionPanel, workspace),
+    app,
   );
   syncActionFields();
   sessionsUI();
   renderThread(container, ctx, copilot, activeSessionId, applySuggestion);
 }
 
-function closeDrawerIfAny() { /* detail drawers are not used on this page; kept for session switch safety */ }
-
 export async function render(container, ctx) {
-  clear(container).appendChild(loadingState("Loading Copilot provider state and sessions…"));
+  clear(container).appendChild(loadingState("Loading Copilot…"));
   try {
     const [statusPayload, healthPayload, metadataPayload] = await Promise.all([
       ctx.api.getCopilotStatus(),
@@ -509,7 +729,7 @@ export async function render(container, ctx) {
     if (!copilot.sessions.length) {
       try {
         const created = await ctx.api.createSession();
-        const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: "Session 1" };
+        const session = { id: created.session_id, createdAt: Math.floor(Date.now() / 1000), label: "Conversation 1" };
         copilot.sessions.unshift(session);
         copilot.activeId = session.id;
         copilot.threads.set(session.id, []);

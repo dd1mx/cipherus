@@ -1,4 +1,5 @@
-// Reusable DOM/UI primitives for CIPHERUS Console. No user text is ever inserted as HTML.
+// Reusable DOM/UI primitives for CIPHERUS Console.
+// Safe DOM only: no user/backend text is ever interpreted as HTML.
 import { icon } from "./icons.js";
 
 export function h(tag, props = {}, ...children) {
@@ -44,21 +45,29 @@ export function clear(el) {
   return el;
 }
 
-export function badge(text, tone = "neutral") {
-  return h("span", { class: `badge badge--${tone}`, text: text ?? "—" });
+/* -------------------------------------------------------------------------- */
+/* Badges, status labels and plain-language mappings                           */
+/* -------------------------------------------------------------------------- */
+
+export function badge(text, tone = "neutral", options = {}) {
+  const el = h("span", { class: `badge badge--${tone}`, text: text ?? "—" });
+  if (options.title) el.title = String(options.title);
+  return el;
 }
 
 export function statusTone(status) {
   const value = String(status ?? "").toUpperCase();
-  if (["CONFIRMED", "VERIFIED", "OK", "ALLOW", "SATISFIED", "NOT_REQUIRED", "CONNECTED", "PASSED", "SUCCESS", "ACTIVE"].includes(value)) return "success";
-  if (["REQUIRE_APPROVAL", "PENDING", "INSUFFICIENT", "APPROVED", "BROADCAST", "BROADCASTING", "NEEDS_CLARIFICATION", "MOCK_PROVIDER", "INTERNAL", "DRAFT_READY"].includes(value)) return "warn";
-  if (["BLOCK", "FAILED", "EXPIRED", "BROADCAST_UNKNOWN", "INVALID_REQUEST", "INVALID_MODEL_OUTPUT", "UNAVAILABLE", "AUTH_REQUIRED", "ERROR", "UNSUPPORTED_OPERATION", "SECRET"].includes(value)) return "danger";
-  if (["PENDING_APPROVAL", "PROVIDER_UNAVAILABLE", "LOCAL_PROVIDER", "REAL_PROVIDER", "DRAFT"].includes(value)) return "info";
+  if (["CONFIRMED", "COMPLETED", "VERIFIED", "OK", "ALLOW", "ALLOWED", "SATISFIED", "NOT_REQUIRED", "CONNECTED", "PASSED", "SUCCESS", "ACTIVE", "VALIDATED", "NO_DUPLICATE", "NORMAL", "LOW", "APPLIED"].includes(value)) return "success";
+  if (["REQUIRE_APPROVAL", "REQUIRES_APPROVAL", "REQUIRE_APPROVAL", "PENDING", "PENDING_APPROVAL", "AWAITING_APPROVAL", "INSUFFICIENT", "APPROVED", "BROADCAST", "BROADCASTING", "NEEDS_CLARIFICATION", "MEDIUM", "DEGRADED", "OPERATIONAL_BUT_DEGRADED", "RECORDED"].includes(value)) return "warn";
+  if (["BLOCK", "BLOCKED", "FAILED", "EXPIRED", "BROADCAST_UNKNOWN", "AMBIGUOUS", "HIGH", "CRITICAL", "INVALID_REQUEST", "INVALID_MODEL_OUTPUT", "UNAVAILABLE", "AUTH_REQUIRED", "ERROR", "UNSUPPORTED_OPERATION", "SECRET", "REJECTED"].includes(value)) return "danger";
+  if (["PROCESSING", "SUBMITTED", "INFO", "LOCAL_PROVIDER", "REAL_PROVIDER", "DRAFT"].includes(value)) return "info";
   return "muted";
 }
 
+// Raw status badge (kept for technical surfaces / legacy assertions).
 export function statusBadge(status) {
-  return h("span", { class: `badge badge--${statusTone(status)} badge--status`, text: status ?? "UNKNOWN" });
+  const raw = String(status ?? "UNKNOWN");
+  return h("span", { class: `badge badge--${statusTone(raw)} badge--status`, text: raw });
 }
 
 export function statusDot(tone = "muted") {
@@ -75,15 +84,184 @@ export function provenanceBadge(kind) {
   if (kind === "live") return h("span", { class: "provenance provenance--live" }, icon("database", { size: 12 }), "LIVE BACKEND");
   if (kind === "unavailable") return h("span", { class: "provenance provenance--unavailable" }, icon("wifi-off", { size: 12 }), "NOT AVAILABLE");
   if (kind === "advisory") return h("span", { class: "provenance provenance--advisory" }, icon("sparkles", { size: 12 }), "AI ADVISORY");
-  if (kind === "local") return h("span", { class: "provenance provenance--local" }, icon("shield-check", { size: 12 }), "LOCAL VERIFICATION");
+  if (kind === "local") return h("span", { class: "provenance provenance--local" }, icon("shield-check", { size: 12 }), "LOCAL ONLY");
   return h("span", { class: "provenance" }, kind);
 }
+
+export function humanizeCode(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "—";
+  return raw
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^./, (ch) => ch.toUpperCase());
+}
+
+const PAYMENT_STATUS_LABELS = {
+  draft: "Draft",
+  pending_approval: "Awaiting approval",
+  awaiting_approval: "Awaiting approval",
+  pending: "Awaiting approval",
+  approved: "Approved",
+  broadcasting: "Processing",
+  broadcast: "Processing",
+  submitted: "Processing",
+  processing: "Processing",
+  confirmations_pending: "Processing",
+  confirmed: "Completed",
+  completed: "Completed",
+  settled: "Completed",
+  failed: "Failed",
+  rejected: "Failed",
+  broadcast_unknown: "Needs investigation",
+  ambiguous: "Needs investigation",
+  expired: "Expired",
+  cancelled: "Cancelled",
+  canceled: "Cancelled",
+};
+
+export function paymentStatusLabel(status, { ambiguous = false } = {}) {
+  if (ambiguous) return "Needs investigation";
+  const key = String(status ?? "").trim().toLowerCase();
+  if (PAYMENT_STATUS_LABELS[key]) return PAYMENT_STATUS_LABELS[key];
+  return humanizeCode(status);
+}
+
+function paymentStatusTone(status, { ambiguous = false } = {}) {
+  if (ambiguous) return "warn";
+  const key = String(status ?? "").trim().toLowerCase();
+  if (["confirmed", "completed", "settled"].includes(key)) return "success";
+  if (["failed", "rejected"].includes(key)) return "danger";
+  if (["broadcast_unknown", "ambiguous", "expired", "cancelled", "canceled"].includes(key)) return "warn";
+  if (["approved", "broadcasting", "broadcast", "submitted", "processing", "confirmations_pending"].includes(key)) return "info";
+  if (["pending_approval", "awaiting_approval", "pending"].includes(key)) return "warn";
+  return "muted";
+}
+
+export function paymentStatusBadge(status, { ambiguous = false } = {}) {
+  const raw = String(status ?? "unknown");
+  const label = paymentStatusLabel(raw, { ambiguous });
+  const el = badge(label, paymentStatusTone(raw, { ambiguous }));
+  el.classList.add("badge--status");
+  el.title = `Recorded status: ${raw}`;
+  return el;
+}
+
+const APPROVAL_STATUS_LABELS = {
+  satisfied: "Completed",
+  completed: "Completed",
+  pending: "Awaiting approval",
+  insufficient: "Awaiting approval",
+  awaiting_approval: "Awaiting approval",
+  not_required: "Not required",
+  unknown: "Unknown",
+};
+
+export function approvalStatusLabel(status) {
+  const key = String(status ?? "").trim().toLowerCase();
+  return APPROVAL_STATUS_LABELS[key] || humanizeCode(status);
+}
+
+export function approvalStatusBadge(status) {
+  const key = String(status ?? "").trim().toLowerCase();
+  const label = approvalStatusLabel(key);
+  const tone = ["satisfied", "completed"].includes(key) ? "success" : ["not_required"].includes(key) ? "muted" : ["pending", "insufficient", "awaiting_approval"].includes(key) ? "warn" : "muted";
+  const el = badge(label, tone);
+  el.classList.add("badge--status");
+  el.title = `Recorded status: ${String(status ?? "UNKNOWN")}`;
+  return el;
+}
+
+const POLICY_LABELS = { ALLOW: "Allowed", REQUIRE_APPROVAL: "Requires approval", REQUIRES_APPROVAL: "Requires approval", BLOCK: "Blocked", BLOCKED: "Blocked" };
+
+export function policyOutcomeLabel(outcome) {
+  return POLICY_LABELS[String(outcome ?? "").toUpperCase()] || humanizeCode(outcome);
+}
+
+export function policyOutcomeTone(outcome) {
+  return outcome === "ALLOW" ? "success" : outcome === "BLOCK" ? "danger" : "warn";
+}
+
+export function policyOutcomeBadge(outcome) {
+  return badge(policyOutcomeLabel(outcome), policyOutcomeTone(outcome));
+}
+
+const POLICY_REASON_TEXT = {
+  APPROVAL_REQUIRED: "approval is required by policy",
+  NEW_RECIPIENT: "the recipient is new and has not received a prior payment",
+  RETURNING_UNTRUSTED_RECIPIENT: "the recipient has a limited payment history and is not yet fully trusted",
+  DUPLICATE_INVOICE: "the invoice reference has already been used",
+  DUPLICATE_PAYMENT: "a matching payment already exists",
+  AMOUNT_BELOW_MIN: "the amount is below the minimum payment size",
+  AMOUNT_BELOW_MINIMUM: "the amount is below the minimum payment size",
+  AMOUNT_EXCEEDS_MAX: "the amount is above the maximum for a single payment",
+  AMOUNT_EXCEEDS_MAXIMUM: "the amount is above the maximum for a single payment",
+  MAX_AMOUNT_EXCEEDED: "the amount is above the maximum for a single payment",
+  DAILY_LIMIT_EXCEEDED: "the payment would exceed the daily spending limit",
+  MONTHLY_LIMIT_EXCEEDED: "the payment would exceed the monthly spending limit",
+  RECIPIENT_LIMIT_EXCEEDED: "the payment would exceed the limit for this recipient",
+  ASSET_NOT_ALLOWED: "this asset is not allowed by the policy",
+  NETWORK_NOT_ALLOWED: "this network is not allowed by the policy",
+  TRANSPARENT_RECIPIENT: "transparent recipients are not allowed by the policy",
+  TRANSPARENT_RECIPIENT_BLOCKED: "transparent recipients are not allowed by the policy",
+  TRANSPARENT_RECIPIENTS_NOT_ALLOWED: "transparent recipients are not allowed by the policy",
+  INSUFFICIENT_APPROVALS: "the required approvals have not been recorded",
+  EXPIRED: "the payment request has expired",
+  POLICY_NOT_ACTIVE: "the treasury policy is not active",
+};
+
+export function plainPolicyReasonText(codes) {
+  const list = Array.from(new Set((codes || []).filter(Boolean)));
+  if (!list.length) return "";
+  const parts = list.map((code) => POLICY_REASON_TEXT[String(code).toUpperCase()] || String(code).replace(/_/g, " ").toLowerCase());
+  // Deduplicate after mapping (e.g. two codes may map to the same plain phrase).
+  return Array.from(new Set(parts)).join("; ");
+}
+
+const RISK_LABELS = { LOW: "Low", MEDIUM: "Medium", HIGH: "High", CRITICAL: "Critical", UNKNOWN: "Unknown" };
+
+export function riskLevelLabel(level) {
+  const key = String(level ?? "").trim().toUpperCase();
+  return RISK_LABELS[key] || humanizeCode(level);
+}
+
+export function riskLevelTone(level) {
+  const key = String(level ?? "").trim().toUpperCase();
+  if (["HIGH", "CRITICAL"].includes(key)) return "danger";
+  if (key === "MEDIUM") return "warn";
+  if (key === "LOW") return "success";
+  return "muted";
+}
+
+export function riskLevelBadge(level) {
+  return badge(`${riskLevelLabel(level)} risk`, riskLevelTone(level));
+}
+
+export function humanApprovalReasonText(decision) {
+  if (!decision) return "Approval is required by the active treasury policy before this payment can proceed.";
+  const codes = (decision.reason_codes || []).filter((code) => String(code).toUpperCase() !== "APPROVAL_REQUIRED");
+  const others = plainPolicyReasonText(codes);
+  if (others) return `Approval is required because ${others}.`;
+  return "Approval is required by the active treasury policy before this payment can proceed.";
+}
+
+/* -------------------------------------------------------------------------- */
+/* Formatting                                                                 */
+/* -------------------------------------------------------------------------- */
 
 export function formatZecFromZats(zats) {
   if (typeof zats !== "number" || !Number.isFinite(zats) || !Number.isInteger(zats) || zats < 0) return "Not available";
   const whole = Math.floor(zats / 100000000);
   const frac = String(zats % 100000000).padStart(8, "0");
   return `${whole}.${frac} ZEC`;
+}
+
+export function formatZecShort(zats) {
+  if (typeof zats !== "number" || !Number.isFinite(zats) || !Number.isInteger(zats) || zats < 0) return "Not available";
+  const whole = Math.floor(zats / 100000000);
+  const frac = String(zats % 100000000).padStart(8, "0").replace(/0+$/, "");
+  return frac ? `${whole}.${frac} ZEC` : `${whole} ZEC`;
 }
 
 export function formatZats(zats) {
@@ -101,6 +279,16 @@ export function formatTime(ts) {
   return new Date(ts * 1000).toLocaleString("en-GB", { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }) + " UTC";
 }
 
+export function formatShortTime(ts) {
+  if (typeof ts !== "number" || !Number.isFinite(ts) || ts < 0) return "—";
+  return new Date(ts * 1000).toLocaleString("en-GB", { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }) + " UTC";
+}
+
+export function formatDate(ts) {
+  if (typeof ts !== "number" || !Number.isFinite(ts) || ts < 0) return "—";
+  return new Date(ts * 1000).toLocaleString("en-GB", { year: "numeric", month: "short", day: "2-digit", timeZone: "UTC" });
+}
+
 export function shortHash(value, head = 10, tail = 6) {
   const text = String(value ?? "");
   if (!text) return "—";
@@ -113,54 +301,71 @@ export function truncate(text, max = 60) {
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
 
+export function paymentReference(record) {
+  if (!record || typeof record !== "object") return "Payment";
+  if (record.invoice_id) return String(record.invoice_id);
+  const intent = record.intent_id || record.operation_id || record.record_id || record.assessment_id;
+  return intent ? `Payment ${shortHash(intent, 8, 4)}` : "Payment";
+}
+
+export function recipientLabel(record) {
+  const address = record && typeof record === "object" ? (record.recipient_address || record.recipient || "") : String(record || "");
+  if (!address) return "Not recorded";
+  return shortHash(address, 10, 6);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page header and contextual plain-language guide                            */
+/* -------------------------------------------------------------------------- */
+
 const PAGE_META = {
   "Overview": {
-    kicker: "Operations / Command center",
-    guide: "Start here. This is a read-only view of the local CIPHERUS test system. Nothing on this screen can move, approve, sign, or broadcast money.",
-  },
-  "Operations": {
-    kicker: "Operations / Derived lifecycle",
-    guide: "A combined view of where each payment is in its lifecycle. Use it to spot payments waiting for review, approval, or reconciliation.",
-  },
-  "Infrastructure": {
-    kicker: "System / Infrastructure readiness",
-    guide: "See which parts of the system are connected and which are not set up yet. This page only shows status and cannot change anything.",
+    kicker: "Home / Overview",
+    guide: "Your starting point: see how much is available, what needs attention, and whether core services are working.",
   },
   "Payments": {
-    kicker: "Operations / Payment activity",
-    guide: "Follow each payment from approval to confirmation. Click a row to see its story; no payment can be sent from this page.",
+    kicker: "Finance / Payments",
+    guide: "Track each payment from policy check to confirmation. Open a payment to see what happened; nothing can be sent from this page.",
   },
   "Invoices": {
-    kicker: "Operations / Document verification",
-    guide: "Review invoices already stored in the system and how they were checked. Uploading new invoices is not available in this browser.",
-  },
-  "Risk Intelligence": {
-    kicker: "Controls / Risk intelligence",
-    guide: "See risk scores and the reasons behind them. Scores are warning signals from a synthetic-data model, not guarantees that a payment is safe or fraudulent.",
+    kicker: "Finance / Invoices",
+    guide: "Review invoices already on record and what verification and risk checks found. Uploading invoices is not available here.",
   },
   "Treasury & Policies": {
-    kicker: "Controls / Treasury policy",
-    guide: "See the rules that control spending and why a payment was allowed, needed approval, or was blocked. Rules cannot be edited here.",
+    kicker: "Finance / Treasury",
+    guide: "See what your treasury rules allow, when extra approval is needed, and what is blocked. Policy rules cannot be edited in this console.",
   },
   "Approvals": {
-    kicker: "Controls / Approval requirements",
-    guide: "See who needs to approve a payment and how many approvals are already recorded. Approval and signing happen in existing secure services, never in this browser.",
+    kicker: "Security / Approvals",
+    guide: "See which payments need approval, who is allowed to approve, and how many approvals are recorded. Approving happens in existing secure workflows, never in this browser.",
   },
-  "AI Copilot": {
-    kicker: "Intelligence / Advisory Copilot",
-    guide: "Ask questions in everyday language. Copilot explains what the system knows, but it cannot approve, sign, execute, or broadcast payments.",
-  },
-  "Trust & Checkpoints": {
-    kicker: "Trust / Verification scope",
-    guide: "See what has been verified on this computer versus by an independent external service. Independent external verification is not configured yet.",
+  "Risk Intelligence": {
+    kicker: "Security / Risk",
+    guide: "Understand what risk checks found for an invoice. A risk score is a warning signal, not a probability of fraud.",
   },
   "Audit & Trust": {
-    kicker: "Trust / Audit & integrity",
-    guide: "Check that local records are intact and review what Copilot did. This proves local integrity only; it is not external proof.",
+    kicker: "Security / Audit & Trust",
+    guide: "Check that local records are intact and see what is—and is not—independently verified. Local checks are not external proof.",
+  },
+  "AI Copilot": {
+    kicker: "Intelligence / AI Copilot",
+    guide: "Ask questions in everyday language. Copilot explains records and rules, but it cannot approve, sign, send money or change policies.",
+  },
+  "Operations": {
+    kicker: "System / Operations",
+    guide: "Technical status and advanced tools for troubleshooting the local CIPHERUS environment.",
   },
   "Settings": {
-    kicker: "System / Configuration",
-    guide: "Connection, sign-in, and display preferences. Never enter wallet keys, seed phrases, or provider secrets on this page.",
+    kicker: "System / Settings",
+    guide: "Connection, sign-in and display preferences. Never enter wallet keys, seed phrases or provider passwords here.",
+  },
+  "Infrastructure": {
+    kicker: "System / Infrastructure diagnostics",
+    guide: "Developer view of wallet, RPC, network and infrastructure availability. This page is read-only.",
+  },
+  "Trust & Checkpoints": {
+    kicker: "System / Trust checkpoints",
+    guide: "Developer view separating local checkpoints from independent external verification. A local checkpoint is never external trust.",
   },
 };
 
@@ -173,7 +378,7 @@ export function pageHeader(title, subtitle, actions = [], { kicker = null } = {}
       h("h1", { class: "page-title", text: title }),
       subtitle ? h("p", { class: "page-subtitle", text: subtitle }) : null,
       meta.guide ? h("div", { class: "page-guide", role: "note" },
-        h("span", { class: "page-guide__badge" }, icon("info", { size: 14 }), h("span", { text: "In plain words" })),
+        h("span", { class: "page-guide__badge" }, icon("info", { size: 15 }), h("span", { text: "In plain words" })),
         h("span", { class: "page-guide__text", text: meta.guide }),
       ) : null,
     ),
@@ -181,12 +386,16 @@ export function pageHeader(title, subtitle, actions = [], { kicker = null } = {}
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Cards, metrics, buttons, notices, details                                   */
+/* -------------------------------------------------------------------------- */
+
 export function metricCard(label, value, iconName, { provenance = null, meta = null, foot = null, small = false, tone = "", className = "", iconTone = "" } = {}) {
   const textValue = value === null || value === undefined || value === "" ? "Not available" : String(value);
   return h("section", { class: `card metric-card ${tone ? `metric-card--${tone}` : ""} ${className}`.trim() },
     h("div", { class: "metric-card__top" },
       h("span", { class: "metric-card__label", text: label }),
-      h("span", { class: `metric-card__icon ${iconTone ? `metric-card__icon--${iconTone}` : ""}`.trim() }, icon(iconName, { size: 15 })),
+      iconName ? h("span", { class: `metric-card__icon ${iconTone ? `metric-card__icon--${iconTone}` : ""}`.trim() }, icon(iconName, { size: 18 })) : null,
     ),
     h("div", { class: `metric-card__value ${small || textValue.length > 19 ? "metric-card__value--small" : ""}`.trim(), text: textValue }),
     meta ? h("div", { class: "metric-card__meta" }, meta) : null,
@@ -194,11 +403,11 @@ export function metricCard(label, value, iconName, { provenance = null, meta = n
   );
 }
 
-export function progressBar(value, max, { label = "Utilization", tone = "accent" } = {}) {
+export function progressBar(value, max, { label = "Progress", tone = "accent" } = {}) {
   const valid = typeof value === "number" && typeof max === "number" && Number.isFinite(value) && Number.isFinite(max) && max > 0 && value >= 0;
   if (!valid) {
     return h("div", { class: "progress progress--unknown" },
-      h("div", { class: "progress__head" }, h("span", { class: "progress__label", text: label }), h("span", { class: "progress__value mono", text: "Not available" })),
+      h("div", { class: "progress__head" }, h("span", { class: "progress__label", text: label }), h("span", { class: "progress__value", text: "Not available" })),
     );
   }
   const clamped = Math.max(0, Math.min(max, value));
@@ -207,9 +416,9 @@ export function progressBar(value, max, { label = "Utilization", tone = "accent"
   return h("div", { class: `progress progress--${tone}` },
     h("div", { class: "progress__head" },
       h("span", { class: "progress__label", text: label }),
-      h("span", { class: "progress__value mono", text: pctLabel }),
+      h("span", { class: "progress__value", text: pctLabel }),
     ),
-    h("progress", { class: "progress__native", max: String(max), value: String(clamped), "aria-label": `${label}: ${pctLabel} of limit` }),
+    h("progress", { class: "progress__native", max: String(max), value: String(clamped), "aria-label": `${label}: ${pctLabel}` }),
   );
 }
 
@@ -232,12 +441,54 @@ export function button(label, { onClick, variant = "secondary", iconName = null,
   }, iconName ? icon(iconName, { size: 16 }) : null, h("span", { text: label }));
 }
 
-export function linkButton(label, href, { variant = "secondary", iconName = null, className = "" } = {}) {
-  return h("a", { class: `btn btn--${variant} ${className}`.trim(), href },
+export function linkButton(label, href, { variant = "secondary", iconName = null, className = "", title = null } = {}) {
+  return h("a", { class: `btn btn--${variant} ${className}`.trim(), href, title: title || undefined },
     iconName ? icon(iconName, { size: 16 }) : null, h("span", { text: label }));
 }
 
-export function loadingState(label = "Loading data…") {
+export function infoTip(text) {
+  const message = String(text ?? "");
+  return h("span", { class: "tip", tabindex: "0", role: "note", title: message, "data-tip": message, "aria-label": message }, icon("info", { size: 14 }));
+}
+
+export function notice(title, body, { tone = "info", iconName = "info" } = {}) {
+  return h("div", { class: `callout callout--${tone}` },
+    icon(iconName, { size: 18 }),
+    h("div", { class: "callout__body" },
+      title ? h("div", { class: "callout__title", text: title }) : null,
+      body instanceof Node ? body : h("div", { class: "callout__text", text: body }),
+    ),
+  );
+}
+
+export function detailsPanel(summary, content, { className = "", open = false, meta = null } = {}) {
+  return h("details", { class: `tech-details ${className}`.trim(), open: open || undefined },
+    h("summary", { class: "tech-details__summary" },
+      icon("chevron-right", { size: 15, class: "tech-details__chevron" }),
+      h("span", { class: "tech-details__label", text: summary }),
+      meta || null,
+    ),
+    h("div", { class: "tech-details__body" }, content),
+  );
+}
+
+export function factsList(rows, { className = "" } = {}) {
+  const items = (rows || []).filter(Boolean);
+  if (!items.length) return h("div", { class: "facts-list facts-list--empty subtle", text: "No details recorded." });
+  return h("dl", { class: `facts-list ${className}`.trim() }, ...items.map(({ label, value, hint, tip }) => {
+    const valueNode = value instanceof Node ? value : document.createTextNode(value === null || value === undefined || value === "" ? "—" : String(value));
+    return h("div", { class: "facts-list__row" },
+      h("dt", { class: "facts-list__label" }, h("span", { text: label }), tip ? infoTip(tip) : null),
+      h("dd", { class: "facts-list__value" }, valueNode, hint ? h("span", { class: "facts-list__hint", text: hint }) : null),
+    );
+  }));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Loading / empty / error / capability states                                 */
+/* -------------------------------------------------------------------------- */
+
+export function loadingState(label = "Loading…") {
   return h("div", { class: "state state--loading", role: "status", "aria-live": "polite" },
     h("div", { class: "spinner", "aria-hidden": "true" }),
     h("div", {},
@@ -250,7 +501,7 @@ export function loadingState(label = "Loading data…") {
 
 export function emptyState(title, message, { iconName = "info", action = null } = {}) {
   return h("div", { class: "state state--empty" },
-    h("div", { class: "state__icon" }, icon(iconName, { size: 22 })),
+    h("div", { class: "state__icon" }, icon(iconName, { size: 24 })),
     h("div", {},
       h("div", { class: "state__title", text: title }),
       message ? h("div", { class: "state__message", text: message }) : null,
@@ -263,19 +514,19 @@ export function errorState(error, onRetry = null) {
   const message = error && error.message ? error.message : "Request failed";
   const code = error && error.code ? error.code : "error";
   return h("div", { class: "state state--error", role: "alert" },
-    h("div", { class: "state__icon state__icon--danger" }, icon("alert-triangle", { size: 22 })),
+    h("div", { class: "state__icon state__icon--danger" }, icon("alert-triangle", { size: 24 })),
     h("div", { class: "state__grow" },
       h("div", { class: "state__title", text: "Unable to load backend data" }),
       h("div", { class: "state__message", text: message }),
       h("div", { class: "state__meta" }, badge(code, "danger")),
     ),
-    onRetry ? button("Retry", { onClick: onRetry, iconName: "refresh-cw", variant: "secondary" }) : null,
+    onRetry ? button("Try again", { onClick: onRetry, iconName: "refresh-cw", variant: "secondary" }) : null,
   );
 }
 
 export function unavailableState(title = "Not available", message = "This capability is not exposed by the current backend.", { reason = null } = {}) {
   return h("div", { class: "state state--unavailable" },
-    h("div", { class: "state__icon" }, icon("wifi-off", { size: 22 })),
+    h("div", { class: "state__icon" }, icon("wifi-off", { size: 24 })),
     h("div", {},
       h("div", { class: "state__title", text: title }),
       h("div", { class: "state__message", text: message }),
@@ -288,11 +539,15 @@ export function capabilityGate(envelope, label) {
   if (!envelope) return errorState({ code: "missing_response", message: "Backend returned no envelope." });
   if (envelope.available === false) {
     const reason = envelope.reason || "unavailable";
-    const message = envelope.data && envelope.data.note ? envelope.data.note : `Backend capability unavailable: ${reason}`;
+    const message = envelope.data && envelope.data.note ? envelope.data.note : `This information is not available right now (${reason}).`;
     return unavailableState(`${label} unavailable`, message, { reason });
   }
   return null;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Structured data display                                                     */
+/* -------------------------------------------------------------------------- */
 
 export function keyValueGrid(rows, { className = "" } = {}) {
   return h("dl", { class: `kv-grid ${className}`.trim() },
@@ -305,7 +560,7 @@ export function keyValueGrid(rows, { className = "" } = {}) {
 
 export function dataTable(columns, rows, { empty = null, rowKey = null, onRowClick = null, className = "" } = {}) {
   if (!rows || rows.length === 0) {
-    return empty || emptyState("No records", "The backend store is available but contains no matching records.", { iconName: "database" });
+    return empty || emptyState("No records", "There are no matching records to show right now.", { iconName: "database" });
   }
   const table = h("table", { class: `data-table ${className}`.trim() },
     h("thead", {}, h("tr", {}, columns.map((col) => h("th", { scope: "col", class: col.className || "", text: col.label })))),
@@ -327,10 +582,14 @@ export function dataTable(columns, rows, { empty = null, rowKey = null, onRowCli
 
 export function jsonDetails(summary, value) {
   return h("details", { class: "json-details" },
-    h("summary", {}, icon("terminal", { size: 14 }), h("span", { text: summary })),
+    h("summary", {}, icon("terminal", { size: 15 }), h("span", { text: summary })),
     h("pre", { class: "json-block", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }),
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* Drawer                                                                      */
+/* -------------------------------------------------------------------------- */
 
 let activeDrawer = null;
 
@@ -351,7 +610,7 @@ function activeDrawerKeyHandler(event) {
 export function openDrawer(title, content, { subtitle = null } = {}) {
   closeDrawer();
   const previousFocus = document.activeElement;
-  const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close details", onClick: closeDrawer }, icon("x", { size: 18 }));
+  const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close details", onClick: closeDrawer }, icon("x", { size: 19 }));
   const panel = h("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
     h("header", { class: "drawer__head" },
       h("div", {},
@@ -371,6 +630,10 @@ export function openDrawer(title, content, { subtitle = null } = {}) {
   panel.focus();
   return closeDrawer;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Forms and small primitives                                                  */
+/* -------------------------------------------------------------------------- */
 
 export function field(label, control, hint = null) {
   return h("label", { class: "field" },

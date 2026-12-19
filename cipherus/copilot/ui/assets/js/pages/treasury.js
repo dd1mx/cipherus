@@ -1,163 +1,277 @@
 import { icon } from "../icons.js";
 import {
-  h, clear, pageHeader, card, badge, statusBadge, provenanceBadge, formatAmount, formatTime, shortHash,
-  loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails, metricCard, progressBar,
+  h, clear, pageHeader, card, badge, formatZecShort, formatZecFromZats, formatZats, formatAmount, formatShortTime, formatTime, shortHash,
+  loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, keyValueGrid, kvList, jsonDetails, detailsPanel, factsList, notice, progressBar, provenanceBadge,
+  policyOutcomeLabel, policyOutcomeBadge, plainPolicyReasonText,
 } from "../ui.js";
 
-function outcomeTone(outcome) {
-  if (outcome === "ALLOW") return "success";
-  if (outcome === "BLOCK") return "danger";
-  if (outcome === "REQUIRE_APPROVAL") return "warn";
-  return "muted";
+function limitText(zats) {
+  if (typeof zats !== "number" || !Number.isFinite(zats)) return "Not configured";
+  return formatZecShort(zats);
 }
 
-function limitCard(label, value, sub) {
-  return metricCard(label, value ?? "Not configured", "scale", { small: true, meta: sub, foot: badge("POLICY LIMIT", "muted") });
+function limitHint(zats) {
+  if (typeof zats !== "number" || !Number.isFinite(zats)) return null;
+  return formatZats(zats);
+}
+
+function plainDecisionReason(decision) {
+  const reasons = plainPolicyReasonText(decision.reason_codes || []);
+  if (reasons) return reasons.replace(/^./, (ch) => ch.toUpperCase()) + ".";
+  if (decision.explanation) {
+    const text = String(decision.explanation);
+    const afterDash = text.includes(" — ") ? text.split(" — ").slice(1).join(" — ") : text;
+    return afterDash.replace(/^[A-Z_]+:\s*/, "").replace(/^./, (ch) => ch.toUpperCase());
+  }
+  return "Recorded by treasury policy.";
+}
+
+function approvalTierLine([threshold, count]) {
+  const n = Number(count) || 1;
+  const t = Number(threshold) || 0;
+  if (t <= 0) return `Any payment amount: ${n} approval${n === 1 ? "" : "s"}`;
+  return `${limitText(t)} or more: ${n} approval${n === 1 ? "" : "s"}`;
+}
+
+function renderDecisionDrawer(decision) {
+  const reasons = plainDecisionReason(decision);
+  const spending = decision.spending || null;
+  const facts = [
+    { label: "Outcome", value: policyOutcomeBadge(decision.decision) },
+    { label: "Why", value: reasons },
+    { label: "Payment / invoice", value: decision.intent_invoice_id || (decision.intent_id ? `Payment ${shortHash(decision.intent_id, 8, 4)}` : "Not linked") },
+    { label: "Required approvals", value: decision.required_approvals !== undefined && decision.required_approvals !== null ? String(decision.required_approvals) : "Not specified" },
+    { label: "Specific roles required", value: (decision.required_roles || []).length ? (decision.required_roles || []).join(", ") : "No specific role required" },
+    { label: "Roles allowed to approve", value: (decision.allowed_roles || []).join(", ") || "Not recorded" },
+    { label: "Evaluated", value: formatShortTime(decision.evaluated_at) },
+  ];
+  if (spending && typeof spending.amount_zatoshis === "number") {
+    facts.splice(3, 0, { label: "Payment amount", value: formatZecFromZats(spending.amount_zatoshis) });
+  }
+  return h("div", { class: "stack" },
+    h("div", { class: "callout callout--info" }, icon("lock", { size: 17 }), h("div", {}, h("div", { class: "callout__title", text: "Read-only decision" }), "This decision is deterministic and immutable. No override or edit action exists in this interface.")),
+    h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Decision summary" }),
+      factsList(facts),
+    ),
+    spending ? h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Spending snapshot at evaluation time" }),
+      factsList([
+        { label: "Daily spend", value: `${formatZecFromZats(spending.daily_spent_zatoshis)} of ${formatZecFromZats(spending.daily_limit_zatoshis)}`, hint: typeof spending.daily_remaining_zatoshis === "number" ? `Remaining today: ${formatZecFromZats(spending.daily_remaining_zatoshis)}` : null },
+        { label: "Monthly spend", value: `${formatZecFromZats(spending.monthly_spent_zatoshis)} of ${formatZecFromZats(spending.monthly_limit_zatoshis)}`, hint: typeof spending.monthly_remaining_zatoshis === "number" ? `Remaining this month: ${formatZecFromZats(spending.monthly_remaining_zatoshis)}` : null },
+        { label: "Recipient spend", value: `${formatZecFromZats(spending.recipient_spent_zatoshis)} of ${formatZecFromZats(spending.recipient_limit_zatoshis)}`, hint: typeof spending.recipient_remaining_zatoshis === "number" ? `Remaining for this recipient: ${formatZecFromZats(spending.recipient_remaining_zatoshis)}` : null },
+      ]),
+    ) : null,
+    detailsPanel("Technical details", h("div", { class: "stack" },
+      keyValueGrid([
+        ["Decision ID", h("span", { class: "mono break", text: decision.decision_id || "—" })],
+        ["Decision hash", h("span", { class: "mono break", text: decision.decision_hash || "—" })],
+        ["Intent ID", h("span", { class: "mono break", text: decision.intent_id || "—" })],
+        ["Invoice ID", decision.intent_invoice_id || "—"],
+        ["Raw outcome", h("span", { class: "mono", text: decision.decision || "—" })],
+        ["Policy", `${decision.policy_id || "—"} v${decision.policy_version ?? "?"}`],
+        ["Policy hash", h("span", { class: "mono break", text: decision.policy_hash || "—" })],
+        ["Reason codes", (decision.reason_codes || []).join(", ") || "None recorded"],
+        ["Evaluated", formatTime(decision.evaluated_at)],
+      ]),
+      spending ? jsonDetails("Raw spending snapshot", spending) : null,
+      jsonDetails("Raw decision record", decision),
+    )),
+  );
 }
 
 function openDecision(ctx, decision) {
-  openDrawer("Policy decision detail", h("div", { class: "stack" },
-    h("div", { class: "row row--between" },
-      h("div", { class: "row row--tight" }, badge(decision.decision || "UNKNOWN", outcomeTone(decision.decision)), badge(`required ${decision.required_approvals ?? "—"}`, "muted"), provenanceBadge("live")),
-    ),
-    keyValueGrid([
-      ["Decision ID", h("span", { class: "mono break", text: decision.decision_id || "—" })],
-      ["Decision hash", h("span", { class: "mono break", text: decision.decision_hash || "—" })],
-      ["Intent ID", h("span", { class: "mono break", text: decision.intent_id || "—" })],
-      ["Invoice ID", decision.intent_invoice_id || "—"],
-      ["Policy", `${decision.policy_id || "—"} v${decision.policy_version ?? "?"}`],
-      ["Policy hash", h("span", { class: "mono break", text: decision.policy_hash || "—" })],
-      ["Required approvals", String(decision.required_approvals ?? "—")],
-      ["Required roles", (decision.required_roles || []).join(", ") || "—"],
-      ["Allowed roles", (decision.allowed_roles || []).join(", ") || "—"],
-      ["Evaluated", formatTime(decision.evaluated_at)],
-    ]),
-    h("div", { class: "response-block response-block--decision" },
-      h("div", { class: "response-block__head" }, icon("scale", { size: 14 }), "Deterministic explanation"),
-      h("div", { class: "response-block__body" }, h("div", { class: "stack" },
-        h("p", { text: decision.explanation || "No explanation supplied." }),
-        (decision.reason_codes || []).length ? h("div", { class: "chips" }, decision.reason_codes.map((code) => badge(code, "muted"))) : null,
-        decision.spending ? jsonDetails("Spending snapshot at evaluation", decision.spending) : null,
-      )),
-    ),
-    h("div", { class: "callout callout--info" }, icon("lock", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Read-only" }), "This decision is deterministic and immutable. No override or edit action exists in the frontend.")),
-    jsonDetails("Raw decision view", decision),
-  ), { subtitle: decision.decision_id ? shortHash(decision.decision_id, 16, 6) : "" });
+  openDrawer("Policy decision details", renderDecisionDrawer(decision), { subtitle: decision.intent_invoice_id ? `Payment ${decision.intent_invoice_id}` : "Recorded policy decision" });
 }
 
 function renderTreasury(container, ctx, payload) {
   const data = payload.data || {};
   const policy = data.active_policy || {};
-  const doc = policy.policy_document || {};
   const decisions = data.decisions || [];
   const reservations = data.reservations || [];
+  const counts = data.decision_counts || {};
+  const orderedDecisions = [...decisions].sort((a, b) => (Number(b.evaluated_at) || 0) - (Number(a.evaluated_at) || 0));
+  const latestSpendingDecision = orderedDecisions.find((d) => d.spending && typeof d.spending === "object") || null;
+  const latestSpending = latestSpendingDecision ? latestSpendingDecision.spending : null;
 
-  const activeCard = card("Active treasury policy", `${policy.policy_id || "policy"} · version ${policy.version ?? "?"}`, h("div", { class: "stack" },
-    h("div", { class: "row row--between" },
-      h("div", { class: "row row--tight" }, badge(policy.policy_id || "policy", "accent"), badge(`v${policy.version ?? "?"}`, "muted"), badge("IMMUTABLE VERSION", "muted")),
-      h("span", { class: "mono subtle break", text: policy.policy_hash || "—" }),
-    ),
-    keyValueGrid([
-      ["Allowed networks", (policy.allowed_networks || []).join(", ") || "—"],
-      ["Allowed assets", (policy.allowed_assets || []).join(", ") || "—"],
-      ["Transparent recipients", policy.allow_transparent_recipients ? "Allowed" : "Blocked"],
-      ["Approval roles", (policy.allowed_approval_roles || []).join(", ") || "—"],
-      ["Required approval roles", (policy.required_approval_roles || []).join(", ") || "None specified"],
-      ["Approval tiers", (policy.approval_tiers || []).map(([threshold, count]) => `${threshold}+ zats → ${count} approval(s)`).join(" · ") || "—"],
-      ["Trusted recipient count", String(policy.trusted_recipient_count ?? (policy.trusted_recipients || []).length)],
-      ["Duplicate invoice", policy.block_duplicate_invoice ? "Blocked" : "Allowed by policy setting"],
-      ["Effective from", policy.effective_from || "Not specified"],
-      ["Expires at", policy.expires_at || "Not specified"],
-    ]),
-    h("div", { class: "response-block" },
-      h("div", { class: "response-block__head" }, icon("file-check-2", { size: 14 }), "Recipient allowlist / trusted recipients"),
-      h("div", { class: "response-block__body" }, (policy.trusted_recipients || []).length
-        ? h("div", { class: "chips" }, policy.trusted_recipients.map((entry) => h("span", { class: "chip mono", text: typeof entry === "string" ? entry : JSON.stringify(entry) })))
-        : h("span", { class: "subtle", text: "No trusted recipient allowlist entries are stored in the active policy." })),
-    ),
-    jsonDetails("Policy document (non-secret)", doc),
-  ), { actions: [provenanceBadge("live")] });
+  const allowRules = [];
+  if ((policy.allowed_networks || []).length) allowRules.push(`Uses an allowed network: ${(policy.allowed_networks || []).join(", ")}.`);
+  if ((policy.allowed_assets || []).length) allowRules.push(`Uses an allowed asset: ${(policy.allowed_assets || []).join(", ")}.`);
+  if (typeof policy.max_amount_zatoshis === "number") allowRules.push(`Stays at or below the maximum of ${limitText(policy.max_amount_zatoshis)} per payment.`);
+  if (typeof policy.min_amount_zatoshis === "number" && policy.min_amount_zatoshis > 0) allowRules.push(`Is at least the minimum payment size of ${limitText(policy.min_amount_zatoshis)}.`);
+  if (typeof policy.daily_limit_zatoshis === "number" || typeof policy.monthly_limit_zatoshis === "number") allowRules.push("Stays within the daily and monthly spending limits.");
+  if (policy.allow_transparent_recipients === false) allowRules.push("Uses a shielded recipient — transparent recipients are blocked by this policy.");
+  if (policy.block_duplicate_invoice) allowRules.push("Does not reuse an invoice reference that was already paid.");
+  if (!allowRules.length) allowRules.push("Follows the active treasury policy (no extra restrictions are recorded).");
 
-  const limitsGrid = h("div", { class: "grid grid--4 section-gap" },
-    limitCard("Minimum amount", `${policy.min_amount_zatoshis ?? "—"} zats`, policy.min_amount_zatoshis !== null ? formatAmount(policy.min_amount_zatoshis) : "Not configured"),
-    limitCard("Maximum amount", `${policy.max_amount_zatoshis ?? "—"} zats`, policy.max_amount_zatoshis !== null ? formatAmount(policy.max_amount_zatoshis) : "Not configured"),
-    limitCard("Daily limit", `${policy.daily_limit_zatoshis ?? "—"} zats`, policy.daily_limit_zatoshis !== null ? formatAmount(policy.daily_limit_zatoshis) : "Not configured"),
-    limitCard("Monthly limit", `${policy.monthly_limit_zatoshis ?? "—"} zats`, policy.monthly_limit_zatoshis !== null ? formatAmount(policy.monthly_limit_zatoshis) : "Not configured"),
+  const approvalRules = [];
+  const tiers = (policy.approval_tiers || []).map(approvalTierLine);
+  if (tiers.length) approvalRules.push(...tiers.map((line) => `${line}.`));
+  if (Number(policy.new_recipient_extra_approvals) > 0) approvalRules.push(`A new recipient adds ${policy.new_recipient_extra_approvals} extra approval${Number(policy.new_recipient_extra_approvals) === 1 ? "" : "s"}.`);
+  if (Number(policy.returning_untrusted_extra_approvals) > 0) approvalRules.push(`A returning recipient who is not yet trusted adds ${policy.returning_untrusted_extra_approvals} extra approval${Number(policy.returning_untrusted_extra_approvals) === 1 ? "" : "s"}.`);
+  if (Number(policy.trusted_recipient_approval_reduction) > 0) approvalRules.push(`A trusted recipient reduces the approval requirement by ${policy.trusted_recipient_approval_reduction}.`);
+  if ((policy.required_approval_roles || []).length) approvalRules.push(`Specific roles required: ${(policy.required_approval_roles || []).join(", ")}.`);
+  else if ((policy.allowed_approval_roles || []).length) approvalRules.push(`Approvals can come from: ${(policy.allowed_approval_roles || []).join(", ")}.`);
+  if (!approvalRules.length) approvalRules.push("No approval tiers are configured. Some payments may still need approval under the active rules.");
+
+  const blockRules = [];
+  if (typeof policy.max_amount_zatoshis === "number") blockRules.push(`The amount is above the maximum of ${limitText(policy.max_amount_zatoshis)} per payment.`);
+  if (typeof policy.min_amount_zatoshis === "number" && policy.min_amount_zatoshis > 0) blockRules.push(`The amount is below the minimum of ${limitText(policy.min_amount_zatoshis)}.`);
+  if (typeof policy.daily_limit_zatoshis === "number") blockRules.push(`The payment would exceed the daily limit of ${limitText(policy.daily_limit_zatoshis)}.`);
+  if (typeof policy.monthly_limit_zatoshis === "number") blockRules.push(`The payment would exceed the monthly limit of ${limitText(policy.monthly_limit_zatoshis)}.`);
+  if ((policy.allowed_networks || []).length) blockRules.push("The payment uses a network that is not allowed.");
+  if ((policy.allowed_assets || []).length) blockRules.push("The payment uses an asset that is not allowed.");
+  if (policy.allow_transparent_recipients === false) blockRules.push("The recipient is transparent — transparent recipients are not allowed.");
+  if (policy.block_duplicate_invoice) blockRules.push("The invoice reference has already been used.");
+  blockRules.push("A blocked payment cannot proceed under this policy and cannot be overridden in this console.");
+
+  const pillars = h("div", { class: "policy-columns" },
+    h("section", { class: "decision-pillar decision-pillar--success" },
+      h("div", { class: "decision-pillar__head" },
+        h("h3", { class: "decision-pillar__title" }, "ALLOW", h("span", { text: "Payment follows treasury rules." })),
+        h("span", { class: "decision-pillar__count" }, String(counts.ALLOW ?? 0), h("small", { text: "recorded decisions" })),
+      ),
+      h("p", { class: "decision-pillar__desc", text: "These payments may proceed without extra approval." }),
+      h("ul", { class: "decision-pillar__list" }, allowRules.map((line) => h("li", { text: line }))),
+    ),
+    h("section", { class: "decision-pillar decision-pillar--warn" },
+      h("div", { class: "decision-pillar__head" },
+        h("h3", { class: "decision-pillar__title" }, "REQUIRES APPROVAL", h("span", { text: "Additional authorization is required." })),
+        h("span", { class: "decision-pillar__count" }, String(counts.REQUIRE_APPROVAL ?? 0), h("small", { text: "recorded decisions" })),
+      ),
+      h("p", { class: "decision-pillar__desc", text: "The payment can proceed only after the required roles approve it through existing secure workflows." }),
+      h("ul", { class: "decision-pillar__list" }, approvalRules.map((line) => h("li", { text: line }))),
+    ),
+    h("section", { class: "decision-pillar decision-pillar--danger" },
+      h("div", { class: "decision-pillar__head" },
+        h("h3", { class: "decision-pillar__title" }, "BLOCKED", h("span", { text: "Payment violates a treasury rule." })),
+        h("span", { class: "decision-pillar__count" }, String(counts.BLOCK ?? 0), h("small", { text: "recorded decisions" })),
+      ),
+      h("p", { class: "decision-pillar__desc", text: "A payment is blocked when it breaks any of these rules:" }),
+      h("ul", { class: "decision-pillar__list" }, blockRules.map((line) => h("li", { text: line }))),
+    ),
   );
 
+  const limits = h("div", { class: "policy-limits" },
+    [
+      ["Maximum per payment", policy.max_amount_zatoshis],
+      ["Daily spending limit", policy.daily_limit_zatoshis],
+      ["Monthly spending limit", policy.monthly_limit_zatoshis],
+      ["Minimum per payment", policy.min_amount_zatoshis],
+    ].map(([label, value]) => h("div", { class: "policy-limit" },
+      h("div", { class: "policy-limit__label", text: label }),
+      h("div", { class: "policy-limit__value", text: limitText(value) }),
+      h("div", { class: "policy-limit__hint", text: limitHint(value) || "Not configured" }),
+    )),
+  );
+
+  const utilizationBody = latestSpending
+    ? h("div", { class: "stack" },
+        h("div", { class: "util-grid" },
+          progressBar(latestSpending.daily_spent_zatoshis, latestSpending.daily_limit_zatoshis, { label: "Daily budget used", tone: "success" }),
+          progressBar(latestSpending.monthly_spent_zatoshis, latestSpending.monthly_limit_zatoshis, { label: "Monthly budget used", tone: "success" }),
+          progressBar(latestSpending.recipient_spent_zatoshis, latestSpending.recipient_limit_zatoshis, { label: "Recipient budget used", tone: "success" }),
+        ),
+        factsList([
+          { label: "Daily budget", value: `${formatZecFromZats(latestSpending.daily_spent_zatoshis)} spent of ${formatZecFromZats(latestSpending.daily_limit_zatoshis)}`, hint: typeof latestSpending.daily_remaining_zatoshis === "number" ? `Remaining today: ${formatZecFromZats(latestSpending.daily_remaining_zatoshis)}` : null, tip: "Daily spending limit and how much of it was used at the latest recorded policy check." },
+          { label: "Monthly budget", value: `${formatZecFromZats(latestSpending.monthly_spent_zatoshis)} spent of ${formatZecFromZats(latestSpending.monthly_limit_zatoshis)}`, hint: typeof latestSpending.monthly_remaining_zatoshis === "number" ? `Remaining this month: ${formatZecFromZats(latestSpending.monthly_remaining_zatoshis)}` : null, tip: "Monthly spending limit and how much of it was used at the latest recorded policy check." },
+          { label: "Recipient budget", value: `${formatZecFromZats(latestSpending.recipient_spent_zatoshis)} spent of ${formatZecFromZats(latestSpending.recipient_limit_zatoshis)}`, hint: typeof latestSpending.recipient_remaining_zatoshis === "number" ? `Remaining for this recipient: ${formatZecFromZats(latestSpending.recipient_remaining_zatoshis)}` : null, tip: "Spending limit for this recipient over the configured period." },
+        ]),
+        h("p", { class: "subtle", text: `Based on the latest recorded policy check (${formatShortTime(latestSpendingDecision.evaluated_at)}). This is an evaluation-time snapshot, not a live forecast.` }),
+      )
+    : emptyState("No budget snapshot yet", "Budget use will appear after the first policy check is recorded. No utilization percentage is estimated.", { iconName: "scale" });
+
   const decisionsTable = dataTable([
-    { label: "Decision", render: (d) => h("div", {}, badge(d.decision || "UNKNOWN", outcomeTone(d.decision)), h("div", { class: "cell-sub mono", text: shortHash(d.decision_id, 14, 5) })) },
-    { label: "Intent / invoice", render: (d) => h("div", {}, h("div", { class: "mono", text: shortHash(d.intent_id, 12, 5) }), h("div", { class: "cell-sub", text: d.intent_invoice_id || "no invoice id" })) },
-    { label: "Approvals", render: (d) => h("div", {}, h("div", { class: "mono", text: `required ${d.required_approvals ?? "—"}` }), h("div", { class: "cell-sub", text: `roles: ${(d.required_roles || []).join(", ") || "—"}` })) },
-    { label: "Policy", render: (d) => h("span", { class: "mono", text: `${d.policy_id || "—"} v${d.policy_version ?? "?"}` }) },
-    { label: "Reason codes", render: (d) => (d.reason_codes || []).length ? h("div", { class: "chips" }, (d.reason_codes || []).slice(0, 3).map((c) => badge(c, "muted"))) : h("span", { class: "subtle", text: "None" }) },
-    { label: "Evaluated", render: (d) => h("span", { class: "subtle nowrap", text: formatTime(d.evaluated_at) }) },
-    { label: "", render: () => h("span", { class: "muted" }, icon("chevron-right", { size: 16 })) },
+    { label: "Date", render: (d) => h("span", { class: "subtle nowrap", text: formatShortTime(d.evaluated_at) }) },
+    { label: "Payment / invoice", render: (d) => h("div", {}, h("div", { class: "cell-main", text: d.intent_invoice_id || `Payment ${shortHash(d.intent_id, 8, 4)}` }), d.spending && typeof d.spending.amount_zatoshis === "number" ? h("div", { class: "cell-sub", text: formatZecFromZats(d.spending.amount_zatoshis) }) : null) },
+    { label: "Outcome", render: (d) => policyOutcomeBadge(d.decision) },
+    { label: "Why", render: (d) => h("span", { class: "cell-reason", text: plainDecisionReason(d) }) },
+    { label: "Approvals needed", render: (d) => h("span", { text: d.required_approvals !== undefined && d.required_approvals !== null ? String(d.required_approvals) : "—" }) },
+    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 15 })) },
   ], decisions, {
-    empty: emptyState("No policy decisions", "The policy store is available but no decisions have been recorded.", { iconName: "scale" }),
+    empty: emptyState("No policy decisions yet", "Policy decisions will appear here once a payment has been checked against the treasury rules.", { iconName: "scale" }),
     onRowClick: (decision) => openDecision(ctx, decision),
   });
+
+  const versionsTable = dataTable([
+    { label: "Version", render: (p) => badge(`v${p.version ?? "?"}`, "muted") },
+    { label: "Policy hash", render: (p) => h("span", { class: "mono", text: shortHash(p.policy_hash, 16, 8) }) },
+    { label: "Effective", render: (p) => h("span", { class: "subtle", text: p.effective_from || "—" }) },
+    { label: "Expires", render: (p) => h("span", { class: "subtle", text: p.expires_at || "—" }) },
+  ], data.policy_versions || [], { empty: emptyState("No policy versions", "No policy version rows are available.", { iconName: "layers" }) });
 
   const reservationsTable = dataTable([
     { label: "Decision", render: (r) => h("span", { class: "mono", text: shortHash(r.decision_id, 14, 5) }) },
     { label: "Intent / invoice", render: (r) => h("div", {}, h("div", { class: "mono", text: shortHash(r.intent_id, 12, 5) }), h("div", { class: "cell-sub", text: r.invoice_id || "no invoice id" })) },
-    { label: "Amount", render: (r) => h("span", { class: "mono", text: formatAmount(r.amount_zatoshis) }) },
+    { label: "Amount", render: (r) => h("span", { text: formatZecFromZats(r.amount_zatoshis) }) },
     { label: "Status", render: (r) => badge(r.status || "UNKNOWN", r.status === "committed" ? "success" : r.status === "released" ? "muted" : "warn") },
     { label: "Recipient", render: (r) => h("span", { class: "mono", title: r.recipient_address || "", text: shortHash(r.recipient_address, 12, 6) }) },
-    { label: "Created / expires", render: (r) => h("div", {}, h("div", { class: "subtle nowrap", text: formatTime(r.created_at) }), h("div", { class: "cell-sub nowrap", text: `expires ${formatTime(r.expires_at)}` })) },
+    { label: "Created / expires", render: (r) => h("div", {}, h("div", { class: "subtle nowrap", text: formatShortTime(r.created_at) }), h("div", { class: "cell-sub nowrap", text: `expires ${formatShortTime(r.expires_at)}` })) },
   ], reservations, { empty: emptyState("No budget reservations", "No budget reservations are recorded in the policy store.", { iconName: "database" }) });
 
-  const orderedDecisions = [...decisions].sort((a, b) => (Number(b.evaluated_at) || 0) - (Number(a.evaluated_at) || 0));
-  const latestSpending = orderedDecisions.length ? orderedDecisions[0].spending || null : null;
-  const utilizationCard = card("Budget utilization", "From the latest recorded PolicyEngine spending snapshot at evaluation time — not a live forecast", latestSpending
-    ? h("div", { class: "stack" },
-        progressBar(latestSpending.daily_spent_zatoshis, latestSpending.daily_limit_zatoshis, { label: `Daily spend · ${formatAmount(latestSpending.daily_spent_zatoshis)} of ${formatAmount(latestSpending.daily_limit_zatoshis)}` }),
-        progressBar(latestSpending.monthly_spent_zatoshis, latestSpending.monthly_limit_zatoshis, { label: `Monthly spend · ${formatAmount(latestSpending.monthly_spent_zatoshis)} of ${formatAmount(latestSpending.monthly_limit_zatoshis)}` }),
-        progressBar(latestSpending.recipient_spent_zatoshis, latestSpending.recipient_limit_zatoshis, { label: `Recipient spend · ${formatAmount(latestSpending.recipient_spent_zatoshis)} of ${formatAmount(latestSpending.recipient_limit_zatoshis)}` }),
-        h("div", { class: "table-footnote subtle", text: `Snapshot taken at decision ${shortHash(orderedDecisions[0].decision_id, 14, 5)} · ${formatTime(orderedDecisions[0].evaluated_at)}. Projected amount for that decision: ${formatAmount(latestSpending.projected_daily_zatoshis ?? latestSpending.amount_zatoshis)}.` }),
-      )
-    : emptyState("Budget utilization not available", "No policy decision contains a spending snapshot; no utilization percentage is fabricated.", { iconName: "scale" }), { actions: [provenanceBadge(latestSpending ? "live" : "unavailable")] });
-
-  const outcomeCounts = data.decision_counts || {};
-  const decisionPillars = h("div", { class: "decision-pillars" },
-    [
-      ["ALLOW", "success", "Policy permits proceeding without additional approvals"],
-      ["REQUIRE_APPROVAL", "warn", "Authorized only after required signed approvals"],
-      ["BLOCK", "danger", "Deterministically refused; cannot be approved or executed"],
-    ].map(([outcome, tone, description]) => h("div", { class: `decision-pillar decision-pillar--${tone}` },
-      h("div", { class: "decision-pillar__head" }, badge(outcome, tone), h("span", { class: "decision-pillar__count mono", text: String(outcomeCounts[outcome] ?? 0) })),
-      h("div", { class: "decision-pillar__desc", text: description }),
-    )),
+  const policyDocument = policy.policy_document || {};
+  const tech = h("div", { class: "stack" },
+    h("section", { class: "drawer-section" },
+      h("h4", { class: "drawer-section__title", text: "Policy identity and raw settings" }),
+      keyValueGrid([
+        ["Policy ID", h("span", { class: "mono break", text: policy.policy_id || "—" })],
+        ["Version", `v${policy.version ?? "—"}`],
+        ["Policy hash", h("span", { class: "mono break", text: policy.policy_hash || "—" })],
+        ["Allowed networks", (policy.allowed_networks || []).join(", ") || "—"],
+        ["Allowed assets", (policy.allowed_assets || []).join(", ") || "—"],
+        ["Allowed approval roles", (policy.allowed_approval_roles || []).join(", ") || "—"],
+        ["Required approval roles", (policy.required_approval_roles || []).join(", ") || "None specified"],
+        ["Approval tiers (raw)", (policy.approval_tiers || []).map(([threshold, count]) => `${threshold}+ zats → ${count} approval(s)`).join(" · ") || "—"],
+        ["Transparent recipients", policy.allow_transparent_recipients ? "Allowed" : "Blocked"],
+        ["Duplicate invoice", policy.block_duplicate_invoice ? "Blocked" : "Allowed by policy setting"],
+        ["Trusted recipient count", String(policy.trusted_recipient_count ?? (policy.trusted_recipients || []).length ?? 0)],
+        ["New recipient extra approvals", String(policy.new_recipient_extra_approvals ?? "—")],
+        ["Returning untrusted extra approvals", String(policy.returning_untrusted_extra_approvals ?? "—")],
+        ["Trusted recipient approval reduction", String(policy.trusted_recipient_approval_reduction ?? "—")],
+        ["Recipient limit", typeof policy.recipient_limit_zatoshis === "number" ? `${formatAmount(policy.recipient_limit_zatoshis)} per ${policy.recipient_limit_period || "period"}` : "Not configured"],
+        ["Effective from", policy.effective_from || "Not specified"],
+        ["Expires at", policy.expires_at || "Not specified"],
+      ]),
+    ),
+    h("section", { class: "drawer-section" },
+      h("h4", { class: "drawer-section__title", text: "Trusted recipients / allowlist" }),
+      (policy.trusted_recipients || []).length
+        ? h("div", { class: "chips" }, policy.trusted_recipients.map((entry) => h("span", { class: "chip mono", text: typeof entry === "string" ? entry : JSON.stringify(entry) })))
+        : h("span", { class: "subtle", text: "No trusted recipient allowlist entries are stored in the active policy." }),
+    ),
+    h("section", { class: "drawer-section" },
+      h("h4", { class: "drawer-section__title", text: "Policy versions" }),
+      versionsTable,
+    ),
+    h("section", { class: "drawer-section" },
+      h("h4", { class: "drawer-section__title", text: "Budget reservations" }),
+      reservationsTable,
+    ),
+    jsonDetails("Policy document (non-secret)", policyDocument),
+    jsonDetails("Raw treasury payload", { active_policy: policy, integrity: data.integrity, policy_modification: data.policy_modification }),
   );
 
   clear(container);
   container.append(
-    pageHeader("Treasury & Policies", "Deterministic policy versions, spending limits, budget reservations and ALLOW / REQUIRE_APPROVAL / BLOCK decisions.", [
-      linkButton("Explain via Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
+    pageHeader("Treasury & Policies", "See what your treasury rules allow, when extra approval is needed, and what is blocked. This page is read-only.", [
+      linkButton("Ask Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
     ]),
-    h("div", { class: "callout callout--warn" },
-      icon("lock", { size: 17 }),
-      h("div", {}, h("div", { class: "callout__title", text: "Policy modification is not available in the frontend" }), "No authorized, audited policy-edit HTTP workflow exists. This interface is read-only; no frontend policy editor is implemented."),
+    notice(
+      "Policy modification is not available in the frontend",
+      "This interface only explains the active rules. There is no policy editor or change action in this console; policy changes must go through existing authorized backend workflows.",
+      { tone: "info", iconName: "lock" },
     ),
-    h("div", { class: "section-gap" }),
-    activeCard,
-    limitsGrid,
-    h("div", { class: "section-gap" }, utilizationCard),
-    h("div", { class: "grid grid--2 section-gap" },
-      card("Policy versions", `${(data.policy_versions || []).length} version(s)`, dataTable([
-        { label: "Version", render: (p) => badge(`v${p.version ?? "?"}`, "muted") },
-        { label: "Policy hash", render: (p) => h("span", { class: "mono", text: shortHash(p.policy_hash, 16, 8) }) },
-        { label: "Effective", render: (p) => h("span", { class: "subtle", text: p.effective_from || "—" }) },
-        { label: "Expires", render: (p) => h("span", { class: "subtle", text: p.expires_at || "—" }) },
-      ], data.policy_versions || [], { empty: emptyState("No policy versions", "No policy version rows are available.", { iconName: "layers" }) }), { actions: [provenanceBadge("live")], className: "card--table" }),
-      card("Decision summary", "Distinct deterministic policy outcomes recorded in store", h("div", { class: "stack" },
-        decisionPillars,
-        h("div", { class: "row row--tight table-footnote" }, h("span", { class: "subtle", text: "Store integrity:" }), badge(data.integrity?.status || "UNKNOWN", data.integrity?.status === "VERIFIED" ? "success" : "warn"), h("span", { class: "subtle", text: `${data.integrity?.records_checked ?? 0} record(s) checked` })),
-      ), { actions: [provenanceBadge("live")] }),
+    h("div", { class: "section-gap" }, card("Active treasury policy", "Three plain-language outcomes, the spending limits behind them, and the decisions recorded so far", h("div", { class: "stack" },
+      pillars,
+      h("div", { class: "section-gap" }, limits),
+    ), { actions: [provenanceBadge("live")] })),
+    h("div", { class: "section-gap" },
+      card("Budget utilization", "From the latest recorded policy check — an evaluation-time snapshot, not a live forecast", utilizationBody, { actions: [provenanceBadge(latestSpending ? "live" : "unavailable")] }),
     ),
-    h("div", { class: "section-gap" }, card("Policy decisions", `${decisions.length} decision(s) shown`, decisionsTable, { actions: [provenanceBadge("live")], className: "card--table" })),
-    h("div", { class: "section-gap" }, card("Budget reservations", `${reservations.length} reservation(s)`, reservationsTable, { actions: [provenanceBadge("live")], className: "card--table" })),
+    h("div", { class: "section-gap" },
+      card("Recent policy decisions", decisions.length ? `${decisions.length} recorded decision(s) — open a row to see why` : "No decisions recorded yet", decisionsTable, { className: "card--table", actions: [provenanceBadge("live")] }),
+    ),
+    detailsPanel("Technical details — policy identity, hashes, versions and reservations", tech, { className: "section-gap" }),
   );
 }
 

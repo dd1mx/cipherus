@@ -95,7 +95,8 @@ def test_all_major_pages_render_real_backend_data_without_js_errors(ui_env):
                 assert "not probabilities" in text.lower() and "synthetic" in text.lower()
             if route == "treasury":
                 assert "Policy modification is not available in the frontend" in text
-                assert "07433633bfaa" in text
+                session.evaluate("[...document.querySelectorAll('#page .tech-details')].forEach(d => { d.open = true; }); true")
+                assert "07433633bfaa" in session.text("#page")
             if route == "approvals":
                 assert "No approval or signing authority in the browser" in text
             if route == "copilot":

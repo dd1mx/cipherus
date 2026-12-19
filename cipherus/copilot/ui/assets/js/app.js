@@ -36,16 +36,19 @@ const NAV_ITEMS = [
 ];
 const SIDEBAR_ITEMS = NAV_ITEMS.filter((item) => !item.hidden);
 const NAV_GROUPS = [
-  { label: "Main", paths: ["/overview", "/payments", "/invoices"] },
-  { label: "Manage", paths: ["/treasury", "/approvals", "/copilot"] },
-  { label: "System", paths: ["/audit", "/settings"] },
+  { label: "Home", paths: ["/overview"] },
+  { label: "Finance", paths: ["/payments", "/invoices", "/treasury"] },
+  { label: "Security", paths: ["/approvals", "/risk", "/audit"] },
+  { label: "Intelligence", paths: ["/copilot"] },
+  { label: "System", paths: ["/operations", "/settings"] },
 ];
-const ADVANCED_NAV_PATHS = ["/operations", "/infrastructure", "/trust", "/risk"];
+const ADVANCED_NAV_PATHS = ["/infrastructure", "/trust"];
 const NAV_SECTION_BY_PATH = {
-  "/overview": "Overview", "/operations": "Operations", "/infrastructure": "Operations",
-  "/payments": "Operations", "/invoices": "Operations", "/treasury": "Controls",
-  "/approvals": "Controls", "/risk": "Controls", "/copilot": "Intelligence",
-  "/trust": "Intelligence", "/audit": "Intelligence", "/settings": "System",
+  "/overview": "Home",
+  "/payments": "Finance", "/invoices": "Finance", "/treasury": "Finance",
+  "/approvals": "Security", "/risk": "Security", "/audit": "Security",
+  "/copilot": "Intelligence",
+  "/operations": "System", "/settings": "System", "/infrastructure": "System", "/trust": "System",
 };
 const NOT_FOUND_ROUTE = { path: "/not-found", name: "not-found", label: "Not found", icon: "circle-alert", render: renderNotFound };
 
@@ -113,9 +116,9 @@ function openHelpDrawer() {
     h("div", { class: "help-section" },
       h("h3", { class: "help-section__title", text: "What to do first / С чего начать" }),
       h("ol", { class: "help-steps" },
-        h("li", {}, h("strong", { text: "Overview" }), " — check the status cards and shortcuts."),
-        h("li", {}, h("strong", { text: "Use the left menu" }), " or the Topbar Help button whenever you are unsure."),
-        h("li", {}, h("strong", { text: "AI Copilot" }), " — click a suggested question to get a plain-language explanation."),
+        h("li", {}, h("strong", { text: "Overview" }), " — see what needs attention and whether core services are working."),
+        h("li", {}, h("strong", { text: "Use the left menu" }), " to open Payments, Treasury, Approvals or Risk. The Help button is always in the top bar."),
+        h("li", {}, h("strong", { text: "AI Copilot" }), " — click a suggested question to get an explanation in plain language."),
       ),
       h("div", { class: "help-ru", text: "На главной странице видно общее состояние. Слева — разделы. В AI Copilot можно нажать готовый вопрос и получить объяснение простыми словами." }),
     ),
@@ -126,7 +129,7 @@ function openHelpDrawer() {
       helpRow("Approval", "A required sign-off from authorised roles before a payment can proceed. / Обязательное согласование."),
       helpRow("Policy decision", "ALLOW = may proceed; REQUIRE_APPROVAL = needs sign-off; BLOCK = refused. / Разрешение, требование согласования или запрет."),
       helpRow("Trust & verification", "Local checks prove this computer's records are intact. Independent external verification is not configured yet. / Локальная проверка не заменяет внешнюю независимую проверку."),
-      helpRow("broadcast_unknown", "The system is not sure whether the payment reached the network. It will never auto-resend; it must be reconciled against wallet history first. / Неизвестно, ушёл ли платёж; автоматически повторять нельзя."),
+      helpRow("broadcast_unknown", "Shown in the interface as \"Needs investigation\". The system is not sure whether the payment reached the network. It never auto-resends; reconcile it against wallet history first. / В интерфейсе — «Needs investigation»; автоматически повторять нельзя."),
       helpRow("Copilot", "An explanation helper. It is advisory only and never has execution authority. / Помощник только объясняет и ничего не выполняет."),
       helpRow("Not available", "This data or feature is not configured in the local demo. It is not zero and no fake value is shown. / Данные не настроены; прочерк не означает ноль."),
     ),
@@ -166,7 +169,7 @@ function buildShell() {
   const advancedItems = ADVANCED_NAV_PATHS.map((path) => SIDEBAR_ITEMS.find((item) => item.path === path)).filter(Boolean);
   if (advancedItems.length) {
     navChildren.push(h("details", { class: "nav-more" },
-      h("summary", { class: "nav-more__summary" }, icon("layers", { size: 15 }), h("span", { text: "More tools" }), icon("chevron-down", { class: "nav-more__chevron", size: 14 })),
+      h("summary", { class: "nav-more__summary" }, icon("layers", { size: 15 }), h("span", { text: "Advanced tools" }), icon("chevron-down", { class: "nav-more__chevron", size: 14 })),
       h("div", { class: "nav-more__items" },
         ...advancedItems.map((item) => h("a", { class: "nav-item", href: `#${item.path}`, "data-path": item.path, title: item.label },
           icon(item.icon, { size: 16 }),
@@ -192,7 +195,7 @@ function buildShell() {
   );
   const sidebar = h("aside", { class: "sidebar", "aria-label": "CIPHERUS navigation" },
     brandRow, nav,
-    h("div", { class: "sidebar__footer" }, connection, account, h("div", { class: "sidebar__footer-copy subtle", text: `CIPHERUS Console · ${config.appVersion === "m013-ui-v1" ? "M016 UI" : config.appVersion}` })),
+    h("div", { class: "sidebar__footer" }, connection, account, h("div", { class: "sidebar__footer-copy subtle", text: `CIPHERUS Console · ${config.appVersion === "m013-ui-v1" ? "M017 UI" : config.appVersion}` })),
   );
 
   const titleEl = h("div", { class: "topbar__title", id: "page-title", text: "Overview" });
@@ -203,8 +206,8 @@ function buildShell() {
     h("div", { class: "topbar__title-wrap" }, eyebrowEl, titleEl),
     h("div", { class: "topbar__spacer" }),
     h("div", { class: "topbar__badges" },
-      h("button", { class: "topbar__help", type: "button", title: "Quick help — English / Русский", "aria-label": "Open quick help", onClick: openHelpDrawer }, icon("info", { size: 14 }), h("span", { class: "topbar__help-label", text: "Help" })),
-      h("span", { class: "top-pill top-pill--network" }, icon("network", { size: 14 }), "zcash-testnet"),
+      h("button", { class: "topbar__help", type: "button", title: "Quick help — English / Русский", "aria-label": "Open quick help", onClick: openHelpDrawer }, icon("help-circle", { size: 16 }), h("span", { class: "topbar__help-label", text: "Help" })),
+      h("span", { class: "top-pill top-pill--local" }, icon("lock", { size: 13 }), "Local development"),
       h("span", { class: "top-pill", id: "topbar-connection" }, h("span", { class: "status-dot" }), h("span", { text: "Checking…" })),
     ),
   );

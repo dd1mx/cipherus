@@ -1,122 +1,218 @@
 import { icon } from "../icons.js";
 import {
-  h, clear, pageHeader, card, badge, statusBadge, provenanceBadge, formatAmount, formatTime, shortHash,
-  loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails, truncate,
+  h, clear, pageHeader, card, badge, provenanceBadge, formatZecFromZats, formatZats, formatAmount, formatShortTime, formatTime,
+  shortHash, loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
+  keyValueGrid, kvList, jsonDetails, detailsPanel, factsList, notice,
+  paymentStatusLabel, paymentStatusBadge, paymentReference, recipientLabel, policyOutcomeLabel, plainPolicyReasonText,
 } from "../ui.js";
 
-const PAYMENT_LIFECYCLE = [
-  { label: "Draft", tone: "info", note: "Copilot non-executable draft — never stored in PaymentStore" },
-  { label: "Pending approval", tone: "warn", note: "Policy REQUIRE_APPROVAL before a payment record is approved" },
-  { label: "Approved", tone: "warn", note: "Authorization recorded; not yet broadcast" },
-  { label: "Broadcasting", tone: "warn", note: "Atomic broadcast claim in flight" },
-  { label: "Broadcast", tone: "warn", note: "Txid recorded; awaiting confirmations" },
-  { label: "Broadcast outcome unknown", tone: "danger", note: "Ambiguous — reconcile; never automatically rebroadcast" },
-  { label: "Confirmed", tone: "success", note: "Required confirmations observed" },
-  { label: "Failed", tone: "danger", note: "Definite failure/rejection before broadcast" },
-  { label: "Expired", tone: "danger", note: "Intent expired before broadcast or confirmation" },
+const PAYMENT_GUIDE = [
+  { label: "Draft", tone: "muted", note: "A prepared draft that has not been submitted or stored as a payment." },
+  { label: "Awaiting approval", tone: "warn", note: "Treasury policy requires one or more approvals before the payment can go ahead." },
+  { label: "Approved", tone: "info", note: "Required approvals are recorded; the payment is ready to be submitted by existing secure services." },
+  { label: "Processing", tone: "info", note: "The payment has been submitted and is waiting for network confirmation." },
+  { label: "Completed", tone: "success", note: "The required network confirmations were observed." },
+  { label: "Failed", tone: "danger", note: "The payment was rejected or failed before it could complete." },
+  { label: "Needs investigation", tone: "warn", note: "The network outcome is unknown. Do not resend; reconcile against wallet history first." },
+  { label: "Expired", tone: "warn", note: "The payment request expired before it was completed." },
 ];
 
-function lifecycleStepTone(status) {
-  if (["RECORDED", "BROADCAST", "CONFIRMED"].includes(status)) return "success";
-  if (["AMBIGUOUS", "FAILED", "EXPIRED"].includes(status)) return "danger";
-  if (["NOT_RECORDED", "NOT_BROADCAST", "NOT_CONFIRMED"].includes(status)) return "muted";
-  return "warn";
+const FILTER_OPTIONS = [
+  { value: "approved", label: "Approved" },
+  { value: "broadcasting", label: "Processing — broadcast in progress" },
+  { value: "broadcast", label: "Processing — awaiting confirmation" },
+  { value: "broadcast_unknown", label: "Needs investigation" },
+  { value: "confirmed", label: "Completed" },
+  { value: "failed", label: "Failed" },
+  { value: "expired", label: "Expired" },
+];
+
+function step(title, tone, detail) {
+  return { title, tone, detail };
 }
 
-function renderLifecycleTimeline(record) {
-  const steps = [
-    {
-      title: "Payment record approved",
-      status: record.approved_at ? "RECORDED" : (record.status === "approved" ? "APPROVED" : "NOT_RECORDED"),
-      detail: record.approved_at ? `Approved ${formatTime(record.approved_at)} · ${record.approvals_count ?? 0} recorded approval(s)` : "No approval timestamp stored for this record",
-    },
-    {
-      title: "Network broadcast",
-      status: record.txid ? "BROADCAST" : (record.ambiguous_broadcast ? "AMBIGUOUS" : (record.status === "broadcast" ? "BROADCAST" : "NOT_BROADCAST")),
-      detail: record.txid ? `Txid ${shortHash(record.txid, 18, 8)}${record.broadcast_at ? ` · ${formatTime(record.broadcast_at)}` : ""}` : (record.ambiguous_broadcast ? "Outcome unknown — reconciliation required, never auto-rebroadcast" : "No txid recorded"),
-    },
-    {
-      title: "Confirmation & reconciliation",
-      status: record.confirmed ? "CONFIRMED" : (record.ambiguous_broadcast ? "AMBIGUOUS" : (record.status === "broadcast" ? "AWAITING_CONFIRMATION" : "NOT_CONFIRMED")),
-      detail: record.confirmed ? `${record.confirmations ?? 0} confirmation(s)${record.confirmed_at ? ` · ${formatTime(record.confirmed_at)}` : ""}` : (record.ambiguous_broadcast ? "Reconcile against wallet history before any further action" : "No confirmed settlement recorded"),
-    },
-  ];
-  return h("div", { class: "lifecycle-steps", "aria-label": "Payment lifecycle progress" }, steps.map((step, index) => h("div", { class: "lifecycle-step" },
-    h("div", { class: "lifecycle-step__rail" }, h("span", { class: `lifecycle-step__dot lifecycle-step__dot--${lifecycleStepTone(step.status)}` }), index < steps.length - 1 ? h("span", { class: "lifecycle-step__line" }) : null),
+function buildProgressSteps(record) {
+  const decision = record.policy_decision || {};
+  const approval = record.approval || {};
+  const steps = [];
+  const rawStatus = String(record.status || "").toLowerCase();
+
+  if (record.created_at !== undefined && record.created_at !== null) {
+    steps.push(step("Created", "success", `Payment record created on ${formatShortTime(record.created_at)}.`));
+  } else {
+    steps.push(step("Created", "muted", "Creation time was not recorded."));
+  }
+
+  if (record.policy_decision_id || decision.decision) {
+    const outcome = decision.decision || "";
+    const reasons = plainPolicyReasonText(decision.reason_codes || []);
+    steps.push(step(
+      "Policy checked",
+      outcome === "BLOCK" ? "danger" : "success",
+      `${outcome ? policyOutcomeLabel(outcome) : "Decision recorded"}${reasons ? ` — ${reasons}` : ""}.`,
+    ));
+  }
+
+  const required = record.required_approvals ?? approval.required_approvals;
+  const count = record.approvals_count ?? approval.approvals_count;
+  const approvalRaw = String(approval.approval_status || "").toUpperCase();
+  const hasApprovalData = Boolean(approvalRaw || required !== undefined || count !== undefined || decision.decision);
+  if (hasApprovalData) {
+    if (approvalRaw === "NOT_REQUIRED" || ((required === 0 || required === null || required === undefined) && String(decision.decision || "").toUpperCase() === "ALLOW")) {
+      steps.push(step("Approval completed", "success", "No additional approval was required by treasury policy."));
+    } else if (approvalRaw === "SATISFIED" || record.approved_at || (typeof required === "number" && required > 0 && typeof count === "number" && count >= required)) {
+      const when = record.approved_at ? ` on ${formatShortTime(record.approved_at)}` : "";
+      const roles = (record.approval_roles || approval.approval_roles || []).join(", ");
+      steps.push(step("Approval completed", "success", `${count ?? required ?? 0} of ${required ?? "required"} approval(s) recorded${when}${roles ? ` · roles: ${roles}` : ""}.`));
+    } else {
+      steps.push(step("Approval completed", "warn", `${count ?? 0} of ${required ?? "?"} required approval(s) recorded — waiting for approval.`));
+    }
+  }
+
+  if (record.txid || record.broadcast_at || record.ambiguous_broadcast) {
+    let detail;
+    if (record.ambiguous_broadcast) detail = "Broadcast outcome unknown — reconciliation is required before any further action.";
+    else if (record.txid) detail = `Submitted to the network${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}.`;
+    else detail = `Submission recorded${record.broadcast_at ? ` on ${formatShortTime(record.broadcast_at)}` : ""}; no transaction ID is recorded yet.`;
+    steps.push(step("Submitted", record.ambiguous_broadcast ? "warn" : "success", detail));
+  } else if (["broadcasting"].includes(rawStatus)) {
+    steps.push(step("Submitted", "warn", "Submission is in progress; no transaction ID is recorded yet."));
+  } else if (!["confirmed", "failed", "expired", "broadcast_unknown"].includes(rawStatus)) {
+    steps.push(step("Submitted", "muted", "Not submitted yet."));
+  }
+
+  if (record.confirmed || record.confirmed_at || rawStatus === "confirmed") {
+    const confirmations = record.confirmations ?? 0;
+    steps.push(step("Confirmed", "success", `${confirmations} confirmation(s) observed${record.confirmed_at ? ` by ${formatShortTime(record.confirmed_at)}` : ""}.`));
+  } else if (rawStatus === "failed") {
+    steps.push(step("Confirmed", "danger", "Not confirmed — the payment failed."));
+  } else if (rawStatus === "expired") {
+    steps.push(step("Confirmed", "muted", "Not confirmed — the request expired."));
+  } else if (!record.ambiguous_broadcast) {
+    steps.push(step("Confirmed", "muted", record.txid ? "Waiting for the required network confirmations." : "Not confirmed yet."));
+  }
+  return steps;
+}
+
+function renderProgressSteps(record) {
+  const steps = buildProgressSteps(record);
+  return h("div", { class: "progress-steps", "aria-label": "Payment progress" }, steps.map((item, index) => h("div", { class: "lifecycle-step" },
+    h("div", { class: "lifecycle-step__rail" },
+      h("span", { class: `lifecycle-step__dot lifecycle-step__dot--${item.tone}` }),
+      index < steps.length - 1 ? h("span", { class: "lifecycle-step__line" }) : null,
+    ),
     h("div", { class: "lifecycle-step__body" },
-      h("div", { class: "lifecycle-step__title", text: step.title }),
-      h("div", { class: "lifecycle-step__meta" }, badge(step.status.replace(/_/g, " "), lifecycleStepTone(step.status))),
-      h("div", { class: "lifecycle-step__detail", text: step.detail }),
+      h("div", { class: "lifecycle-step__title", text: item.title }),
+      h("div", { class: "lifecycle-step__detail", text: item.detail }),
     ),
   )));
+}
+
+function renderPolicyDecision(record) {
+  const decision = record.policy_decision;
+  if (!decision) return null;
+  const reasons = plainPolicyReasonText(decision.reason_codes || []);
+  return h("div", { class: "stack stack--sm" },
+    h("div", { class: "row row--tight" },
+      badge(policyOutcomeLabel(decision.decision), decision.decision === "ALLOW" ? "success" : decision.decision === "BLOCK" ? "danger" : "warn"),
+      badge(`required approvals: ${decision.required_approvals ?? "—"}`, "muted"),
+    ),
+    h("p", { class: "subtle", text: reasons ? `${reasons}.` : (decision.explanation || "No explanation recorded.") }),
+  );
 }
 
 function renderPaymentDetail(record) {
   const approval = record.approval || {};
   const context = record.context_summary || {};
   const limitations = record.limitations || (context && context.limitations) || [];
-  const flags = h("div", { class: "flag-grid" },
-    h("div", { class: "flag" }, h("div", { class: "flag__label", text: "executable" }), h("div", { class: "flag__value flag__value--safe", text: "false" })),
-    h("div", { class: "flag" }, h("div", { class: "flag__label", text: "approved" }), h("div", { class: "flag__value flag__value--safe", text: "false" })),
-    h("div", { class: "flag" }, h("div", { class: "flag__label", text: "broadcast" }), h("div", { class: "flag__value flag__value--safe", text: "false" })),
-    h("div", { class: "flag" }, h("div", { class: "flag__label", text: "execution authority" }), h("div", { class: "flag__value flag__value--safe", text: "none" })),
-  );
+  const statusLabel = paymentStatusLabel(record.status, { ambiguous: record.ambiguous_broadcast });
+  const reference = paymentReference(record);
+  const fullAddress = record.recipient_address || "";
+
+  const infoRows = [
+    { label: "Amount", value: h("span", { class: "amount-main", text: formatZecFromZats(record.amount_zatoshis) }), hint: formatZats(record.amount_zatoshis) },
+    { label: "Asset", value: record.asset || "—" },
+    { label: "Recipient", value: h("span", { class: "mono break", text: fullAddress || "Not recorded" }) },
+    { label: "Invoice reference", value: record.invoice_id || "Not recorded" },
+    { label: "Created", value: formatShortTime(record.created_at) },
+  ];
+  if (record.memo && record.memo !== record.invoice_id) infoRows.push({ label: "Memo", value: record.memo });
+  if (record.approval_roles?.length) infoRows.push({ label: "Approval roles recorded", value: record.approval_roles.join(", ") });
+
+  const technicalRows = [
+    ["Intent ID", h("span", { class: "mono break", text: record.intent_id || "—" })],
+    ["Invoice ID", record.invoice_id || "—"],
+    ["Raw internal status", h("span", { class: "mono", text: record.status || "—" })],
+    ["Transaction ID", record.txid ? h("span", { class: "mono break", text: record.txid }) : "Not recorded"],
+    ["Network", record.network || "—"],
+    ["Asset", record.asset || "—"],
+    ["Network fee", record.fee !== undefined && record.fee !== null ? formatAmount(record.fee) : "Not available — not recorded in PaymentStore"],
+    ["Confirmations", String(record.confirmations ?? "—")],
+    ["Block height", record.block_height ?? "—"],
+    ["Block hash", record.block_hash ? h("span", { class: "mono break", text: record.block_hash }) : "—"],
+    ["Ambiguous broadcast", record.ambiguous_broadcast ? "Yes" : "No"],
+    ["Policy decision", record.policy_decision ? policyOutcomeLabel(record.policy_decision.decision) : "—"],
+    ["Policy decision ID", record.policy_decision_id ? h("span", { class: "mono break", text: record.policy_decision_id }) : "—"],
+    ["Policy", record.policy_id ? `${record.policy_id} v${record.policy_version ?? "?"}` : "—"],
+    ["Policy hash", record.policy_hash ? h("span", { class: "mono break", text: record.policy_hash }) : "—"],
+    ["Approval status", approval.approval_status || "—"],
+    ["Approvals recorded", `${record.approvals_count ?? 0}${record.required_approvals !== null && record.required_approvals !== undefined ? ` / ${record.required_approvals}` : ""} · roles: ${(record.approval_roles || []).join(", ") || "none"}`],
+    ["Evidence scope", approval.evidence_scope || "—"],
+    ["Created", formatTime(record.created_at)],
+    ["Updated", formatTime(record.updated_at)],
+    ["Expires", record.expires_at ? formatTime(record.expires_at) : "—"],
+    ["Last error", record.last_error || "—"],
+    ["Review note", record.review_note || "—"],
+  ];
+
+  const approvalDetail = approval.approval_status ? kvList([
+    { label: "Approval status", value: approval.approval_status },
+    { label: "Required approvals", value: String(approval.required_approvals ?? "—") },
+    { label: "Required roles", value: (approval.required_roles || []).join(", ") || "Not restricted to specific roles" },
+    { label: "Allowed roles", value: (approval.allowed_roles || []).join(", ") || "—" },
+    { label: "Recorded approvals", value: `${approval.approvals_count ?? 0} · roles: ${(approval.approval_roles || []).join(", ") || "none"}` },
+    { label: "Payment / decision match", value: approval.payment_decision_matches === undefined ? "Not reported" : approval.payment_decision_matches ? "Matches" : "Mismatch" },
+    { label: "Evidence scope", value: approval.evidence_scope || "—" },
+  ]) : h("span", { class: "subtle", text: "No approval record is attached to this payment." });
+
   return h("div", { class: "stack" },
-    record.ambiguous_broadcast ? h("div", { class: "callout callout--warn", role: "alert" },
-      icon("alert-triangle", { size: 18 }),
-      h("div", {},
-        h("div", { class: "callout__title", text: "Reconciliation required — broadcast outcome unknown" }),
-        "This payment is in an ambiguous broadcast state. CIPHERUS never rebroadcasts automatically. Reconcile against wallet history through existing deterministic services before any further action. No action button is offered here.",
+    record.ambiguous_broadcast ? notice("Reconciliation required — broadcast outcome unknown", "The network outcome for this payment is unknown. CIPHERUS never rebroadcasts automatically. Reconcile against wallet history through existing secure workflows before any further action.", { tone: "warn", iconName: "alert-triangle" }) : null,
+    h("div", { class: "drawer-summary" },
+      h("div", { class: "drawer-summary__main" },
+        h("span", { class: "drawer-summary__label", text: "Payment amount" }),
+        h("span", { class: "drawer-summary__value", text: formatZecFromZats(record.amount_zatoshis) }),
+        h("div", { class: "drawer-summary__meta" },
+          paymentStatusBadge(record.status, { ambiguous: record.ambiguous_broadcast }),
+          h("span", { class: "subtle", text: reference }),
+        ),
       ),
-    ) : null,
-    h("div", { class: "row row--between" },
-      h("div", { class: "row row--tight" }, statusBadge(record.status), badge(record.network || "zcash-testnet", "info"), badge(record.asset || "ZEC", "muted")),
-      provenanceBadge("live"),
+      h("span", { class: "subtle", text: `${record.network || "zcash-testnet"} · ${record.asset || "ZEC"}` }),
     ),
-    flags,
-    renderLifecycleTimeline(record),
-    keyValueGrid([
-      ["Intent ID", h("span", { class: "mono break", text: record.intent_id })],
-      ["Invoice ID", record.invoice_id || "—"],
-      ["Amount", h("span", { class: "mono", text: formatAmount(record.amount_zatoshis) })],
-      ["Fee", h("span", { class: "subtle", text: "Not available — not recorded in PaymentStore" })],
-      ["Recipient", h("span", { class: "mono break", text: record.recipient_address || "—" })],
-      ["Memo", record.memo || "—"],
-      ["Txid", record.txid ? h("span", { class: "mono break", text: record.txid }) : "—"],
-      ["Confirmations", String(record.confirmations ?? "—")],
-      ["Block height", record.block_height ?? "—"],
-      ["Created", formatTime(record.created_at)],
-      ["Updated", formatTime(record.updated_at)],
-      ["Expires", formatTime(record.expires_at)],
-      ["Policy decision", record.policy_decision_id ? h("span", { class: "mono break", text: record.policy_decision_id }) : "—"],
-      ["Policy", record.policy_id ? `${record.policy_id} v${record.policy_version ?? "?"}` : "—"],
-      ["Approvals", `${record.approvals_count ?? 0}${record.required_approvals !== null && record.required_approvals !== undefined ? ` / ${record.required_approvals}` : ""} · roles: ${(record.approval_roles || []).join(", ") || "none"}`],
-      ["Last error", record.last_error || "—"],
-      ["Review note", record.review_note || "—"],
-    ]),
-    record.policy_decision ? h("div", { class: "response-block response-block--decision" },
-      h("div", { class: "response-block__head" }, icon("scale", { size: 14 }), "Deterministic policy decision"),
-      h("div", { class: "response-block__body" },
-        h("div", { class: "row row--tight" }, badge(record.policy_decision.decision || "UNKNOWN", record.policy_decision.decision === "ALLOW" ? "success" : record.policy_decision.decision === "BLOCK" ? "danger" : "warn"), badge(`required ${record.policy_decision.required_approvals ?? "—"}`, "muted")),
-        h("p", { class: "subtle", text: record.policy_decision.explanation || "No explanation supplied." }),
-        (record.policy_decision.reason_codes || []).length ? h("div", { class: "chips" }, (record.policy_decision.reason_codes || []).map((code) => badge(code, "muted"))) : null,
+    h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Payment information" }),
+      factsList(infoRows),
+    ),
+    h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Payment progress" }),
+      renderProgressSteps(record),
+    ),
+    notice("Read-only record", "This page only shows recorded information. Approval, signing and broadcasting happen in existing secure CIPHERUS workflows, never in this browser.", { tone: "info", iconName: "lock" }),
+    detailsPanel("Technical details", h("div", { class: "stack" },
+      h("div", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Identifiers, network and raw state" }),
+        keyValueGrid(technicalRows),
       ),
-    ) : null,
-    h("div", { class: "response-block" },
-      h("div", { class: "response-block__head" }, icon("check-square", { size: 14 }), "Approval status (read-only)"),
-      h("div", { class: "response-block__body" }, approval.approval_status ? kvList([
-        { label: "Approval status", value: statusBadge(approval.approval_status) },
-        { label: "Required approvals", value: String(approval.required_approvals ?? "—") },
-        { label: "Required roles", value: (approval.required_roles || []).join(", ") || "—" },
-        { label: "Allowed roles", value: (approval.allowed_roles || []).join(", ") || "—" },
-        { label: "Recorded approvals", value: `${approval.approvals_count ?? 0} · ${(approval.approval_roles || []).join(", ") || "none"}` },
-        { label: "Evidence scope", value: approval.evidence_scope || "—" },
-      ]) : h("span", { class: "subtle", text: "Approval details are not available for this record." })),
-    ),
-    record.approval_action_reason || true ? h("div", { class: "callout callout--info" }, icon("lock", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Read-only record" }), "Approval, signing and broadcasting are not exposed by this local UI API. Use existing authorized deterministic workflows.")) : null,
-    limitations.length ? h("div", { class: "callout" }, icon("info", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Limitations" }), h("ul", { class: "recommendations" }, limitations.map((item) => h("li", { text: item }))))) : null,
-    jsonDetails("Raw minimized payment context", context || record),
+      h("div", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Deterministic policy decision" }),
+        renderPolicyDecision(record),
+      ),
+      h("div", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Approval summary" }),
+        approvalDetail,
+      ),
+      limitations.length ? h("div", { class: "callout" }, icon("info", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Limitations" }), h("ul", { class: "recommendations" }, limitations.map((item) => h("li", { text: item }))))) : null,
+      jsonDetails("Raw minimized payment context", context || record),
+    )),
   );
 }
 
@@ -124,14 +220,14 @@ async function openPaymentDetail(ctx, intentId) {
   const payload = await ctx.api.getPayment(intentId);
   const data = payload.data || {};
   if (!payload.available) {
-    openDrawer("Payment detail", capabilityGate(payload, "Payment detail"));
+    openDrawer("Payment details", capabilityGate(payload, "Payment detail"));
     return;
   }
   if (!data.found) {
-    openDrawer("Payment detail", emptyState("Payment not found", `No payment record exists for intent ${intentId}.`, { iconName: "arrow-left-right" }));
+    openDrawer("Payment details", emptyState("Payment not found", `No payment record exists for ${intentId}.`, { iconName: "arrow-left-right" }));
     return;
   }
-  openDrawer("Payment detail", renderPaymentDetail(data.record), { subtitle: data.record.invoice_id ? `Invoice ${data.record.invoice_id}` : "Deterministic payment store record" });
+  openDrawer("Payment details", renderPaymentDetail(data.record), { subtitle: data.record.invoice_id ? `Invoice ${data.record.invoice_id}` : "Read-only payment record" });
 }
 
 function renderList(container, ctx, payload, state) {
@@ -144,59 +240,61 @@ function renderList(container, ctx, payload, state) {
       state.status = form.elements.status.value;
       render(container, ctx, { preserveFilters: true });
     } },
-    h("div", { class: "input-wrap" }, icon("search", { size: 15 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search intent, invoice, txid, memo, recipient…", value: state.q || "", "aria-label": "Search payments" })),
+    h("div", { class: "input-wrap" }, icon("search", { size: 16 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search payment, invoice, recipient, memo or transaction ID…", value: state.q || "", "aria-label": "Search payments" })),
     h("select", { class: "select", name: "status", "aria-label": "Filter by status" },
       h("option", { value: "", text: "All statuses" }),
-      ...["approved", "broadcasting", "broadcast", "broadcast_unknown", "confirmed", "failed", "expired"].map((status) => h("option", { value: status, selected: state.status === status, text: status })),
+      ...FILTER_OPTIONS.map((option) => h("option", { value: option.value, selected: state.status === option.value, text: option.label })),
     ),
     button("Apply filters", { type: "submit", iconName: "search", variant: "secondary" }),
     button("Reset", { type: "button", iconName: "refresh-cw", variant: "ghost", onClick: () => { state.q = ""; state.status = ""; render(container, ctx); } }),
   );
 
   const table = dataTable([
-    { label: "Payment", render: (p) => h("div", {}, h("div", { class: "cell-main mono", text: shortHash(p.intent_id, 14, 6) }), h("div", { class: "cell-sub", text: p.invoice_id || "no invoice id" })) },
-    { label: "Recipient", render: (p) => h("span", { class: "mono subtle nowrap", title: p.recipient_address || "", text: shortHash(p.recipient_address, 10, 5) }) },
-    { label: "Amount", render: (p) => h("div", {}, h("div", { class: "cell-main mono", text: formatAmount(p.amount_zatoshis) })) },
-    { label: "Network / asset", render: (p) => h("div", { class: "row row--tight" }, badge(p.asset || "ZEC", "muted"), badge(p.network || "zcash-testnet", "info")) },
-    { label: "Status", render: (p) => h("div", { class: "row row--tight" }, statusBadge(p.status), p.ambiguous_broadcast ? badge("RECONCILE", "warn") : null) },
-    { label: "Confirmations", render: (p) => h("span", { class: "mono", text: String(p.confirmations ?? 0) }) },
-    { label: "Created", render: (p) => h("span", { class: "subtle nowrap", text: formatTime(p.created_at) }) },
-    { label: "Updated", render: (p) => h("span", { class: "subtle nowrap", text: formatTime(p.updated_at) }) },
-    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 14 })) },
+    { label: "Payment", render: (p) => h("div", {}, h("div", { class: "cell-main", text: paymentReference(p) }), h("div", { class: "cell-sub mono", text: shortHash(p.intent_id, 8, 4) })) },
+    { label: "Recipient", render: (p) => h("span", { class: "address", title: p.recipient_address || "", text: recipientLabel(p) }) },
+    { label: "Amount", className: "num", render: (p) => h("div", { class: "amount-stack" }, h("div", { class: "amount-main", text: formatZecFromZats(p.amount_zatoshis) }), h("div", { class: "cell-sub", text: formatZats(p.amount_zatoshis) })) },
+    { label: "Status", render: (p) => paymentStatusBadge(p.status, { ambiguous: p.ambiguous_broadcast }) },
+    { label: "Date", render: (p) => h("span", { class: "subtle nowrap", text: formatShortTime(p.created_at || p.updated_at) }) },
+    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 15 })) },
   ], items, {
-    empty: emptyState("No matching payments", "No payment records match the current filter. If execution is needed, use the existing deterministic backend workflows.", { iconName: "arrow-left-right" }),
+    empty: emptyState("No matching payments", "No payment records match the current search or filter. Clear the filters to see all payments.", { iconName: "search" }),
     onRowClick: (p) => ctx.navigate(`/payments/${encodeURIComponent(p.intent_id)}`),
   });
 
+  const guide = detailsPanel("Payment status guide — what the statuses mean", h("div", { class: "lifecycle-legend" },
+    PAYMENT_GUIDE.map((item) => h("div", { class: "legend-item" },
+      badge(item.label, item.tone),
+      h("span", { class: "legend-item__note", text: item.note }),
+    )),
+  ), { className: "guide-details" });
+
   clear(container);
   container.append(
-    pageHeader("Payments", "Read-only payment history, reconciliation state and approval requirements. No signing, approval or broadcast actions exist in this interface.", [
-      linkButton("Prepare draft in Copilot", "#/copilot", { variant: "primary", iconName: "sparkles" }),
+    pageHeader("Payments", "Track payments from policy check to confirmation. This page is read-only — no signing, approval or broadcast actions exist in this interface.", [
+      linkButton("Ask Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
+      linkButton("Prepare draft in Copilot", "#/copilot", { variant: "primary", iconName: "file-plus" }),
     ]),
-    h("div", { class: "callout callout--warn" },
-      icon("alert-triangle", { size: 17 }),
-      h("div", {},
-        h("div", { class: "callout__title", text: "Payment execution is not exposed through the frontend" }),
-        "The local HTTP API has no create/approve/sign/execute/broadcast endpoints. Copilot can prepare a non-executable Payment Intent draft; existing deterministic services remain authoritative for approvals, KMS, policy and broadcast.",
-      ),
+    notice(
+      "Payment execution is not exposed through the frontend",
+      "You can review payment status and confirmation progress here. This interface has no create, approve, sign, execute or broadcast controls; existing deterministic CIPHERUS services remain authoritative for approvals, signing, policy and broadcast, and never rebroadcasts automatically.",
+      { tone: "info", iconName: "lock" },
     ),
-    h("div", { class: "section-gap" }),
-    card("Payment lifecycle", "How deterministic payment states are distinguished — read-only", h("div", { class: "lifecycle-legend" },
-      PAYMENT_LIFECYCLE.map((item) => h("div", { class: "legend-item", title: item.note },
-        badge(item.label, item.tone),
-        h("span", { class: "legend-item__note", text: item.note }),
-      )),
-    ), { actions: [badge("READ ONLY", "muted")] }),
-    card("Payment history", `${data.total ?? 0} total · ${data.matched ?? items.length} matched · ${items.length} shown`, h("div", {},
+    guide,
+    card("Payment history", `${data.total ?? 0} payment(s) on record · ${data.matched ?? items.length} matched · ${items.length} shown`, h("div", {},
       h("div", { class: "status-counts" },
-        ...Object.entries(data.status_counts || {}).map(([status, count]) => h("span", { class: "status-count" }, badge(status, status === "confirmed" ? "success" : status === "failed" || status === "expired" || status === "broadcast_unknown" ? "danger" : "warn"), h("span", { class: "mono", text: String(count) }))),
+        ...Object.entries(data.status_counts || {}).map(([status, count]) => h("span", { class: "status-count" }, paymentStatusBadge(status), h("span", { class: "mono", text: String(count) }))),
       ),
       filterBar,
       table,
-      data.integrity ? h("div", { class: "row row--tight table-footnote" }, h("span", { class: "subtle", text: "Store integrity:" }), badge(data.integrity.status || "UNKNOWN", data.integrity.status === "VERIFIED" ? "success" : "warn"), h("span", { class: "subtle", text: `${data.integrity.records_checked ?? 0} record(s) checked` })) : null,
-    ), { actions: [provenanceBadge("live"), badge("READ ONLY", "muted")], className: "card--table" }),
-    h("div", { class: "section-gap subtle", text: data.fee_note || "Network fee is not stored by PaymentStore and is shown as Not available." }),
+      data.integrity ? h("div", { class: "row row--tight table-footnote" }, h("span", { class: "subtle", text: "Local record check:" }), badge(data.integrity.status === "VERIFIED" ? "Verified locally" : humanizeStatus(data.integrity.status), data.integrity.status === "VERIFIED" ? "success" : "warn"), h("span", { class: "subtle", text: `${data.integrity.records_checked ?? 0} record(s) checked` })) : null,
+    ), { actions: [provenanceBadge("live")], className: "card--table" }),
+    h("p", { class: "subtle section-gap", text: data.fee_note || "Network fee is not stored by PaymentStore and is shown as Not available." }),
   );
+}
+
+function humanizeStatus(value) {
+  const raw = String(value || "UNKNOWN");
+  return raw.replace(/_/g, " ").toLowerCase().replace(/^./, (ch) => ch.toUpperCase());
 }
 
 export async function render(container, ctx, route = {}) {
@@ -216,12 +314,11 @@ export async function render(container, ctx, route = {}) {
       }
       renderList(container, ctx, payload, state);
     } else {
-      // Ensure list is rendered behind the detail drawer.
       if (payload.available) renderList(container, ctx, payload, state);
       try {
         await openPaymentDetail(ctx, params.intentId);
       } catch (detailError) {
-        openDrawer("Payment detail", errorState(detailError, () => openPaymentDetail(ctx, params.intentId).catch(() => {})));
+        openDrawer("Payment details", errorState(detailError, () => openPaymentDetail(ctx, params.intentId).catch(() => {})));
       }
     }
   } catch (error) {

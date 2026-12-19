@@ -2,8 +2,25 @@ import { icon } from "../icons.js";
 import {
   h, clear, pageHeader, card, badge, statusBadge, provenanceBadge, formatAmount, formatTime, shortHash,
   loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails,
+  keyValueGrid, kvList, jsonDetails, notice, humanizeCode,
 } from "../ui.js";
+
+function readinessLabel(value) {
+  const raw = String(value || "").toLowerCase();
+  if (raw === "operational") return "Operational";
+  if (raw === "operational_but_degraded") return "Operational with warnings";
+  if (raw === "not_operational" || raw === "degraded" || raw === "failed") return "Needs attention";
+  return raw ? humanizeCode(value) : "Not reported";
+}
+
+function advancedLink(title, description, href, iconName) {
+  return h("a", { class: "advanced-link", href },
+    h("span", { class: "advanced-link__icon" }, icon(iconName, { size: 18 })),
+    h("span", { class: "advanced-link__title", text: title }),
+    h("span", { class: "advanced-link__desc", text: description }),
+    h("span", { class: "advanced-link__go" }, "Open", icon("arrow-right", { size: 14 })),
+  );
+}
 
 function lifecycleTone(stateValue) {
   const value = String(stateValue || "").toUpperCase();
@@ -100,9 +117,10 @@ async function openOperationDetail(ctx, operationId) {
   openDrawer("Operation detail", renderLifecycleDetail(data.operation), { subtitle: data.operation.invoice_id ? `Invoice ${data.operation.invoice_id}` : "Derived read-only operational lifecycle" });
 }
 
-function renderList(container, ctx, payload, state) {
+function renderList(container, ctx, payload, state, healthPayload) {
   const data = payload.data || {};
   const items = data.items || [];
+  const healthData = healthPayload && healthPayload.available ? (healthPayload.data || {}) : null;
   const states = Array.from(new Set([...Object.keys(data.lifecycle_state_counts || {}), "CONFIRMED", "BROADCAST_UNKNOWN", "AWAITING_APPROVALS", "AWAITING_EXECUTION", "BLOCKED_BY_POLICY", "FAILED", "EXPIRED"])).sort();
   const filterBar = h("form", { class: "filters", onSubmit: (event) => { event.preventDefault(); state.q = event.currentTarget.elements.q.value.trim(); state.status = event.currentTarget.elements.status.value; render(container, ctx, { preserveFilters: true }); } },
     h("div", { class: "input-wrap" }, icon("search", { size: 15 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search operation, invoice, policy decision, status…", value: state.q || "", "aria-label": "Search operations" })),
@@ -122,14 +140,40 @@ function renderList(container, ctx, payload, state) {
     empty: emptyState("No matching operations", "No derived lifecycle records match the current filter.", { iconName: "list" }),
     onRowClick: (item) => ctx.navigate(`/operations/${encodeURIComponent(item.operation_id)}`),
   });
+  const apiOk = healthData && healthData.api ? healthData.api.status === "ok" : true;
+  const integrityRaw = (healthData && healthData.local_integrity_status) || "UNKNOWN";
+  const systemSummary = h("div", { class: "summary-strip" },
+    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Backend API" }), h("div", { class: "summary-strip__value" }, badge(apiOk ? "Connected" : "Not connected", apiOk ? "success" : "danger")), h("div", { class: "summary-strip__meta", text: healthData?.api?.local_loopback ? "Local loopback API" : "Connectivity from health check" })),
+    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Network" }), h("div", { class: "summary-strip__value", text: healthData?.network || "zcash-testnet" }), h("div", { class: "summary-strip__meta", text: "Deterministic test network · no production RPC" })),
+    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Operational readiness" }), h("div", { class: "summary-strip__value summary-strip__value--text", text: readinessLabel(healthData?.operational_readiness) }), h("div", { class: "summary-strip__meta", text: "Not production ready" })),
+    h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Local integrity" }), h("div", { class: "summary-strip__value" }, badge(integrityRaw, integrityRaw === "VERIFIED" ? "success" : "warn")), h("div", { class: "summary-strip__meta", text: "Local checks only — not external proof" })),
+  );
+  const advanced = h("div", { class: "grid grid--4 advanced-links" },
+    advancedLink("Infrastructure diagnostics", "Wallet balance source, RPC connectivity, network configuration and component availability.", "#/infrastructure", "server"),
+    advancedLink("Trust & Checkpoints", "Checkpoint freshness, TrustGate state, recovery status and external anchor scope.", "#/trust", "shield-check"),
+    advancedLink("Audit & Trust", "Raw audit events, hashes, store integrity and verification scope.", "#/audit", "file-search"),
+    advancedLink("Settings & connection", "Connection mode, environment, operator session and display preferences.", "#/settings", "sliders"),
+  );
+
   clear(container);
   container.append(
-    pageHeader("Operations", "Unified read-only lifecycle view derived from authoritative PaymentStore, PolicyStore and approval records. No execution, approval, signing, broadcast or reconciliation action exists in this interface.", [
+    pageHeader("Operations", "Technical status and advanced tools for troubleshooting the local CIPHERUS environment. Read-only — no execution, approval, signing, broadcast or reconciliation action exists here.", [
+      linkButton("Infrastructure diagnostics", "#/infrastructure", { variant: "secondary", iconName: "server" }),
       linkButton("Ask Copilot for operations summary", "#/copilot", { variant: "primary", iconName: "sparkles" }),
     ]),
-    h("div", { class: "callout callout--info" }, icon("info", { size: 17 }), h("div", {}, h("div", { class: "callout__title", text: "Derived lifecycle — original backend state machines remain authoritative" }), "This view never overrides PaymentStore/PolicyStore/KMS/TrustGate state. Ambiguous broadcasts are shown as reconciliation-required and are never automatically rebroadcast.")),
-    h("div", { class: "section-gap" }),
-    card("Operational lifecycle", `${data.total ?? items.length} operation(s) · ${items.length} shown`, h("div", {}, filterBar, table,
+    systemSummary,
+    h("div", { class: "section-gap" },
+      h("div", { class: "section-heading" },
+        h("div", {}, h("h2", { class: "section-heading__title", text: "Advanced tools" }), h("div", { class: "section-heading__sub", text: "Developer-oriented views remain available when you need to troubleshoot." })),
+      ),
+      advanced,
+    ),
+    notice(
+      "Derived lifecycle — original backend state machines remain authoritative",
+      "This view never overrides PaymentStore/PolicyStore/KMS/TrustGate state. Ambiguous broadcasts are shown as reconciliation-required and are never automatically rebroadcast. A derived lifecycle is a read-only view, not a second financial state machine.",
+      { tone: "info", iconName: "info" },
+    ),
+    card("Operational lifecycle", `${data.total ?? items.length} operation(s) · ${items.length} shown — developer view of raw internal states`, h("div", {}, filterBar, table,
       Object.keys(data.lifecycle_state_counts || {}).length ? h("div", { class: "chips section-gap" }, Object.entries(data.lifecycle_state_counts || {}).map(([stateValue, count]) => badge(`${stateValue}: ${count}`, lifecycleTone(stateValue)))) : null,
     ), { actions: [provenanceBadge("live"), badge("READ ONLY", "muted")] }),
   );
@@ -142,14 +186,17 @@ export async function render(container, ctx, route = {}) {
   container.__operationsState = state;
   if (!params.operationId) clear(container).appendChild(loadingState("Loading operational lifecycle…"));
   try {
-    const payload = await ctx.api.getOperations({ status: state.status || undefined, q: state.q || undefined, limit: 100 });
+    const [payload, health] = await Promise.all([
+      ctx.api.getOperations({ status: state.status || undefined, q: state.q || undefined, limit: 100 }),
+      ctx.api.getHealth().catch(() => null),
+    ]);
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!params.operationId) {
       if (!payload.available) { clear(container).append(pageHeader("Operations", "Derived operational lifecycle view."), capabilityGate(payload, "Operations")); return; }
-      renderList(container, ctx, payload, state);
+      renderList(container, ctx, payload, state, health);
     } else {
-      if (payload.available) renderList(container, ctx, payload, state);
+      if (payload.available) renderList(container, ctx, payload, state, health);
       try { await openOperationDetail(ctx, params.operationId); }
       catch (detailError) { openDrawer("Operation detail", errorState(detailError, () => openOperationDetail(ctx, params.operationId).catch(() => {}))); }
     }

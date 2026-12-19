@@ -1,0 +1,493 @@
+{
+  "build": {
+    "file_count": 29,
+    "findings": [],
+    "manifest_sha256": "bb80c2ededb8ee7d0b9acd72aaf07afcd0d42c9e15ed793c3bd89911e206e82c",
+    "node_toolchain_available": false,
+    "ok": true,
+    "total_bytes": 613098,
+    "validation_ok": true
+  },
+  "frontend": {
+    "auth_mode": "local_dev_sessions",
+    "checks": {
+      "approval_detail_binding_note": true,
+      "approval_detail_plain_sections": true,
+      "approval_technical_policy_binding": true,
+      "approvals_plain_language": true,
+      "approvals_progress_visible": true,
+      "audit_plain_summary": true,
+      "audit_raw_hidden_by_default": true,
+      "audit_technical_details": true,
+      "copilot_distinguishes_ai_and_facts": true,
+      "copilot_no_fabricated_block": true,
+      "copilot_policy_suggestion": true,
+      "copilot_provider_status": true,
+      "copilot_risk_suggestion": true,
+      "copilot_structured_sections": true,
+      "copilot_suggestion_list": true,
+      "copilot_suggestion_worked": true,
+      "copilot_suggestions": [
+        "Explain my recent payments. Payments on record, their statuses and anything unresolved",
+        "Why was this payment blocked? Check whether any payment was blocked and see the reason",
+        "What requires my attention? Approvals, policy warnings and unresolved payments",
+        "Explain the current treasury policy. What the active rules allow, require approval for or block",
+        "Summarize recent risk findings. What the latest invoice risk assessment found"
+      ],
+      "copilot_technical_details": true,
+      "copilot_technical_hidden_by_default": true,
+      "desktop_1920_overflow_px": 0,
+      "fonts": {
+        "addressFamily": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, \"Cascadia Code\", Consolas, \"Liberation Mono\", monospace",
+        "amountFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "body": 15,
+        "button": 14,
+        "cardTitle": 18,
+        "interLoaded": true,
+        "nav": 14.5,
+        "pageTitle": 31,
+        "plexMonoLoaded": true,
+        "secondaryMin": 13
+      },
+      "fonts_loaded": true,
+      "grouped_nav_groups": [
+        {
+          "label": "Home",
+          "paths": [
+            "/overview"
+          ]
+        },
+        {
+          "label": "Finance",
+          "paths": [
+            "/payments",
+            "/invoices",
+            "/treasury"
+          ]
+        },
+        {
+          "label": "Security",
+          "paths": [
+            "/approvals",
+            "/risk",
+            "/audit"
+          ]
+        },
+        {
+          "label": "Intelligence",
+          "paths": [
+            "/copilot"
+          ]
+        },
+        {
+          "label": "System",
+          "paths": [
+            "/operations",
+            "/settings"
+          ]
+        }
+      ],
+      "help_drawer_bilingual": true,
+      "invoice_detail_plain_sections": true,
+      "invoice_technical_details": true,
+      "invoice_technical_hidden": true,
+      "invoices_plain_table": true,
+      "mobile_no_horizontal_overflow": true,
+      "mobile_overflow_px": {
+        "approvals": 0,
+        "audit": 0,
+        "copilot": 0,
+        "overview": 0,
+        "payments": 0,
+        "treasury": 0
+      },
+      "operations_advanced_hub": true,
+      "operator_name": "Alice Operator",
+      "overview_attention_explains": true,
+      "overview_kpi_count": 4,
+      "overview_technical_hash_hidden": true,
+      "overview_wallet_not_connected": true,
+      "payment_detail_sections": true,
+      "payment_technical_details": true,
+      "payment_technical_hidden_by_default": true,
+      "payments_human_statuses": true,
+      "payments_status_guide_hides_internal_names": true,
+      "plain_language_guides": true,
+      "risk_detail_plain_sections": true,
+      "risk_detail_technical_evidence": true,
+      "risk_detail_technical_hidden": true,
+      "risk_plain_explanation": true,
+      "risk_raw_features_hidden_by_default": true,
+      "serious_browser_errors": [],
+      "serious_browser_errors_after_mobile": [],
+      "session_token_session_storage_only": true,
+      "settings_shows_m017": true,
+      "tooltips_present": true,
+      "treasury_decision_drawer_plain": true,
+      "treasury_decision_technical_details": true,
+      "treasury_hash_hidden_by_default": true,
+      "treasury_plain_language_rules": true,
+      "treasury_technical_details": true,
+      "typography_scale": true
+    },
+    "checks_all_passed": true,
+    "environment": "real loopback API + local-dev auth + static frontend in headless Chrome + temporary synthetic local state; no live wallet/RPC/external services",
+    "frontend_tested": true,
+    "screenshots": [
+      {
+        "bytes": 56262,
+        "file": "screenshots/m017-login.png",
+        "page": "login",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 310589,
+        "file": "screenshots/m017-overview-desktop.png",
+        "page": "overview-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 260487,
+        "file": "screenshots/m017-help-drawer-desktop.png",
+        "page": "help-drawer-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 305600,
+        "file": "screenshots/m017-overview-1920.png",
+        "page": "overview-1920",
+        "viewport": "1920x1080"
+      },
+      {
+        "bytes": 160705,
+        "file": "screenshots/m017-payments-desktop.png",
+        "page": "payments-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 365301,
+        "file": "screenshots/m017-treasury-desktop.png",
+        "page": "treasury-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 176721,
+        "file": "screenshots/m017-approvals-desktop.png",
+        "page": "approvals-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 146310,
+        "file": "screenshots/m017-invoices-desktop.png",
+        "page": "invoices-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 167630,
+        "file": "screenshots/m017-risk-desktop.png",
+        "page": "risk-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 263922,
+        "file": "screenshots/m017-audit-desktop.png",
+        "page": "audit-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 248483,
+        "file": "screenshots/m017-copilot-desktop.png",
+        "page": "copilot-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 220079,
+        "file": "screenshots/m017-operations-desktop.png",
+        "page": "operations-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 354159,
+        "file": "screenshots/m017-settings-desktop.png",
+        "page": "settings-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 398288,
+        "file": "screenshots/m017-infrastructure-desktop.png",
+        "page": "infrastructure-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 389854,
+        "file": "screenshots/m017-trust-desktop.png",
+        "page": "trust-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 204412,
+        "file": "screenshots/m017-payment-detail-desktop.png",
+        "page": "payment-detail-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 238301,
+        "file": "screenshots/m017-treasury-decision-desktop.png",
+        "page": "treasury-decision-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 204616,
+        "file": "screenshots/m017-approval-detail-desktop.png",
+        "page": "approval-detail-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 178614,
+        "file": "screenshots/m017-invoice-detail-desktop.png",
+        "page": "invoice-detail-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 232119,
+        "file": "screenshots/m017-risk-detail-desktop.png",
+        "page": "risk-detail-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 274880,
+        "file": "screenshots/m017-copilot-response-desktop.png",
+        "page": "copilot-response-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 220983,
+        "file": "screenshots/m017-copilot-no-blocked-desktop.png",
+        "page": "copilot-no-blocked-desktop",
+        "viewport": "1440x1000"
+      },
+      {
+        "bytes": 183605,
+        "file": "screenshots/m017-overview-mobile.png",
+        "page": "overview-mobile",
+        "viewport": "390x844"
+      },
+      {
+        "bytes": 121040,
+        "file": "screenshots/m017-payments-mobile.png",
+        "page": "payments-mobile",
+        "viewport": "390x844"
+      },
+      {
+        "bytes": 204199,
+        "file": "screenshots/m017-treasury-mobile.png",
+        "page": "treasury-mobile",
+        "viewport": "390x844"
+      },
+      {
+        "bytes": 143935,
+        "file": "screenshots/m017-approvals-mobile.png",
+        "page": "approvals-mobile",
+        "viewport": "390x844"
+      },
+      {
+        "bytes": 227050,
+        "file": "screenshots/m017-copilot-mobile.png",
+        "page": "copilot-mobile",
+        "viewport": "390x844"
+      },
+      {
+        "bytes": 162026,
+        "file": "screenshots/m017-audit-mobile.png",
+        "page": "audit-mobile",
+        "viewport": "390x844"
+      }
+    ]
+  },
+  "generated_at": 1800000000,
+  "milestone": "M017",
+  "schema": "cipherus-m017-frontend-evidence-v1",
+  "screenshots": [
+    {
+      "bytes": 56262,
+      "file": "screenshots/m017-login.png",
+      "page": "login",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 310589,
+      "file": "screenshots/m017-overview-desktop.png",
+      "page": "overview-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 260487,
+      "file": "screenshots/m017-help-drawer-desktop.png",
+      "page": "help-drawer-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 305600,
+      "file": "screenshots/m017-overview-1920.png",
+      "page": "overview-1920",
+      "viewport": "1920x1080"
+    },
+    {
+      "bytes": 160705,
+      "file": "screenshots/m017-payments-desktop.png",
+      "page": "payments-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 365301,
+      "file": "screenshots/m017-treasury-desktop.png",
+      "page": "treasury-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 176721,
+      "file": "screenshots/m017-approvals-desktop.png",
+      "page": "approvals-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 146310,
+      "file": "screenshots/m017-invoices-desktop.png",
+      "page": "invoices-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 167630,
+      "file": "screenshots/m017-risk-desktop.png",
+      "page": "risk-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 263922,
+      "file": "screenshots/m017-audit-desktop.png",
+      "page": "audit-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 248483,
+      "file": "screenshots/m017-copilot-desktop.png",
+      "page": "copilot-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 220079,
+      "file": "screenshots/m017-operations-desktop.png",
+      "page": "operations-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 354159,
+      "file": "screenshots/m017-settings-desktop.png",
+      "page": "settings-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 398288,
+      "file": "screenshots/m017-infrastructure-desktop.png",
+      "page": "infrastructure-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 389854,
+      "file": "screenshots/m017-trust-desktop.png",
+      "page": "trust-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 204412,
+      "file": "screenshots/m017-payment-detail-desktop.png",
+      "page": "payment-detail-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 238301,
+      "file": "screenshots/m017-treasury-decision-desktop.png",
+      "page": "treasury-decision-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 204616,
+      "file": "screenshots/m017-approval-detail-desktop.png",
+      "page": "approval-detail-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 178614,
+      "file": "screenshots/m017-invoice-detail-desktop.png",
+      "page": "invoice-detail-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 232119,
+      "file": "screenshots/m017-risk-detail-desktop.png",
+      "page": "risk-detail-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 274880,
+      "file": "screenshots/m017-copilot-response-desktop.png",
+      "page": "copilot-response-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 220983,
+      "file": "screenshots/m017-copilot-no-blocked-desktop.png",
+      "page": "copilot-no-blocked-desktop",
+      "viewport": "1440x1000"
+    },
+    {
+      "bytes": 183605,
+      "file": "screenshots/m017-overview-mobile.png",
+      "page": "overview-mobile",
+      "viewport": "390x844"
+    },
+    {
+      "bytes": 121040,
+      "file": "screenshots/m017-payments-mobile.png",
+      "page": "payments-mobile",
+      "viewport": "390x844"
+    },
+    {
+      "bytes": 204199,
+      "file": "screenshots/m017-treasury-mobile.png",
+      "page": "treasury-mobile",
+      "viewport": "390x844"
+    },
+    {
+      "bytes": 143935,
+      "file": "screenshots/m017-approvals-mobile.png",
+      "page": "approvals-mobile",
+      "viewport": "390x844"
+    },
+    {
+      "bytes": 227050,
+      "file": "screenshots/m017-copilot-mobile.png",
+      "page": "copilot-mobile",
+      "viewport": "390x844"
+    },
+    {
+      "bytes": 162026,
+      "file": "screenshots/m017-audit-mobile.png",
+      "page": "audit-mobile",
+      "viewport": "390x844"
+    }
+  ],
+  "secrets_included": false,
+  "tests": {
+    "command": "python -m pytest tests/frontend -q",
+    "duration_seconds": 54.943,
+    "exit_code": 0,
+    "summary": "31 passed, 0 failed, 0 errors, 0 skipped in 54.943s",
+    "totals": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 31
+    }
+  }
+}

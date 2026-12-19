@@ -1,15 +1,27 @@
 import { icon } from "../icons.js";
 import {
-  h, clear, pageHeader, card, badge, statusBadge, provenanceBadge, formatTime, shortHash,
+  h, clear, pageHeader, card, badge, provenanceBadge, formatShortTime, formatTime, shortHash,
   loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails, metricCard,
+  keyValueGrid, kvList, jsonDetails, detailsPanel, factsList, notice,
+  riskLevelBadge, riskLevelLabel, riskLevelTone, humanizeCode,
 } from "../ui.js";
 
 function riskTone(level) {
-  const value = String(level || "").toUpperCase();
-  if (["CRITICAL", "HIGH"].includes(value)) return "danger";
-  if (value === "MEDIUM") return "warn";
-  if (value === "LOW") return "success";
+  return riskLevelTone(level);
+}
+
+function actionLabel(value) {
+  const raw = String(value || "").toUpperCase();
+  if (["ALLOW", "PROCEED_UNDER_TREASURY_POLICY", "PROCEED"].includes(raw)) return "Proceed under normal treasury rules";
+  if (["REVIEW", "MANUAL_REVIEW", "HOLD"].includes(raw)) return "Review manually before paying";
+  if (raw === "BLOCK") return "Blocked by risk rules";
+  return raw ? humanizeCode(value) : "Not specified";
+}
+
+function findingTone(status) {
+  const raw = String(status || "").toUpperCase();
+  if (["ASSESSED", "OK", "COMPLETED"].includes(raw)) return "success";
+  if (["FAILED", "ERROR", "REJECTED"].includes(raw)) return "danger";
   return "muted";
 }
 
@@ -19,10 +31,10 @@ function scoreBlock(score, level) {
     h("div", { class: "risk-score" },
       h("span", { class: "risk-score__value", text: String(score ?? "—") }),
       h("span", { class: "risk-score__scale", text: "/ 100" }),
-      badge(level || "UNKNOWN", riskTone(level)),
+      riskLevelBadge(level || "UNKNOWN"),
     ),
     numeric !== null ? h("progress", { class: "score-progress", max: "100", value: String(numeric), "aria-label": `Score ${numeric} of 100` }) : null,
-    h("div", { class: "subtle", text: "Not a calibrated probability. Do not treat as a fraud guarantee." }),
+    h("div", { class: "subtle", text: "Not a probability of fraud. Use it as a warning signal for review." }),
   );
 }
 
@@ -31,85 +43,117 @@ function renderRiskDetail(record, model) {
   const ai = record.ai_risk || {};
   const combined = record.combined_risk || {};
   const contributions = record.contributions || [];
+  const combinedLevel = combined.risk_level || record.combined_risk_level || "UNKNOWN";
+  const combinedScore = combined.risk_score ?? record.combined_risk_score ?? record.risk_score;
+  const topAction = record.recommended_action || combined.recommended_action || ai.recommended_action || det.recommended_action;
+  const limitations = record.limitations || [];
+  const reasonsDet = det.reason_codes || [];
+  const aiReasons = ai.reasons || [];
+
   const contribTable = dataTable([
     { label: "Feature", render: (c) => h("span", { class: "mono", text: c.feature || "—" }) },
     { label: "Description", render: (c) => c.description || "—" },
     { label: "Contribution", render: (c) => h("span", { class: "mono", text: c.contribution === null || c.contribution === undefined ? "—" : String(c.contribution) }) },
-    { label: "Direction", render: (c) => badge(c.direction || "—", c.direction === "UP" || c.direction === "INCREASES_RISK" ? "danger" : "muted") },
+    { label: "Direction", render: (c) => badge(humanizeCode(c.direction || "—"), c.direction === "UP" || c.direction === "INCREASES_RISK" ? "danger" : "muted") },
     { label: "Imputed", render: (c) => (c.imputed ? "yes" : "no") },
-  ], contributions, { empty: emptyState("No feature contributions", "Contributions were not exposed for this assessment.", { iconName: "list" }) });
+  ], contributions, { empty: emptyState("No feature contributions", "No detailed feature contributions were recorded for this assessment.", { iconName: "list" }) });
 
   return h("div", { class: "stack" },
-    h("div", { class: "callout callout--warn" },
-      icon("alert-triangle", { size: 17 }),
-      h("div", {}, h("div", { class: "callout__title", text: "Deterministic findings are distinct from AI/model output" }), "Fraud model output is evaluated on synthetic training data. Scores are not probabilities. AI Copilot interpretations are advisory only and never authoritative."),
+    h("div", { class: "drawer-summary" },
+      h("div", { class: "drawer-summary__main" },
+        h("span", { class: "drawer-summary__label", text: "Overall risk finding" }),
+        h("span", { class: "drawer-summary__value", text: `${riskLevelLabel(combinedLevel)} risk` }),
+        h("div", { class: "drawer-summary__meta" },
+          riskLevelBadge(combinedLevel),
+          h("span", { class: "subtle", text: `Score ${combinedScore ?? "—"}/100 · not a probability` }),
+        ),
+      ),
+      h("span", { class: "subtle", text: formatShortTime(record.created_at) }),
     ),
-    h("div", { class: "row row--between" },
-      h("div", { class: "row row--tight" }, statusBadge(record.status), badge(record.prediction || "NO_PREDICTION", "muted"), record.model_version ? badge(`model ${record.model_version}`, "info") : null),
-      provenanceBadge("advisory"),
+    notice(
+      "What this means",
+      "A risk score is not a probability of fraud and does not prove that an invoice is safe or fraudulent. It is a warning signal built from deterministic rules and a model trained on synthetic data. Treasury policy and approvals still decide whether a payment can proceed.",
+      { tone: "warn", iconName: "shield-alert" },
+    ),
+    h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Overall recommended next step" }),
+      h("div", { class: "callout callout--info" }, icon("arrow-right", { size: 17 }), h("div", {}, h("div", { class: "callout__title", text: actionLabel(topAction) }), "Review the findings below before approving or paying. Risk findings do not override treasury policy or approval requirements.")),
     ),
     h("div", { class: "grid grid--2" },
-      h("div", { class: "response-block response-block--decision" },
-        h("div", { class: "response-block__head" }, icon("scale", { size: 14 }), "Deterministic invoice risk"),
-        h("div", { class: "response-block__body" }, h("div", { class: "stack" },
-          scoreBlock(det.risk_score, det.risk_level),
-          kvList([{ label: "Recommended action", value: det.recommended_action || "—" }, { label: "Reason codes", value: (det.reason_codes || []).join(", ") || "—" }]),
-        )),
+      h("section", { class: "answer-card" },
+        h("div", { class: "answer-card__top" }, icon("scale", { size: 15 }), h("strong", { text: "Deterministic findings" }), h("span", { class: "subtle", text: "Rule-based" })),
+        h("div", { class: "answer-section" },
+          scoreBlock(det.risk_score, det.risk_level || "UNKNOWN"),
+          factsList([
+            { label: "Recommended next step", value: actionLabel(det.recommended_action) },
+            { label: "What triggered it", value: reasonsDet.length ? reasonsDet.map(humanizeCode).join(", ") : "No deterministic risk rules flagged this invoice." },
+          ]),
+        ),
       ),
-      h("div", { class: "response-block response-block--advisory" },
-        h("div", { class: "response-block__head" }, icon("shield-alert", { size: 14 }), "AI fraud model output (synthetic-data trained)"),
-        h("div", { class: "response-block__body" }, h("div", { class: "stack" },
-          scoreBlock(ai.risk_score, ai.risk_level),
-          kvList([
-            { label: "Status", value: ai.status || "—" },
-            { label: "Recommended action", value: ai.recommended_action || "—" },
-            { label: "Confidence", value: record.confidence || "—" },
-            { label: "Reasons", value: (ai.reasons || []).join(", ") || "—" },
+      h("section", { class: "answer-card" },
+        h("div", { class: "answer-card__top" }, icon("sparkles", { size: 15 }), h("strong", { text: "AI model assessment" }), badge("Advisory", "warn")),
+        h("div", { class: "answer-section" },
+          scoreBlock(ai.risk_score, ai.risk_level || "UNKNOWN"),
+          factsList([
+            { label: "Model status", value: badge(humanizeCode(ai.status || "NOT ASSESSED").replace(/^Assessed$/i, "Assessed"), findingTone(ai.status)) },
+            { label: "Recommended next step", value: actionLabel(ai.recommended_action) },
+            { label: "Confidence", value: ai.confidence || record.confidence || "Not recorded" },
+            { label: "Model reasons", value: aiReasons.length ? aiReasons.map(humanizeCode).join(", ") : "No model reasons were recorded." },
           ]),
           ai.explanation ? h("p", { class: "subtle", text: ai.explanation }) : null,
-        )),
+        ),
       ),
     ),
-    h("div", { class: "response-block" },
-      h("div", { class: "response-block__head" }, icon("layers", { size: 14 }), "Combined risk fusion"),
-      h("div", { class: "response-block__body" }, kvList([
-        { label: "Combined level", value: badge(combined.risk_level || record.combined_risk_level || "UNKNOWN", riskTone(combined.risk_level || record.combined_risk_level)) },
-        { label: "Combined score", value: `${combined.risk_score ?? record.combined_risk_score ?? "—"} / 100` },
-        { label: "Method", value: combined.method || "—" },
-        { label: "Top-level recommended action", value: record.recommended_action || "—" },
-        { label: "Top-level reason codes", value: (record.reason_codes || []).join(", ") || "—" },
-      ])),
+    h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Combined risk" }),
+      factsList([
+        { label: "Combined level", value: riskLevelBadge(combinedLevel) },
+        { label: "Combined score", value: `${combinedScore ?? "—"} / 100`, hint: "Not a probability of fraud", tip: "A warning score out of 100. It is not a probability and does not prove fraud or safety." },
+        { label: "How it was combined", value: combined.method ? humanizeCode(combined.method) : "Deterministic and model findings considered together" },
+        { label: "Why it matters", value: "Elevated findings may need a manual review before an invoice is paid. The score alone never blocks or approves a payment." },
+      ]),
     ),
-    card("Feature contributions", "Top bounded contribution records exposed by FraudStore context", contribTable),
-    h("div", { class: "response-block" },
-      h("div", { class: "response-block__head" }, icon("database", { size: 14 }), "Provenance, limitations & metadata"),
-      h("div", { class: "response-block__body" }, h("div", { class: "stack" },
+    limitations.length ? h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Keep in mind" }),
+      h("ul", { class: "answer-list" }, limitations.map((item) => h("li", { text: item }))),
+    ) : null,
+    h("div", { class: "row" }, linkButton("Ask Copilot to explain this finding", "#/copilot", { variant: "ghost", iconName: "sparkles" })),
+    detailsPanel("Technical details", h("div", { class: "stack" },
+      h("section", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Identifiers and provenance" }),
         keyValueGrid([
           ["Assessment ID", h("span", { class: "mono break", text: record.assessment_id || "—" })],
           ["Invoice record", h("span", { class: "mono break", text: record.invoice_record_id || "—" })],
           ["Intent ID", record.intent_id || "—"],
+          ["Raw status", record.status || "—"],
+          ["Prediction", record.prediction || "—"],
           ["Model version", record.model_version || "—"],
           ["Feature schema", record.feature_schema_version || "—"],
           ["Feature coverage", record.feature_coverage === null || record.feature_coverage === undefined ? "—" : `${Math.round(record.feature_coverage * 1000) / 10}%`],
           ["Created", formatTime(record.created_at)],
-          ["Integrity", badge(record.integrity_status || "UNKNOWN", record.integrity_status === "VERIFIED" ? "success" : "muted")],
+          ["Integrity", record.integrity_status || "—"],
+          ["Classification", record.classification || "—"],
           ["Provenance", (record.provenance?.services || []).join(", ") || "—"],
+          ["Deterministic reason codes", reasonsDet.join(", ") || "None"],
+          ["Top-level reason codes", (record.reason_codes || []).join(", ") || "None"],
         ]),
-        (record.limitations || []).length ? h("div", { class: "callout" }, icon("info", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Limitations" }), h("ul", { class: "recommendations" }, record.limitations.map((item) => h("li", { text: item }))))) : null,
-        model ? jsonDetails("Registered model metadata", model) : null,
-        h("div", { class: "row" }, linkButton("Ask Copilot to explain risk (advisory)", "#/copilot", { variant: "ghost", iconName: "sparkles" })),
-      )),
-    ),
-    jsonDetails("Raw minimized risk context", record),
+      ),
+      h("section", { class: "drawer-section" },
+        h("h4", { class: "drawer-section__title", text: "Feature contributions (model evidence)" }),
+        contribTable,
+      ),
+      model ? jsonDetails("Registered model metadata", model) : null,
+      jsonDetails("Raw minimized risk context", record),
+    )),
   );
 }
 
 async function openRiskDetail(ctx, assessmentId) {
   const payload = await ctx.api.getRiskDetail(assessmentId);
   const data = payload.data || {};
-  if (!payload.available) { openDrawer("Risk assessment detail", capabilityGate(payload, "Risk detail")); return; }
-  if (!data.found) { openDrawer("Risk assessment detail", emptyState("Assessment not found", `No fraud assessment exists for ${assessmentId}.`, { iconName: "shield-alert" })); return; }
-  openDrawer("Risk assessment detail", renderRiskDetail(data.record, data.model), { subtitle: `Assessment ${data.record.assessment_id}` });
+  if (!payload.available) { openDrawer("Risk finding details", capabilityGate(payload, "Risk detail")); return; }
+  if (!data.found) { openDrawer("Risk finding details", emptyState("Assessment not found", `No fraud assessment exists for ${assessmentId}.`, { iconName: "shield-alert" })); return; }
+  openDrawer("Risk finding details", renderRiskDetail(data.record, data.model), { subtitle: formatShortTime(data.record.created_at) });
 }
 
 function renderList(container, ctx, payload, state) {
@@ -120,54 +164,59 @@ function renderList(container, ctx, payload, state) {
       state.q = event.currentTarget.elements.q.value.trim();
       render(container, ctx, { preserveFilters: true });
     } },
-    h("div", { class: "input-wrap" }, icon("search", { size: 15 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search assessment, invoice, risk level, action…", value: state.q || "", "aria-label": "Search risk assessments" })),
+    h("div", { class: "input-wrap" }, icon("search", { size: 16 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search assessment, invoice, risk level or recommended step…", value: state.q || "", "aria-label": "Search risk assessments" })),
     button("Search", { type: "submit", iconName: "search", variant: "secondary" }),
     button("Reset", { type: "button", iconName: "refresh-cw", variant: "ghost", onClick: () => { state.q = ""; render(container, ctx); } }),
   );
+
+  const elevatedCount = items.filter((r) => ["HIGH", "CRITICAL"].includes(String((r.combined_risk || {}).risk_level || r.combined_risk_level || "").toUpperCase())).length;
+
   const table = dataTable([
-    { label: "Assessment", render: (r) => h("div", {}, h("div", { class: "cell-main mono", text: shortHash(r.assessment_id, 14, 5) }), h("div", { class: "cell-sub", text: r.invoice_record_id ? `invoice ${shortHash(r.invoice_record_id, 12, 4)}` : "no invoice link" })) },
-    { label: "Status / prediction", render: (r) => h("div", { class: "row row--tight" }, statusBadge(r.status), badge(r.prediction || "—", "muted")) },
-    { label: "Risk score", render: (r) => h("div", {}, h("div", { class: "cell-main mono", text: `${r.risk_score ?? "—"} / 100` }), h("div", { class: "cell-sub", text: r.risk_level || "—" })) },
-    { label: "Combined", render: (r) => badge(r.combined_risk_level || "UNKNOWN", riskTone(r.combined_risk_level)) },
-    { label: "Recommended action", render: (r) => h("span", { class: "mono", text: r.recommended_action || "—" }) },
-    { label: "Created", render: (r) => h("span", { class: "subtle nowrap", text: formatTime(r.created_at) }) },
-    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 14 })) },
+    { label: "Assessment", render: (r) => h("div", {}, h("div", { class: "cell-main", text: `Assessment ${shortHash(r.assessment_id, 8, 4)}` }), h("div", { class: "cell-sub", text: formatShortTime(r.created_at) })) },
+    { label: "Invoice", render: (r) => h("span", { class: "address", title: r.invoice_record_id || "", text: r.invoice_record_id ? shortHash(r.invoice_record_id, 10, 5) : "Not recorded" }) },
+    { label: "Deterministic findings", render: (r) => { const det = r.deterministic_risk || {}; return h("div", {}, riskLevelBadge(det.risk_level || "UNKNOWN"), h("div", { class: "cell-sub", text: `${det.risk_score ?? "—"}/100 · rule-based` })); } },
+    { label: "AI model assessment", render: (r) => { const ai = r.ai_risk || {}; return h("div", {}, riskLevelBadge(ai.risk_level || "UNKNOWN"), h("div", { class: "cell-sub", text: `${ai.risk_score ?? "—"}/100 · advisory model` })); } },
+    { label: "Overall risk", render: (r) => { const combined = r.combined_risk || {}; const level = combined.risk_level || r.combined_risk_level || "UNKNOWN"; const score = combined.risk_score ?? r.combined_risk_score; return h("div", {}, riskLevelBadge(level), h("div", { class: "cell-sub", text: `${score ?? "—"}/100 · not a probability` })); } },
+    { label: "Recommended next step", render: (r) => h("span", { class: "cell-reason", text: actionLabel(r.recommended_action || (r.ai_risk || {}).recommended_action || (r.deterministic_risk || {}).recommended_action) }) },
+    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 15 })) },
   ], items, {
     empty: emptyState("No risk assessments", "The fraud store is available but contains no assessments matching this search.", { iconName: "shield-alert" }),
     onRowClick: (r) => ctx.navigate(`/risk/${encodeURIComponent(r.assessment_id)}`),
   });
 
   const models = data.models || [];
-  const modelCard = card("Model registry", `${data.total_in_store ?? 0} assessment(s) in store · ${data.models?.length ?? 0} model(s) registered`, models.length ? h("div", { class: "stack-list" }, models.map((model) => h("div", { class: "list-row" },
-    h("div", { class: "list-row__icon" }, icon("layers", { size: 15 })),
-    h("div", { class: "list-row__main" },
-      h("div", { class: "list-row__title", text: model.model_version || "model" }),
-      h("div", { class: "list-row__sub", text: `${model.model_type || "model"} · dataset ${model.dataset_version || "—"} · hash ${shortHash(model.artifact_hash, 14, 6)}` }),
-    ),
-  ))) : emptyState("No models registered", "Fraud model registry metadata is not available.", { iconName: "layers" }), { actions: [provenanceBadge("live")] });
+  const technicalRegistry = h("div", { class: "stack" },
+    models.length ? h("div", { class: "stack-list" }, models.map((model) => h("div", { class: "list-row" },
+      h("div", { class: "list-row__icon" }, icon("layers", { size: 16 })),
+      h("div", { class: "list-row__main" },
+        h("div", { class: "list-row__title", text: model.model_version || "model" }),
+        h("div", { class: "list-row__sub", text: `${model.model_type || "model"} · dataset ${model.dataset_version || "—"} · artifact hash ${shortHash(model.artifact_hash, 14, 6)}` }),
+      ),
+    ))) : emptyState("No models registered", "Fraud model registry metadata is not available.", { iconName: "layers" }),
+    data.integrity ? keyValueGrid([["Store integrity", data.integrity.status || "—"], ["Records checked", String(data.integrity.records_checked ?? "—")]]) : null,
+  );
 
   clear(container);
   container.append(
-    pageHeader("Risk Intelligence", "Deterministic invoice risk, synthetic-data fraud model output, provenance and limitations. Scores are never shown as probabilities or guarantees.", [
-      linkButton("Explain via Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
+    pageHeader("Risk Intelligence", "Review risk findings for invoices. A score is a warning signal, not a probability of fraud.", [
+      linkButton("Ask Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
     ]),
-    h("div", { class: "callout callout--warn" },
-      icon("alert-triangle", { size: 17 }),
-      h("div", {}, h("div", { class: "callout__title", text: "Scores are not probabilities — deterministic findings and advisory model output" }), "Fraud Intelligence is trained and evaluated on synthetic data. Scores are not probabilities and do not establish real-world fraud detection accuracy. AI Copilot interpretations add advisory text only and cannot change policy decisions."),
+    notice(
+      "Risk scores are not probabilities — deterministic findings and AI assessments are different",
+      "Rule-based findings come from deterministic checks. The AI model is trained and evaluated on synthetic data and its output is advisory only. Neither score proves fraud or guarantees safety, and AI cannot change treasury policy decisions.",
+      { tone: "warn", iconName: "shield-alert" },
     ),
-    h("div", { class: "section-gap" }),
-    h("div", { class: "grid grid--4" },
-      metricCard("Assessments visible", `${items.length} / ${data.total_in_store ?? items.length}`, "shield-alert", { provenance: "live", meta: "Fraud assessments visible in this read-only view", foot: badge("FRAUD STORE", "muted") }),
-      metricCard("Registered models", String((data.models || []).length), "layers", { provenance: "live", meta: "Synthetic-data model registry metadata", foot: badge("SYNTHETIC TRAINING", "muted") }),
-      metricCard("Store integrity", data.integrity?.status || "UNKNOWN", "database", { provenance: data.integrity ? "live" : "unavailable", meta: `${data.integrity?.records_checked ?? "—"} record(s) checked`, foot: badge("LOCAL VERIFICATION", "muted") }),
-      metricCard("Score semantics", "Not probabilities", "scale", { provenance: "live", meta: "Scores are deterministic/model outputs, not fraud guarantees", foot: badge("ADVISORY MODEL", "muted") }),
+    h("div", { class: "section-gap summary-strip" },
+      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Assessments" }), h("div", { class: "summary-strip__value", text: `${items.length} / ${data.total_in_store ?? items.length}` }), h("div", { class: "summary-strip__meta", text: "Visible risk assessments" })),
+      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Elevated findings" }), h("div", { class: "summary-strip__value", text: String(elevatedCount) }), h("div", { class: "summary-strip__meta", text: elevatedCount ? "High or critical overall risk — review needed" : "Nothing rated high or critical" })),
+      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Registered models" }), h("div", { class: "summary-strip__value", text: String(models.length) }), h("div", { class: "summary-strip__meta", text: "Synthetic-data model registry metadata" })),
+      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Local record check" }), h("div", { class: "summary-strip__value" }, badge(data.integrity ? (data.integrity.status === "VERIFIED" ? "Verified locally" : humanizeCode(data.integrity.status)) : "Not checked", data.integrity?.status === "VERIFIED" ? "success" : "muted")), h("div", { class: "summary-strip__meta", text: `${data.integrity?.records_checked ?? "—"} record(s) checked` })),
     ),
-    h("div", { class: "grid grid--sidebar section-gap" },
-      card("Fraud assessments", `${data.total_in_store ?? items.length} in store · ${items.length} shown`, h("div", {}, filterBar, table,
-        data.integrity ? h("div", { class: "row row--tight table-footnote" }, h("span", { class: "subtle", text: "Store integrity:" }), badge(data.integrity.status || "UNKNOWN", data.integrity.status === "VERIFIED" ? "success" : "warn")) : null,
-      ), { actions: [provenanceBadge("live"), badge("SYNTHETIC TRAINING", "muted")], className: "card--table" }),
-      modelCard,
-    ),
+    card("Fraud assessments", `${data.total_in_store ?? items.length} in store · ${items.length} shown — open a row to see why the finding matters`, h("div", {}, filterBar, table), {
+      actions: [provenanceBadge("live")],
+      className: "card--table",
+    }),
+    detailsPanel("Technical details — model registry and scoring metadata", technicalRegistry, { className: "section-gap" }),
   );
 }
 
@@ -176,7 +225,7 @@ export async function render(container, ctx, route = {}) {
   const query = route.query || {};
   const state = container.__riskState || { q: query.q || "" };
   container.__riskState = state;
-  if (!params.assessmentId) clear(container).appendChild(loadingState("Loading risk intelligence…"));
+  if (!params.assessmentId) clear(container).appendChild(loadingState("Loading risk assessments…"));
   try {
     const payload = await ctx.api.getRisk({ q: state.q || undefined, limit: 100 });
     if (!ctx.isCurrent()) return;
@@ -192,7 +241,7 @@ export async function render(container, ctx, route = {}) {
       try {
         await openRiskDetail(ctx, params.assessmentId);
       } catch (detailError) {
-        openDrawer("Risk assessment detail", errorState(detailError, () => openRiskDetail(ctx, params.assessmentId).catch(() => {})));
+        openDrawer("Risk finding details", errorState(detailError, () => openRiskDetail(ctx, params.assessmentId).catch(() => {})));
       }
     }
   } catch (error) {

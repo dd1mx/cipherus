@@ -141,12 +141,16 @@ def test_login_and_readonly_frontend_matches_authoritative_m015_backend_states(t
         # 10-11. Payments page shows transaction status/confirmations and policy/approval references; no actions.
         _go(session, base, "payments", "Payments", "Payment history")
         payments_text = session.text()
-        assert "INV-M015-E2E-1" in payments_text and "confirmed" in payments_text.lower()
+        # M017: user-facing status label is "Completed" (the raw confirmed state is in technical details).
+        assert "INV-M015-E2E-1" in payments_text and ("completed" in payments_text.lower() or "confirmed" in payments_text.lower())
         assert "Payment execution is not exposed through the frontend" in payments_text
         # 12. Policy and approval visibility.
         _go(session, base, "treasury", "Treasury & Policies", "Active treasury policy")
         treasury_text = session.text()
-        assert stack["policy"].policy_hash[:12] in treasury_text and "Policy modification is not available in the frontend" in treasury_text
+        assert "Policy modification is not available in the frontend" in treasury_text
+        # M017: hashes live in the advanced details panel, not the default plain-language view.
+        session.evaluate("document.querySelector('#page .tech-details').open = true; true")
+        assert stack["policy"].policy_hash[:12] in session.text("#page")
         _go(session, base, "approvals", "Approvals", "Approval requirements")
         approvals_text = session.text()
         assert "No approval or signing authority in the browser" in approvals_text
