@@ -39,7 +39,7 @@ A team of three equal members.
 | --- | --- |
 | [@dd1mx](https://github.com/dd1mx) | Payment core and Zcash integration |
 | [@madi-droid](https://github.com/madi-droid) | Interface and demo |
-| TODO: name | TODO: role |
+| Balzhan | Video editing, montage and demo video |
 
 ## 2. Project Description
 
