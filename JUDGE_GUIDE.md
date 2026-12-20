@@ -200,7 +200,7 @@ Then open <http://127.0.0.1:8787/> and sign in as `operator1`. Sessions are loca
 
 ### E. Optional live testnet run (advanced, NOT needed for judging)
 
-The repository already contains the recorded evidence. Re-running live requires a `zecd` (`v0.12.0-rc2`) wallet server on loopback, testnet TAZ from a faucet, `.env` with RPC settings, and an explicit second safety opt-in. It is **testnet only** and must never use mainnet keys or real funds. In short (full steps and configuration are in the README section *Zcash testnet setup*):
+The repository already contains the recorded evidence. Re-running live requires a `zecd` (`v0.12.0-rc2`) wallet server on loopback, testnet TAZ from a faucet, `.env` with RPC settings, and an explicit second safety opt-in. It is **testnet only** and must never use mainnet keys or real funds. In short (full steps and configuration are in [docs/TECHNICAL_README.md](docs/TECHNICAL_README.md), section *Reproducing the real testnet run*):
 
 ```powershell
 # After zecd is running on 127.0.0.1:18232 and .env is configured from .env.example:
