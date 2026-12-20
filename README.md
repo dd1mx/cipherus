@@ -37,11 +37,29 @@ A minimal, reproducible foundation for CIPHERUS: **signed payment intents** plus
 
 ## Run the demo console
 
+You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API keys are needed: three small Python packages and nothing else.
+
+**Windows (PowerShell)**
+
 ```powershell
+git clone https://github.com/dd1mx/cipherus.git
+cd cipherus
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\demo_seed.py --serve
 ```
 
-Then open <http://127.0.0.1:8787/>. The script rebuilds demo databases in `.state\demo\` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
+**macOS / Linux**
+
+```bash
+git clone https://github.com/dd1mx/cipherus.git
+cd cipherus
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python scripts/demo_seed.py --serve
+```
+
+Then open <http://127.0.0.1:8787/> and start with **Payment path** in the top menu. If port 8787 is busy, add `--port 8790` and open that port instead. Stop the console with Ctrl+C. The script rebuilds demo databases in `.state\demo\` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
 
 - Two payments replay the **real shielded testnet transactions** from `evidence/` with their real invoice IDs, memos, amounts, recipients and TxIDs. The console links them to <https://testnet.zecblock.com>.
 - Everything else is synthetic and marked **Demo data** in the top bar: two payments waiting for signatures, one approved and ready to send, one with an unknown broadcast outcome, an amount above the limit and a duplicate invoice that the rules block.
@@ -190,6 +208,8 @@ cipherus/
 `D:\zcash-toolchain` (outside this repository) holds the downloaded zecd binary, configs for wallets A and B, their local RPC password files, and local logs. Wallet data directories live on the WSL ext4 filesystem at `/home/user/cipherus-zecd-data` and `/home/user/cipherus-zecd-data-b` with `0700`/`0600` permissions.
 
 ## Quick start: tests and offline demo (Windows, no Zcash daemon needed)
+
+> **Known test status:** the backend, security, invoice, policy, key-management and Copilot suites pass. The headless-Chrome UI tests in `tests/frontend/` and `tests/integration/m015/test_frontend_api.py` were written for the previous dark layout and fail on the current light UI; they need Google Chrome and will be updated. To run everything else: `pytest --ignore=tests/frontend --deselect tests/integration/m015/test_frontend_api.py`.
 
 ```powershell
 cd D:\hackathon\cipherus
