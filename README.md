@@ -89,6 +89,7 @@ You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API
 Then open <http://127.0.0.1:8787/> and start with **Payment path** in the top menu. If port 8787 is busy, add `--port 8790` and open that port instead. Stop the console with `Ctrl+C`. The script rebuilds demo databases in `.state/demo/` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
 
 - Two payments replay the **real shielded testnet transactions** from `evidence/` with their real invoice IDs, memos, amounts, recipients and TxIDs. The console links them to <https://testnet.zecblock.com>.
+- A fresh live testnet pair executed on 2026-12-20 is recorded in `evidence/testnet-live-2026-12-20-shielded.json` and `evidence/testnet-live-2026-12-20-two-wallet.json` (TxIDs `573f2933…ac3c0` block 4,766,342 and `76961321…1c78e` block 4,766,348; details in `JUDGE_GUIDE.md`).
 - Everything else is synthetic and marked **Demo data** in the top bar: two payments waiting for signatures, one approved and ready to send, one with an unknown broadcast outcome, an amount above the limit and a duplicate invoice that the rules block.
 - Every invoice has a **ZIP 321 payment request** (link and QR code) with the invoice number in the shielded memo.
 

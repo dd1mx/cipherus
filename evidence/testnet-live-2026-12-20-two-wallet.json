@@ -1,0 +1,408 @@
+{
+  "approval_evaluation": {
+    "approvals_count": 2,
+    "code": "ok",
+    "roles": [
+      "treasury",
+      "compliance"
+    ],
+    "valid": true
+  },
+  "approval_policy": {
+    "allowed_roles": [
+      "compliance",
+      "risk",
+      "treasury"
+    ],
+    "bound_to_decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+    "bound_to_policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "bound_to_policy_version": 1,
+    "min_approvals": 2,
+    "required_roles": [],
+    "type": "2-of-3"
+  },
+  "approval_statements": [
+    {
+      "allowed_roles": [
+        "compliance",
+        "risk",
+        "treasury"
+      ],
+      "approver_public_key": "74WFNSkS_JUF4RZgvIyydHVDVxhRhilubNIONKvgCxw",
+      "decided_at": 1797782474,
+      "expires_at": 1797783074,
+      "intent_hash": "c4291a30de3e66f1afc5da1dbe9cf0b890a67110b4377754c700e73e7ad5e938",
+      "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+      "nonce": "OIOetOV7pRCnzbrZgLngpIiF2cWyBJ4SUJ45NpjDTe8",
+      "policy_decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+      "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+      "policy_id": "cipherus-treasury",
+      "policy_version": 1,
+      "protocol_version": "2",
+      "required_approvals": 2,
+      "required_roles": [],
+      "role": "treasury",
+      "signature": "lxTSM3oCBI_gbwCJSip9pFZBTYc-qT52o4rE9Tp5bPGQRVgKsJGU7kO-Z7Wag9O6wsvFKaYpFuLux9pDl3obAA"
+    },
+    {
+      "allowed_roles": [
+        "compliance",
+        "risk",
+        "treasury"
+      ],
+      "approver_public_key": "S5AextJyVbw-LNNk__S9dgWwLM7pd7tFPoCwi_ahdBs",
+      "decided_at": 1797782474,
+      "expires_at": 1797783074,
+      "intent_hash": "c4291a30de3e66f1afc5da1dbe9cf0b890a67110b4377754c700e73e7ad5e938",
+      "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+      "nonce": "8rnIGVt_sH_j0jD9BN16jwDfQnMR3hazz_mYpNUO5EY",
+      "policy_decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+      "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+      "policy_id": "cipherus-treasury",
+      "policy_version": 1,
+      "protocol_version": "2",
+      "required_approvals": 2,
+      "required_roles": [],
+      "role": "compliance",
+      "signature": "7czesJt9P-_R1zacFy5TmcwXehLO5dttzexGol5UizRRmByAdPXvgoSmtC6Ugc1suTT_Rq7tcX3h7eYYKRH0Dw"
+    }
+  ],
+  "approvers": {
+    "compliance": "S5AextJyVbw-LNNk__S9dgWwLM7pd7tFPoCwi_ahdBs",
+    "key_source": "ephemeral-process-keys",
+    "risk_unused": "E7cPshEKcHTDGlBDo8e2trNodn8BSBg9n5Fx3MTpngU",
+    "treasury": "74WFNSkS_JUF4RZgvIyydHVDVxhRhilubNIONKvgCxw"
+  },
+  "balances_after_zatoshis": {
+    "A": {
+      "immature": 0,
+      "trusted": 12110000,
+      "untrusted_pending": 0
+    },
+    "B": {
+      "immature": 0,
+      "trusted": 200000,
+      "untrusted_pending": 0
+    }
+  },
+  "balances_before_zatoshis": {
+    "A": {
+      "immature": 0,
+      "trusted": 12140000,
+      "untrusted_pending": 0
+    },
+    "A_spendable": 12140000,
+    "B": {
+      "immature": 0,
+      "trusted": 180000,
+      "untrusted_pending": 0
+    }
+  },
+  "broadcast_requested": true,
+  "budget_reservation_final": {
+    "amount_zatoshis": 20000,
+    "created_at": 1797782474,
+    "decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+    "expires_at": 1797783374,
+    "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+    "invoice_id": "CIPHERUS-2W-1797782474",
+    "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "policy_id": "cipherus-treasury",
+    "policy_version": 1,
+    "recipient_address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+    "status": "committed",
+    "updated_at": 1797782536
+  },
+  "chain": {
+    "A_blocks": 4766343,
+    "A_chain": "test",
+    "A_consensus": {
+      "chaintip": "42e13092",
+      "nextblock": "42e13092"
+    },
+    "B_blocks": 4766343,
+    "B_chain": "test",
+    "B_consensus": {
+      "chaintip": "42e13092",
+      "nextblock": "42e13092"
+    }
+  },
+  "explorer_check": {
+    "checked_at_unix": 1797782573,
+    "description": "Shielded Zcash transaction confirmed in block #4,766,348. Includes shielded components whose amounts and addresses are not publicly visible.",
+    "explorer": "ZecBlock testnet",
+    "http_status": 200,
+    "title": "Zcash Transaction 7696132151...21c78e | ZecBlock",
+    "transaction_summary": {
+      "blockHeight": 4766348,
+      "confirmations": 3,
+      "fee": 0.0001,
+      "hasShielded": true,
+      "isCoinbase": false,
+      "orchardActions": 0,
+      "saplingOutputCount": 0,
+      "saplingSpendCount": 0,
+      "status": "confirmed",
+      "timestamp": 1797782481,
+      "txid": "769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e"
+    },
+    "url": "https://testnet.zecblock.com/tx/769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e"
+  },
+  "finished_at_unix": 1797782573,
+  "intent_verification": {
+    "first": "ok",
+    "replay": "duplicate_intent"
+  },
+  "issuer": {
+    "public_key": "UcqUXILMZzSeiIk2tpHpJEXbgy7R30-lThKcH6q-wm8",
+    "source": "ephemeral-process-key"
+  },
+  "negative_approval_check": {
+    "with_too_few_approvals": "insufficient_approvals"
+  },
+  "network": "zcash-testnet",
+  "ok": true,
+  "payer_rpc_url": "http://127.0.0.1:18232/",
+  "payer_wallet": {
+    "name": "default",
+    "txcount": 19
+  },
+  "payer_wallet_transaction": {
+    "amount": -0.0002,
+    "bip125-replaceable": "no",
+    "blockhash": "0000197c9cece4270d4f6107fc5c6629d6a1513936a9a5af218a1e5d2ffbb810",
+    "blockheight": 4766348,
+    "blockindex": 2,
+    "blocktime": 1797782481,
+    "confirmations": 2,
+    "details": [
+      {
+        "abandoned": false,
+        "address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+        "amount": -0.0002,
+        "category": "send",
+        "fee": -0.0001,
+        "label": "",
+        "memo": "43495048455255532d32572d31373937373832343734",
+        "memoStr": "CIPHERUS-2W-1797782474",
+        "pool": "ironwood",
+        "vout": 0
+      }
+    ],
+    "fee": -0.0001,
+    "time": 1797782481,
+    "timereceived": 1797782481,
+    "txid": "769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e",
+    "walletconflicts": []
+  },
+  "payment_after_approval": {
+    "amount_zatoshis": 20000,
+    "approval_roles": [
+      "treasury",
+      "compliance"
+    ],
+    "approvals_count": 2,
+    "approved_at": 1797782476,
+    "block_hash": null,
+    "block_height": null,
+    "broadcast_at": null,
+    "confirmations": 0,
+    "confirmed_at": null,
+    "created_at": 1797782476,
+    "expires_at": 1797783374,
+    "intent_hash": "c4291a30de3e66f1afc5da1dbe9cf0b890a67110b4377754c700e73e7ad5e938",
+    "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+    "invoice_id": "CIPHERUS-2W-1797782474",
+    "last_error": null,
+    "memo": "CIPHERUS-2W-1797782474",
+    "policy_decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+    "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "policy_id": "cipherus-treasury",
+    "policy_version": 1,
+    "recipient_address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+    "required_approvals": 2,
+    "review_note": null,
+    "status": "approved",
+    "txid": null,
+    "updated_at": 1797782476
+  },
+  "payment_final": {
+    "amount_zatoshis": 20000,
+    "approval_roles": [
+      "treasury",
+      "compliance"
+    ],
+    "approvals_count": 2,
+    "approved_at": 1797782476,
+    "block_hash": "0000197c9cece4270d4f6107fc5c6629d6a1513936a9a5af218a1e5d2ffbb810",
+    "block_height": 4766348,
+    "broadcast_at": 1797782474,
+    "confirmations": 1,
+    "confirmed_at": 1797782536,
+    "created_at": 1797782476,
+    "expires_at": 1797783374,
+    "intent_hash": "c4291a30de3e66f1afc5da1dbe9cf0b890a67110b4377754c700e73e7ad5e938",
+    "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+    "invoice_id": "CIPHERUS-2W-1797782474",
+    "last_error": null,
+    "memo": "CIPHERUS-2W-1797782474",
+    "policy_decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+    "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "policy_id": "cipherus-treasury",
+    "policy_version": 1,
+    "recipient_address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+    "required_approvals": 2,
+    "review_note": null,
+    "status": "confirmed",
+    "txid": "769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e",
+    "updated_at": 1797782536
+  },
+  "payment_intent": {
+    "amount": 20000,
+    "asset": "ZEC",
+    "created_at": 1797782474,
+    "expires_at": 1797783374,
+    "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+    "invoice_id": "CIPHERUS-2W-1797782474",
+    "issuer_public_key": "UcqUXILMZzSeiIk2tpHpJEXbgy7R30-lThKcH6q-wm8",
+    "network": "zcash-testnet",
+    "nonce": "NijtpyTmIsg977G8gCZLqY9Uiu5STjxDgiRICUpk_kY",
+    "protocol_version": "1",
+    "purpose": "CIPHERUS two-wallet testnet payment",
+    "recipient_address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+    "signature": "sN2ed5hIXj7cF39mqAZExDjcMARCZPkpJinxU2WACf2vhaY_yY-wzc47m-Xp7ySdtPslxe1z7MAPU9Mn8EwwDQ"
+  },
+  "policy_decision": {
+    "allowed_roles": [
+      "compliance",
+      "risk",
+      "treasury"
+    ],
+    "decision": "REQUIRE_APPROVAL",
+    "decision_hash": "c28b5d702bda8cb0e797f9464d8836605d49f223f6aa0b2d821d7da700800ad3",
+    "decision_id": "pd_ee66cfb21c9d89831583789def45e008",
+    "evaluated_at": 1797782474,
+    "explanation": "REQUIRE_APPROVAL — APPROVAL_REQUIRED: policy permits the payment only after the required approvals; NEW_RECIPIENT: recipient is not in the trusted list and has no prior active payments",
+    "intent_hash": "c4291a30de3e66f1afc5da1dbe9cf0b890a67110b4377754c700e73e7ad5e938",
+    "intent_id": "3e4389c6-51c8-4d1e-8ff5-7340315bd11b",
+    "intent_invoice_id": "CIPHERUS-2W-1797782474",
+    "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "policy_id": "cipherus-treasury",
+    "policy_version": 1,
+    "reason_codes": [
+      "APPROVAL_REQUIRED",
+      "NEW_RECIPIENT"
+    ],
+    "required_approvals": 2,
+    "required_roles": [],
+    "spending": {
+      "amount_zatoshis": 20000,
+      "daily_limit_zatoshis": 10000000000,
+      "daily_remaining_zatoshis": 9999960000,
+      "daily_spent_zatoshis": 20000,
+      "monthly_limit_zatoshis": 50000000000,
+      "monthly_remaining_zatoshis": 49999960000,
+      "monthly_spent_zatoshis": 20000,
+      "projected_daily_zatoshis": 40000,
+      "projected_monthly_zatoshis": 40000,
+      "projected_recipient_zatoshis": 20000,
+      "recipient_limit_period": "monthly",
+      "recipient_limit_zatoshis": 5000000000,
+      "recipient_prior_payments": 0,
+      "recipient_remaining_zatoshis": 4999980000,
+      "recipient_spent_zatoshis": 0
+    }
+  },
+  "policy_decision_check": {
+    "active_policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "persisted_decision_matches": true
+  },
+  "recipient_address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+  "recipient_receipt": {
+    "amountZat": 20000,
+    "blockheight": 4766348,
+    "category": "receive",
+    "confirmations": 1,
+    "memoStr": "CIPHERUS-2W-1797782474",
+    "pool": "ironwood",
+    "status": "mined",
+    "txid": "769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e",
+    "wallet_B_balances": {
+      "immature": 0,
+      "trusted": 180000,
+      "untrusted_pending": 20000
+    }
+  },
+  "recipient_rpc_url": "http://127.0.0.1:18233/",
+  "recipient_validation": {
+    "address": "utest1hydlahd9e6httmersnzmzrc6697vwc74qn7798m8kl82dgjtpygpntyy47ekkrvrvzfmy06crdu0pph4xmd4k9zwa44vvs2ys5lpyyq3",
+    "ismine": true,
+    "isvalid": true,
+    "isvalid_orchard": true,
+    "receiver_types": [
+      "orchard"
+    ]
+  },
+  "recipient_wallet": {
+    "name": "default",
+    "txcount": 16
+  },
+  "requested_amount_zatoshis": 20000,
+  "spike": "cipherus-zcash-testnet-two-wallet-payment",
+  "started_at_unix": 1797782474,
+  "status": "confirmed_two_wallet_testnet_payment",
+  "treasury_policy": {
+    "allow_transparent_recipients": false,
+    "allowed_approval_roles": [
+      "compliance",
+      "risk",
+      "treasury"
+    ],
+    "allowed_assets": [
+      "ZEC"
+    ],
+    "allowed_networks": [
+      "zcash-testnet"
+    ],
+    "approval_tiers": [
+      [
+        0,
+        1
+      ],
+      [
+        1000000000,
+        2
+      ],
+      [
+        5000000000,
+        3
+      ]
+    ],
+    "block_duplicate_invoice": true,
+    "daily_limit_zatoshis": 10000000000,
+    "effective_from": null,
+    "expires_at": null,
+    "max_amount_zatoshis": 1000000000,
+    "min_amount_zatoshis": 1,
+    "monthly_limit_zatoshis": 50000000000,
+    "new_recipient_extra_approvals": 1,
+    "policy_hash": "07433633bfaa431f69d574a9230fcf53e37eab8c30d18d32e2cc3df5327cf687",
+    "policy_id": "cipherus-treasury",
+    "previous_hash": null,
+    "recipient_limit_period": "monthly",
+    "recipient_limit_zatoshis": 5000000000,
+    "required_approval_roles": [],
+    "returning_untrusted_extra_approvals": 0,
+    "schema_version": 1,
+    "trusted_recipient_approval_reduction": 1,
+    "trusted_recipients": [],
+    "version": 1
+  },
+  "txid": "769613215119e2e6773202451aa76bc21f41552aaa8b62520e6712515121c78e",
+  "value_conservation": {
+    "A_spent_zatoshis": 30000,
+    "B_received_zatoshis": 20000,
+    "conserved": true,
+    "fee_zatoshis_from_wallet_tx": 10000
+  }
+}

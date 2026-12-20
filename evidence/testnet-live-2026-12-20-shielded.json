@@ -1,0 +1,201 @@
+{
+  "balance_after_zatoshis": {
+    "immature": 0,
+    "trusted": 12140000,
+    "untrusted_pending": 0
+  },
+  "balance_before_zatoshis": {
+    "immature": 0,
+    "trusted": 12150000,
+    "untrusted_pending": 0
+  },
+  "blockchain": {
+    "bestblockhash": "00000bfb8f7ed5649252bd5cdab95b8a9d7f3eab23a9896041593dd4272312f1",
+    "blocks": 4766339,
+    "chain": "test",
+    "consensus": {
+      "chaintip": "42e13092",
+      "nextblock": "42e13092"
+    },
+    "upgrades": {
+      "2bb40e60": {
+        "activationheight": 584000,
+        "name": "Blossom",
+        "status": "active"
+      },
+      "37a5165b": {
+        "activationheight": 4134000,
+        "name": "NU6.3",
+        "status": "active"
+      },
+      "42e13092": {
+        "activationheight": 4726000,
+        "name": "NU8",
+        "status": "active"
+      },
+      "4dec4df0": {
+        "activationheight": 3536500,
+        "name": "NU6.1",
+        "status": "active"
+      },
+      "5437f330": {
+        "activationheight": 4052000,
+        "name": "NU6.2",
+        "status": "active"
+      },
+      "5ba81b19": {
+        "activationheight": 207500,
+        "name": "Overwinter",
+        "status": "active"
+      },
+      "76b809bb": {
+        "activationheight": 280000,
+        "name": "Sapling",
+        "status": "active"
+      },
+      "77190ad9": {
+        "activationheight": 4465026,
+        "name": "NU7",
+        "status": "active"
+      },
+      "c2d6d0b4": {
+        "activationheight": 1842420,
+        "name": "NU5",
+        "status": "active"
+      },
+      "c8e71055": {
+        "activationheight": 2976000,
+        "name": "NU6",
+        "status": "active"
+      },
+      "e9ff75a6": {
+        "activationheight": 1028500,
+        "name": "Canopy",
+        "status": "active"
+      },
+      "f5b9230b": {
+        "activationheight": 903800,
+        "name": "Heartwood",
+        "status": "active"
+      }
+    }
+  },
+  "broadcast_requested": true,
+  "confirmation": {
+    "block_hash": "00001b6de4a49aa0b1e4d771952c87bfda41b6b8a86a845344e3d900824fc730",
+    "block_height": 4766342,
+    "chain_tip": 4766343,
+    "confirmations": 2,
+    "confirmed_at_unix": 1797782452,
+    "pool": "ironwood",
+    "status": "confirmed"
+  },
+  "finished_at_unix": 1797782464,
+  "intent_verification": {
+    "first": "ok",
+    "replay": "duplicate_intent"
+  },
+  "issuer_key_source": "ephemeral-process-key",
+  "issuer_public_key": "8eJd2wbkfJBl2Hu-gidQMxyEdzlCE3aT2QxOeDoh3t0",
+  "memo": "CIPHERUS-SPIKE-1797782380",
+  "network": "zcash-testnet",
+  "ok": true,
+  "payment_intent": {
+    "amount": 10000,
+    "asset": "ZEC",
+    "created_at": 1797782380,
+    "expires_at": 1797783280,
+    "intent_id": "c96cceac-c387-44dd-9d20-0ecb5dac7b5a",
+    "invoice_id": "CIPHERUS-SPIKE-1797782380",
+    "issuer_public_key": "8eJd2wbkfJBl2Hu-gidQMxyEdzlCE3aT2QxOeDoh3t0",
+    "network": "zcash-testnet",
+    "nonce": "fT52kRwZzRmKOXOlyQgxT3btVvs_8xeTfSsKl1aTxPw",
+    "protocol_version": "1",
+    "purpose": "CIPHERUS testnet shielded self-payment spike",
+    "recipient_address": "utest1dg9f58yqlu0zpa84mu0nng4jhc5uxxhnzdyn0rvw29zxsw5dvphpa2jrcvv8zkt7wuv8u5zy7mxdcwhetehqvxwaur9pfl4e4qhl4ldx",
+    "signature": "wBRe2W14OztQ7SAjMSxZonMBYRQB05QADIxvMpXN_QBm0K9aQpOphkSU7j_yYeMiADheAnSyYCF-6-8QwIjLDw"
+  },
+  "recipient_address": "utest1dg9f58yqlu0zpa84mu0nng4jhc5uxxhnzdyn0rvw29zxsw5dvphpa2jrcvv8zkt7wuv8u5zy7mxdcwhetehqvxwaur9pfl4e4qhl4ldx",
+  "recipient_zecd_validation": {
+    "address": "utest1dg9f58yqlu0zpa84mu0nng4jhc5uxxhnzdyn0rvw29zxsw5dvphpa2jrcvv8zkt7wuv8u5zy7mxdcwhetehqvxwaur9pfl4e4qhl4ldx",
+    "ismine": true,
+    "isvalid": true,
+    "isvalid_orchard": true,
+    "receiver_types": [
+      "orchard"
+    ]
+  },
+  "rpc_send_enabled_by_env": true,
+  "source_address": "utest1rvlafap7lz2806qtdtyr5gqdvtrgaa53q6as7kp60l7ultu9qu08hnl7ee78aq0xfuy282mas95zfyr5rdtkhdrdhj7y090r6y4wz7ng",
+  "spendable_after_zatoshis": 12140000,
+  "spendable_before_zatoshis": 12150000,
+  "spike": "cipherus-zcash-testnet-shielded-payment",
+  "started_at_unix": 1797782380,
+  "status": "confirmed_testnet_shielded_payment",
+  "txid": "573f29339db35f764327728d10797d26b98e5a2d11efe0aa402982428b2ac3c0",
+  "wallet_info_after": {
+    "avoid_reuse": false,
+    "balance": 0.1214,
+    "descriptors": false,
+    "enhanced_through": 4766343,
+    "format": "sqlite",
+    "immature_balance": 0.0,
+    "keypoolsize": 1,
+    "keypoolsize_hd_internal": 0,
+    "paytxfee": 0.0,
+    "private_keys_enabled": true,
+    "scanning": false,
+    "txcount": 19,
+    "unconfirmed_balance": 0.0,
+    "walletname": "default",
+    "walletversion": 169900
+  },
+  "wallet_info_before": {
+    "balance": 0.1215,
+    "private_keys_enabled": true,
+    "scanning": false,
+    "txcount": 18,
+    "unconfirmed_balance": 0.0,
+    "walletname": "default"
+  },
+  "wallet_transaction": {
+    "amount": 0.0,
+    "bip125-replaceable": "no",
+    "blockhash": "00001b6de4a49aa0b1e4d771952c87bfda41b6b8a86a845344e3d900824fc730",
+    "blockheight": 4766342,
+    "blockindex": 1,
+    "blocktime": 1797782402,
+    "confirmations": 2,
+    "details": [
+      {
+        "abandoned": false,
+        "address": "utest1dg9f58yqlu0zpa84mu0nng4jhc5uxxhnzdyn0rvw29zxsw5dvphpa2jrcvv8zkt7wuv8u5zy7mxdcwhetehqvxwaur9pfl4e4qhl4ldx",
+        "amount": -0.0001,
+        "category": "send",
+        "fee": -0.0001,
+        "label": "",
+        "memo": "43495048455255532d5350494b452d31373937373832333830",
+        "memoStr": "CIPHERUS-SPIKE-1797782380",
+        "pool": "ironwood",
+        "vout": 0
+      },
+      {
+        "address": "utest1dg9f58yqlu0zpa84mu0nng4jhc5uxxhnzdyn0rvw29zxsw5dvphpa2jrcvv8zkt7wuv8u5zy7mxdcwhetehqvxwaur9pfl4e4qhl4ldx",
+        "amount": 0.0001,
+        "category": "receive",
+        "diversifier_index": 4615108316,
+        "label": "",
+        "memo": "43495048455255532d5350494b452d31373937373832333830",
+        "memoStr": "CIPHERUS-SPIKE-1797782380",
+        "pool": "ironwood",
+        "vout": 0
+      }
+    ],
+    "fee": -0.0001,
+    "time": 1797782402,
+    "timereceived": 1797782402,
+    "txid": "573f29339db35f764327728d10797d26b98e5a2d11efe0aa402982428b2ac3c0",
+    "walletconflicts": []
+  },
+  "zecd_rpc_url": "http://127.0.0.1:18232/"
+}
