@@ -69,13 +69,6 @@ python3 -m venv .venv
 
 ## Run the demo console (light UI)
 
-After the install steps in *Start here* above:
-
-You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API keys are needed: three small Python packages and nothing else.
-
-**Windows (PowerShell)**
-
-```powershell
 You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API keys are needed: three small Python packages and nothing else. Clone + virtualenv + install commands are in *Start here* above; once installed, run:
 
 ```powershell
