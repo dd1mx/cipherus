@@ -11,6 +11,7 @@ import * as operationsPage from "./pages/operations.js";
 import * as infrastructurePage from "./pages/infrastructure.js";
 import * as trustPage from "./pages/trust.js";
 import * as paymentsPage from "./pages/payments.js";
+import * as journeyPage from "./pages/journey.js";
 import * as invoicesPage from "./pages/invoices.js";
 import * as riskPage from "./pages/risk.js";
 import * as treasuryPage from "./pages/treasury.js";
@@ -29,6 +30,8 @@ const NAV_ITEMS = [
   { path: "/infrastructure", name: "infrastructure", label: "Infrastructure", icon: "server", render: infrastructurePage.render },
   { path: "/payments", name: "payments", label: "Payments", icon: "arrow-left-right", render: paymentsPage.render },
   { path: "/payments/:intentId", name: "payment-detail", label: "Payments", icon: "arrow-left-right", render: paymentsPage.render, hidden: true, parent: "/payments" },
+  { path: "/journey", name: "journey", label: "Payment path", icon: "arrow-right", render: journeyPage.render },
+  { path: "/journey/:intentId", name: "journey-detail", label: "Payment path", icon: "arrow-right", render: journeyPage.render, hidden: true, parent: "/journey" },
   { path: "/invoices", name: "invoices", label: "Invoices", icon: "file-text", render: invoicesPage.render },
   { path: "/invoices/:recordId", name: "invoice-detail", label: "Invoices", icon: "file-text", render: invoicesPage.render, hidden: true, parent: "/invoices" },
   { path: "/risk", name: "risk", label: "Risk Intelligence", icon: "shield-alert", render: riskPage.render },
@@ -43,14 +46,14 @@ const NAV_ITEMS = [
 const MAIN_NAV = [
   { path: "/overview", label: "Home" },
   { path: "/payments", label: "Payments" },
+  { path: "/journey", label: "Payment path" },
   { path: "/invoices", label: "Invoices" },
   { path: "/approvals", label: "Approvals" },
   { path: "/treasury", label: "Rules" },
-  { path: "/risk", label: "Risk" },
   { path: "/copilot", label: "Copilot" },
 ];
 // Pages that are not in the main menu yet; they live under "More" until they are merged or reworked.
-const MORE_NAV_PATHS = ["/activity", "/portfolio", "/assets", "/audit", "/operations", "/infrastructure", "/trust", "/settings"];
+const MORE_NAV_PATHS = ["/risk", "/activity", "/portfolio", "/assets", "/audit", "/operations", "/infrastructure", "/trust", "/settings"];
 const NOT_FOUND_ROUTE = { path: "/not-found", name: "not-found", label: "Not found", icon: "circle-alert", render: renderNotFound };
 
 function renderNotFound(container, ctx, resolved) {

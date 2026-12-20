@@ -170,6 +170,7 @@ function renderPaymentDetail(record) {
     h("section", { class: "drawer-section" },
       h("h3", { class: "drawer-section__title", text: "Progress" }),
       renderProgressSteps(record),
+      linkButton("See the full payment path", `#/journey/${encodeURIComponent(record.intent_id)}`, { variant: "secondary", iconName: "arrow-right" }),
     ),
     detailsPanel("Technical details", h("div", { class: "stack" },
       keyValueGrid(technicalRows),

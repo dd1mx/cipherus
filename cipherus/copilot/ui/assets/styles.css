@@ -1206,3 +1206,79 @@ a.copy-btn { text-decoration: none; }
 .btn:active:not(:disabled), .nav-pill:active, .copy-btn:active, .ask__btn:active { transform: scale(0.97); }
 .home-table tbody tr td { transition: background-color 140ms ease; }
 .meter__fill { transition: width 600ms var(--ease-out); }
+
+/* Payment path: one payment from invoice to on-chain confirmation */
+.journey-picker { width: max-content; max-width: 100%; margin-bottom: 18px; }
+.journey-picker .nav-pill { gap: 8px; }
+.journey-picker .mono { font-size: 12.5px; }
+.journey-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 24px 32px; align-items: center; margin-bottom: 26px; }
+.journey-hero__ref { font-size: 13px; color: var(--muted); }
+.journey-hero__amount { font-size: 48px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; margin-top: 8px; white-space: nowrap; }
+.journey-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 16px; }
+.journey-chip--real { background: var(--navy); color: #f7f4ee; }
+.journey-guarantees { list-style: none; margin: 0; padding: 18px 20px; background: var(--bg-elevated); border-radius: 16px; display: flex; flex-direction: column; gap: 11px; font-size: 13.5px; color: var(--text-2); }
+.journey-guarantees li { display: flex; align-items: center; gap: 10px; }
+.journey-guarantees .icon { color: var(--accent); flex: 0 0 auto; }
+
+.journey { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.journey-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 16px; position: relative; padding-bottom: 14px; }
+.journey-step::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--border); }
+.journey-step:last-child::before { display: none; }
+.journey-step--done::before { background: var(--success-border); }
+.journey-step__rail { padding-top: 18px; }
+.journey-step__num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; background: var(--surface); color: var(--muted); position: relative; z-index: 1; }
+.journey-step--done .journey-step__num { background: var(--success); color: #f7f4ee; }
+.journey-step--wait .journey-step__num, .journey-step--warn .journey-step__num { background: var(--ochre); color: #fff; }
+.journey-step--stop .journey-step__num { background: var(--danger); color: #fff; }
+.journey-step__card { background: var(--surface); border-radius: var(--radius-lg); padding: 18px 24px 20px; min-width: 0; }
+.journey-step--skip .journey-step__card, .journey-step--todo .journey-step__card { background: transparent; border: 1px dashed var(--border); }
+.journey-step__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.journey-step__title { margin: 0; font-size: 17px; font-weight: 500; }
+.journey-step__state { margin-left: auto; font-size: 13.5px; color: var(--text-2); }
+.journey-tag { font-size: 12px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; }
+.journey-step__text { margin: 8px 0 0; font-size: 14px; color: var(--text-2); line-height: 1.55; max-width: 760px; }
+.journey-proofs { margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; }
+.journey-proof { min-width: 0; }
+.journey-proof dt { font-size: 12.5px; color: var(--muted); }
+.journey-proof dd { margin: 3px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.journey-proof dd .with-copy { justify-content: flex-start; }
+.journey-proof__hint { color: var(--muted); font-size: 12.5px; }
+.journey-request { display: flex; gap: 16px; align-items: center; margin-top: 16px; background: var(--bg-elevated); border-radius: 16px; padding: 12px; }
+.journey-request__body { flex: 1; min-width: 0; }
+.journey-request__title { font-size: 14px; font-weight: 500; }
+.journey-request__text { margin: 3px 0 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.journey-request__uri { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; max-height: 52px; overflow: auto; }
+.journey-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.journey-slot { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; border: 1px dashed var(--border-strong); color: var(--muted); font-size: 13px; }
+.journey-slot.is-signed { border: 0; background: var(--success-soft); color: var(--success); text-transform: capitalize; }
+.journey-verify { margin-top: 16px; display: inline-flex; gap: 8px; align-items: center; }
+.journey-verify:hover { color: #f7f4ee; }
+
+.page.is-entering .journey > * { animation: rise-in 360ms var(--ease-out) both; }
+.page.is-entering .journey > *:nth-child(2) { animation-delay: 70ms; }
+.page.is-entering .journey > *:nth-child(3) { animation-delay: 140ms; }
+.page.is-entering .journey > *:nth-child(4) { animation-delay: 210ms; }
+.page.is-entering .journey > *:nth-child(5) { animation-delay: 280ms; }
+.page.is-entering .journey > *:nth-child(6) { animation-delay: 350ms; }
+.page.is-entering .journey > *:nth-child(7) { animation-delay: 420ms; }
+
+@media (max-width: 900px) {
+  .journey-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .journey-hero__amount { font-size: 38px; }
+  .journey-step { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .journey-step::before { left: 13px; }
+  .journey-step__num { width: 28px; height: 28px; }
+  .journey-step__card { padding: 16px 16px 18px; }
+  .journey-step__state { margin-left: 0; width: 100%; }
+  .journey-request { flex-direction: column; align-items: flex-start; }
+}
+
+/* Approvals: signature slots */
+.sig-slots { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.sig-slot { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; border: 1px dashed var(--border-strong); color: var(--muted); font-size: 13px; line-height: 1.3; }
+.sig-slot.is-signed { border: 1px solid transparent; background: var(--success-soft); color: var(--success); text-transform: capitalize; }
+.sig-slots--compact .sig-slot { padding: 3px 10px; font-size: 12.5px; }
+.approvals-table .cell-why { display: inline-block; white-space: normal; min-width: 220px; max-width: 360px; color: var(--text-2); line-height: 1.45; }
+.panel__foot .icon { vertical-align: -2px; }
