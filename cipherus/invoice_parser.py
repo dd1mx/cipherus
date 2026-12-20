@@ -816,10 +816,39 @@ def _json_optional_object_field(payload: dict[str, Any], aliases: tuple[str, ...
     )
 
 
+
+_MAX_JSON_DEPTH = 32
+
+
+def _json_nesting_depth(text: str) -> int:
+    """Return the maximum object/array nesting depth, ignoring brackets inside strings."""
+    depth = deepest = 0
+    in_string = escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > deepest:
+                deepest = depth
+        elif ch in "]}":
+            depth -= 1
+    return deepest
+
 def _parse_json_invoice(document: IngestedDocument) -> NormalizedInvoice:
     text = document.extracted_text or ""
     if not text.strip():
         raise InvoiceParseError("invalid_json", "JSON document is empty")
+    if _json_nesting_depth(text) > _MAX_JSON_DEPTH:
+        # Newer Python versions parse very deep JSON without RecursionError, so the limit is explicit.
+        raise InvoiceParseError("invalid_json", "malformed JSON invoice: nesting depth exceeds the supported limit")
     try:
         payload = json.loads(
             text,

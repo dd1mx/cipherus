@@ -1,170 +1,128 @@
 import { icon } from "../icons.js";
 import {
-  h, clear, pageHeader, card, badge, provenanceBadge, formatShortTime, formatTime, shortHash,
-  loadingState, errorState, emptyState, capabilityGate, dataTable, openDrawer, linkButton, button,
-  keyValueGrid, kvList, jsonDetails, detailsPanel, factsList, notice, riskLevelBadge, riskLevelLabel, humanizeCode, plainPolicyReasonText,
+  h, clear, pageHeader, formatTime, formatTaz, amountEl, shortHash, loadingState, errorState, capabilityGate,
+  notConnectedPanel, dataTable, openDrawer, linkButton, keyValueGrid, jsonDetails, detailsPanel, factsList,
+  statusLine, riskLevelLabel, humanizeCode, whenLabel, copyButton,
 } from "../ui.js";
+import { buildPaymentRequest, isShieldedAddress, qrSvg } from "../zip321.js";
 
-function verificationLabel(verification) {
-  const valid = (verification || {}).valid;
-  if (valid === true) return { label: "Verified", tone: "success" };
-  if (valid === false) return { label: "Needs review", tone: "danger" };
-  return { label: "Not verified", tone: "muted" };
+/* ------------------------------- labels -------------------------------- */
+
+function checkStatus(inv) {
+  const duplicate = String((inv.duplicates || {}).outcome || "").toUpperCase();
+  if (duplicate.includes("DUPLICATE") && duplicate !== "NO_DUPLICATE") return { label: "Duplicate", tone: "red" };
+  const valid = (inv.verification || {}).valid;
+  if (valid === true) return { label: "Verified", tone: "green" };
+  if (valid === false) return { label: "Needs review", tone: "red" };
+  return { label: "Not checked", tone: "grey" };
 }
 
-function verificationBadge(verification) {
-  const info = verificationLabel(verification);
-  return badge(info.label, info.tone);
+function riskStatus(risk) {
+  const level = String((risk || {}).risk_level || "").toUpperCase();
+  const score = Number.isFinite((risk || {}).risk_score) ? risk.risk_score : null;
+  const tone = level === "LOW" ? "green" : level === "MEDIUM" ? "ochre" : ["HIGH", "CRITICAL"].includes(level) ? "red" : "grey";
+  return { label: level ? riskLevelLabel(level) : "Not scored", tone, score };
 }
 
-function duplicateLabel(duplicates) {
-  const outcome = String((duplicates || {}).outcome || "").toUpperCase();
-  if (outcome === "NO_DUPLICATE") return { label: "No duplicate found", tone: "success" };
-  if (outcome === "DUPLICATE" || outcome.includes("DUPLICATE")) return { label: "Possible duplicate", tone: "warn" };
-  return { label: outcome ? humanizeCode(outcome) : "Not checked", tone: "muted" };
+function destinationPrivacy(address) {
+  const a = String(address || "");
+  if (/^(u1|utest1)/.test(a)) return statusLine("Shielded · unified address", "green");
+  if (/^(zs1|ztestsapling1)/.test(a)) return statusLine("Shielded · Sapling address", "green");
+  if (/^t/.test(a)) return statusLine("Transparent address", "red");
+  return statusLine("Unknown address type", "grey");
 }
 
-function signatureStatusLabel(value) {
-  const raw = String(value || "").toUpperCase();
-  if (raw === "VALID") return "Valid";
-  if (raw === "INVALID") return "Invalid";
-  if (raw === "NOT_SUPPORTED") return "Not supported by this document format";
-  if (!raw) return "Not recorded";
-  return humanizeCode(value);
+function invoiceZats(fields) {
+  return String(fields.currency || "").toUpperCase() === "ZEC" && Number.isInteger(fields.amount_minor) ? fields.amount_minor : null;
 }
 
-function recommendedActionLabel(value) {
-  const raw = String(value || "").toUpperCase();
-  if (["ALLOW", "PROCEED_UNDER_TREASURY_POLICY", "PROCEED"].includes(raw)) return "No risk block — continue under normal treasury rules";
-  if (["REVIEW", "MANUAL_REVIEW", "HOLD"].includes(raw)) return "Review manually before paying";
-  if (raw === "BLOCK") return "Blocked by risk rules";
-  return raw ? humanizeCode(value) : "Not recorded";
-}
+/* ---------------------------- payment request --------------------------- */
 
-function renderFindingList(findings, emptyMessage) {
-  if (!findings || !findings.length) return h("div", { class: "verification-item" }, h("div", { class: "verification-item__detail", text: emptyMessage }));
-  return h("div", { class: "status-list" }, findings.map((finding) => {
-    const severe = ["ERROR", "HIGH", "CRITICAL"].includes(String(finding.severity || "").toUpperCase());
-    return h("div", { class: "verification-item" },
-      h("div", {},
-        h("div", { class: "verification-item__name", text: finding.message || humanizeCode(finding.code || finding.field || "Finding") }),
-        h("div", { class: "verification-item__detail", text: `${humanizeCode(finding.severity || "Info")}${finding.field ? ` · ${humanizeCode(finding.field)}` : ""}` }),
-      ),
-      badge(findFindingLabel(finding), severe ? "danger" : "warn"),
+function paymentRequestSection(fields, blocked) {
+  const zats = invoiceZats(fields);
+  const address = fields.payment_destination;
+  const uri = zats !== null && address
+    ? buildPaymentRequest({ address, amountZats: zats, memo: fields.invoice_id || null, message: `Invoice ${fields.invoice_id || ""} from ${fields.issuer_name || "supplier"}`.trim() })
+    : null;
+  if (!uri) {
+    return h("section", { class: "drawer-section" },
+      h("h3", { class: "drawer-section__title", text: "Payment request" }),
+      h("p", { class: "subtle", text: "A payment request can't be built for this invoice: the amount or the destination is missing or not in ZEC." }),
     );
-  }));
+  }
+  return h("section", { class: "drawer-section" },
+    h("h3", { class: "drawer-section__title", text: "Payment request (ZIP 321)" }),
+    blocked ? h("div", { class: "callout callout--danger", role: "note" }, icon("alert-triangle", { size: 16 }),
+      h("div", {}, h("div", { class: "callout__title", text: "Don't pay this invoice" }), "The checks flagged it. The request is shown only for review.")) : null,
+    h("div", { class: "pay-request" },
+      h("div", { class: `pay-request__qr${blocked ? " is-muted" : ""}` }, qrSvg(uri, { size: 196, label: `Payment request QR code for ${fields.invoice_id || "this invoice"}` })),
+      h("div", { class: "pay-request__body" },
+        h("p", { class: "pay-request__text", text: "Scan with any Zcash wallet. Amount, address and memo are filled in; the signer only checks and approves." }),
+        h("dl", { class: "pay-request__facts" },
+          h("dt", { text: "Amount" }), h("dd", { text: formatTaz(zats) }),
+          h("dt", { text: "Memo" }), h("dd", { class: "mono", text: isShieldedAddress(address) ? (fields.invoice_id || "—") : "Not allowed for transparent addresses" }),
+        ),
+        h("div", { class: "pay-request__uri mono", text: uri }),
+        h("div", { class: "pay-request__actions" }, copyButton(uri, "Copy link"), blocked ? null : h("a", { class: "copy-btn", href: uri, text: "Open in wallet" })),
+      ),
+    ),
+  );
 }
 
-function findFindingLabel(finding) {
-  const code = String(finding.code || "").toUpperCase();
-  if (code) return humanizeCode(code.toLowerCase());
-  return humanizeCode(finding.severity || "info");
-}
-
-function matchSummary(match) {
-  if (!match) return "Not checked yet";
-  const outcome = String(match.outcome || "").toUpperCase();
-  if (outcome === "MATCH") return "Matched to a payment";
-  if (outcome === "NO_MATCH") return "No matching payment found";
-  return humanizeCode(match.outcome || "match");
-}
+/* -------------------------------- detail -------------------------------- */
 
 function renderInvoiceDetail(record) {
   const fields = record.invoice_fields || {};
   const verification = record.verification || {};
   const risk = record.risk || {};
   const duplicates = record.duplicates || {};
-  const match = record.match;
-  const riskScore = Number.isFinite(risk.risk_score) ? Math.max(0, Math.min(100, risk.risk_score)) : null;
-  const duplicate = duplicateLabel(duplicates);
-  const linked = record.linked_intents || [];
+  const check = checkStatus(record);
+  const rs = riskStatus(risk);
+  const zats = invoiceZats(fields);
   const explanations = risk.explanations || [];
-  const findings = verification.findings || [];
+  const blocked = check.tone === "red" || rs.tone === "red";
+  const address = fields.payment_destination || "";
 
   return h("div", { class: "stack" },
-    h("div", { class: "drawer-summary" },
-      h("div", { class: "drawer-summary__main" },
-        h("span", { class: "drawer-summary__label", text: "Invoice amount" }),
-        h("span", { class: "drawer-summary__value", text: `${fields.amount_minor ?? "—"} ${fields.currency || ""}`.trim() }),
-        h("div", { class: "drawer-summary__meta" },
-          verificationBadge(verification),
-          riskLevelBadge(risk.risk_level),
-          h("span", { class: "subtle", text: fields.issuer_name || "Supplier not recorded" }),
-        ),
-      ),
-      h("span", { class: "subtle", text: fields.invoice_id || record.record_id }),
+    h("div", { class: "detail-hero" },
+      h("div", { class: "detail-hero__amount" }, zats !== null ? [amountEl(zats), h("span", { class: "frac", text: " TAZ" })] : h("span", { text: `${fields.amount_minor ?? "—"} ${fields.currency || ""}` })),
+      h("div", { class: "row" }, statusLine(check.label, check.tone), statusLine(`${rs.label} risk${rs.score !== null ? ` · ${rs.score}/100` : ""}`, rs.tone)),
     ),
+    h("section", { class: "drawer-section" }, factsList([
+      { label: "Supplier", value: fields.issuer_name || "Not recorded" },
+      { label: "Pay to", value: address ? h("span", { class: "with-copy" }, h("span", { class: "mono break", text: address }), copyButton(address, "Copy")) : "Not recorded", hint: null },
+      address ? { label: "Privacy", value: destinationPrivacy(address) } : null,
+      { label: "Issued", value: fields.issue_date || "—" },
+      { label: "Due", value: fields.due_date || "—" },
+      fields.description ? { label: "Description", value: fields.description } : null,
+    ].filter(Boolean))),
+    paymentRequestSection(fields, blocked),
     h("section", { class: "drawer-section" },
-      h("h3", { class: "drawer-section__title", text: "Invoice information" }),
+      h("h3", { class: "drawer-section__title", text: "Checks" }),
       factsList([
-        { label: "Invoice number", value: fields.invoice_id || "Not recorded" },
-        { label: "Supplier / issuer", value: fields.issuer_name || "Not recorded" },
-        { label: "Payer", value: fields.payer_name || "Not recorded" },
-        { label: "Amount", value: `${fields.amount_minor ?? "—"} ${fields.currency || ""}`.trim(), hint: "Recorded in minor units" },
-        { label: "Network", value: fields.network || "Not recorded" },
-        { label: "Payment destination", value: fields.payment_destination ? h("span", { class: "mono break", text: fields.payment_destination }) : "Not recorded" },
-        { label: "Issue date", value: fields.issue_date || "Not recorded" },
-        { label: "Due date", value: fields.due_date || "Not recorded" },
-        { label: "Description", value: fields.description || "Not recorded" },
-        { label: "Linked payments", value: linked.length ? h("div", { class: "stack stack--sm" }, linked.map((intent) => h("span", { class: "mono break", text: intent }))) : "None linked yet" },
+        { label: "Data and signature", value: statusLine(verification.valid === true ? "Passed" : verification.valid === false ? "Failed" : "Not checked", verification.valid === true ? "green" : verification.valid === false ? "red" : "grey"), hint: verification.signature_status ? `Signature: ${humanizeCode(verification.signature_status).toLowerCase()}` : null },
+        { label: "Duplicate", value: statusLine(String(duplicates.outcome || "").toUpperCase() === "NO_DUPLICATE" ? "Not seen before" : duplicates.outcome ? humanizeCode(duplicates.outcome) : "Not checked", String(duplicates.outcome || "").toUpperCase() === "NO_DUPLICATE" ? "green" : duplicates.outcome ? "red" : "grey"), hint: duplicates.summary ? String(duplicates.summary).replace(/^[A-Z_]+:\s*/, "") : null },
+        { label: "Risk score", value: statusLine(`${rs.label}${rs.score !== null ? ` · ${rs.score} of 100` : ""}`, rs.tone), hint: "A warning signal, not a probability of fraud" },
       ]),
+      explanations.length ? h("ul", { class: "recommendations subtle" }, explanations.map((item) => h("li", { text: item }))) : null,
     ),
-    h("section", { class: "drawer-section" },
-      h("h3", { class: "drawer-section__title", text: "Verification" }),
-      h("p", { class: "subtle", text: "Verification checks whether the invoice data is internally consistent and whether the payment destination is valid. It does not guarantee that the supplier is trustworthy." }),
-      factsList([
-        { label: "Result", value: verificationBadge(verification) },
-        { label: "Financial checks passed", value: verification.financial_checks_passed === true ? "Yes" : verification.financial_checks_passed === false ? "No" : "Not recorded" },
-        { label: "Signature check", value: signatureStatusLabel(verification.signature_status), tip: "Checks whether the invoice format carries a valid signature. NOT_SUPPORTED means the format has no signature container." },
-        { label: "Destination check", value: verification.destination_status ? humanizeCode(verification.destination_status) : "Not recorded" },
-        { label: "Duplicate check", value: h("span", { class: "inline-value" }, badge(duplicate.label, duplicate.tone), h("span", { class: "subtle", text: ` · ${duplicates.checked_candidates ?? 0} candidate(s) checked` })), tip: "Looks for another invoice with matching details to avoid paying twice." },
-        { label: "Linked payment match", value: matchSummary(match) },
-      ]),
-      h("div", { class: "drawer-section" },
-        h("h4", { class: "drawer-section__subtitle", text: "Findings" }),
-        renderFindingList(findings, "No verification findings were recorded for this invoice."),
-      ),
-    ),
-    h("section", { class: "drawer-section" },
-      h("h3", { class: "drawer-section__title", text: "Risk findings" }),
-      h("div", { class: "callout callout--warn" }, icon("info", { size: 17 }), h("div", {}, h("div", { class: "callout__title", text: "A risk score is not a probability of fraud" }), "Use the score and reasons as warning signals for review. They do not prove that an invoice is fraudulent or safe.")),
-      h("div", { class: "row row--between" },
-        h("div", { class: "row row--tight" }, riskLevelBadge(risk.risk_level), h("span", { class: "amount-main", text: riskScore !== null ? `${riskScore} / 100` : "Score not available" })),
-        h("span", { class: "subtle", text: "Deterministic invoice risk score" }),
-      ),
-      riskScore !== null ? h("progress", { class: "score-progress", max: "100", value: String(riskScore), "aria-label": "Deterministic invoice risk score out of 100" }) : null,
-      factsList([
-        { label: "Risk level", value: riskLevelLabel(risk.risk_level) },
-        { label: "Recommended action", value: recommendedActionLabel(risk.recommended_action) },
-        { label: "Why this matters", value: explanations.length ? "The reasons below explain what raised the risk level. Review them before approving or paying this invoice." : "No specific risk reasons were recorded for this invoice." },
-      ]),
-      explanations.length ? h("ul", { class: "answer-list" }, explanations.map((item) => h("li", { text: item }))) : null,
-    ),
-    h("div", { class: "row" }, linkButton("Ask Copilot to explain this invoice", "#/copilot", { variant: "ghost", iconName: "sparkles" })),
+    linkButton("Ask Copilot about this invoice", `#/copilot?q=${encodeURIComponent(`Explain invoice ${fields.invoice_id || record.record_id}`)}`, { variant: "secondary" }),
     detailsPanel("Technical details", h("div", { class: "stack" },
       keyValueGrid([
         ["Record ID", h("span", { class: "mono break", text: record.record_id || "—" })],
-        ["Invoice ID", fields.invoice_id || "—"],
-        ["Raw verification status", verification.status || "—"],
-        ["Valid", String(verification.valid)],
-        ["Verification reason codes", (verification.reason_codes || []).join(", ") || "None"],
-        ["Signature status", verification.signature_status || "—"],
+        ["Amount (minor units)", `${fields.amount_minor ?? "—"} ${fields.currency || ""}`],
+        ["Network", fields.network || "—"],
+        ["Verification status", verification.status || "—"],
+        ["Verification reasons", (verification.reason_codes || []).join(", ") || "None"],
         ["Destination status", verification.destination_status || "—"],
         ["Duplicate outcome", duplicates.outcome || "—"],
-        ["Duplicate summary", duplicates.summary || "—"],
-        ["Match outcome", match ? (match.outcome || "—") : "Not checked"],
-        ["Risk level / score", `${risk.risk_level || "—"} · ${risk.risk_score ?? "—"}/100 · score_is_probability=${String(risk.score_is_probability ?? false)}`],
-        ["Risk reason codes", (risk.reason_codes || []).join(", ") || "None"],
-        ["Risk indicators", (risk.indicators || []).map((ind) => `${ind.code}${ind.points !== null && ind.points !== undefined ? ` (${ind.points})` : ""}`).join(", ") || "None"],
-        ["Linked intents", linked.join(", ") || "None"],
+        ["Risk reasons", (risk.reason_codes || []).join(", ") || "None"],
+        ["Recommended action", risk.recommended_action || "—"],
+        ["Linked intents", (record.linked_intents || []).join(", ") || "None"],
         ["Integrity", record.integrity_status || "—"],
-        ["Classification", record.classification || "—"],
         ["Retrieved", formatTime(record.retrieved_at)],
       ]),
-      findings.length ? jsonDetails("Raw verification findings", findings) : null,
-      (duplicates.matches || []).length ? jsonDetails("Duplicate candidates", duplicates.matches) : null,
-      (record.limitations || []).length ? h("div", { class: "callout" }, icon("info", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Limitations" }), h("ul", { class: "recommendations" }, record.limitations.map((item) => h("li", { text: item }))))) : null,
-      jsonDetails("Raw minimized invoice context", record),
+      jsonDetails("Raw invoice context", record),
     )),
   );
 }
@@ -172,89 +130,75 @@ function renderInvoiceDetail(record) {
 async function openInvoiceDetail(ctx, recordId) {
   const payload = await ctx.api.getInvoice(recordId);
   const data = payload.data || {};
-  if (!payload.available) { openDrawer("Invoice details", capabilityGate(payload, "Invoice detail")); return; }
-  if (!data.found) { openDrawer("Invoice details", emptyState("Invoice not found", `No invoice record ${recordId} exists in the configured store.`, { iconName: "file-text" })); return; }
-  openDrawer("Invoice details", renderInvoiceDetail(data.record), { subtitle: (data.record.invoice_fields || {}).invoice_id || data.record.record_id });
+  if (!payload.available) { openDrawer("Invoice", capabilityGate(payload, "invoices")); return; }
+  if (!data.found) { openDrawer("Invoice", notConnectedPanel("Invoice not found", { text: `There is no invoice with the ID ${recordId}.`, action: null })); return; }
+  const fields = data.record.invoice_fields || {};
+  openDrawer(fields.invoice_id || shortHash(data.record.record_id, 8, 4), renderInvoiceDetail(data.record), { subtitle: `Invoice · ${fields.issuer_name || "supplier not recorded"}` });
 }
+
+/* --------------------------------- list --------------------------------- */
 
 function renderList(container, ctx, payload, state) {
   const data = payload.data || {};
   const items = data.items || [];
-  const filterBar = h("form", { class: "filters", onSubmit: (event) => {
-      event.preventDefault();
-      state.q = event.currentTarget.elements.q.value.trim();
-      render(container, ctx, { preserveFilters: true });
-    } },
-    h("div", { class: "input-wrap" }, icon("search", { size: 16 }), h("input", { class: "input", name: "q", type: "search", placeholder: "Search invoice number, supplier, payer or destination…", value: state.q || "", "aria-label": "Search invoices" })),
-    button("Search", { type: "submit", iconName: "search", variant: "secondary" }),
-    button("Reset", { type: "button", iconName: "refresh-cw", variant: "ghost", onClick: () => { state.q = ""; render(container, ctx); } }),
-  );
-  const verifiedCount = items.filter((inv) => (inv.verification || {}).valid === true).length;
-  const linkedCount = items.filter((inv) => (inv.linked_intents || []).length > 0).length;
-  const reviewCount = items.filter((inv) => (inv.verification || {}).valid !== true).length;
+  const flagged = items.filter((inv) => checkStatus(inv).tone === "red" || riskStatus(inv.risk).tone === "red").length;
+
+  const searchInput = h("input", { class: "search-pill__input", name: "q", type: "search", placeholder: "Invoice, supplier, address", value: state.q || "", "aria-label": "Search invoices", maxlength: "120" });
+  const search = h("form", { class: "search-pill", role: "search", onSubmit: (event) => {
+    event.preventDefault();
+    state.q = searchInput.value.trim();
+    render(container, ctx, { preserve: true });
+  } }, icon("search", { size: 15 }), searchInput);
 
   const table = dataTable([
-    { label: "Invoice", render: (inv) => h("div", {}, h("div", { class: "cell-main", text: (inv.invoice_fields || {}).invoice_id || "—" }), h("div", { class: "cell-sub", text: `Due ${(inv.invoice_fields || {}).due_date || "—"}` })) },
-    { label: "Supplier", render: (inv) => h("div", {}, h("div", { text: (inv.invoice_fields || {}).issuer_name || "—" }), h("div", { class: "cell-sub", text: (inv.invoice_fields || {}).network || "—" })) },
-    { label: "Amount", className: "num", render: (inv) => h("div", { class: "amount-stack" }, h("div", { class: "amount-main", text: `${(inv.invoice_fields || {}).amount_minor ?? "—"} ${(inv.invoice_fields || {}).currency || ""}`.trim() }), h("div", { class: "cell-sub", text: "minor units" })) },
-    { label: "Verification", render: (inv) => { const dup = duplicateLabel(inv.duplicates || {}); return h("div", {}, verificationBadge(inv.verification || {}), h("div", { class: "cell-sub", text: dup.label })); } },
-    { label: "Linked payment", render: (inv) => (inv.linked_intents || []).length ? h("span", { class: "address", title: (inv.linked_intents || []).join(", "), text: (inv.linked_intents || []).length === 1 ? shortHash(inv.linked_intents[0], 8, 4) : `${inv.linked_intents.length} linked` }) : h("span", { class: "subtle", text: "None yet" }) },
-    { label: "Risk findings", render: (inv) => { const risk = inv.risk || {}; return h("div", {}, riskLevelBadge(risk.risk_level || "UNKNOWN"), h("div", { class: "cell-sub", text: `${risk.risk_score ?? "—"}/100 · not a probability` })); } },
-    { label: "", render: () => h("span", { class: "row-chevron" }, icon("chevron-right", { size: 15 })) },
+    { label: "Invoice", render: (inv) => h("span", { class: "mono", text: (inv.invoice_fields || {}).invoice_id || "—" }) },
+    { label: "Supplier", render: (inv) => h("span", { text: (inv.invoice_fields || {}).issuer_name || "—" }) },
+    { label: "Amount, TAZ", className: "num", render: (inv) => { const z = invoiceZats(inv.invoice_fields || {}); return z !== null ? amountEl(z) : h("span", { class: "frac", text: "—" }); } },
+    { label: "Checks", render: (inv) => { const c = checkStatus(inv); return statusLine(c.label, c.tone); } },
+    { label: "Risk", render: (inv) => { const r = riskStatus(inv.risk); return statusLine(`${r.label}${r.score !== null ? ` · ${r.score}` : ""}`, r.tone); } },
+    { label: "Received", render: (inv) => h("span", { class: "when", text: whenLabel(inv.created_at) }) },
   ], items, {
-    empty: emptyState("No matching invoices", "The invoice store is available but no records match this search.", { iconName: "file-text" }),
+    className: "home-table",
+    empty: h("p", { class: "panel__note panel__note--pad", text: state.q ? `Nothing matches "${state.q}".` : "No invoices yet." }),
     onRowClick: (inv) => ctx.navigate(`/invoices/${encodeURIComponent(inv.record_id)}`),
   });
 
-  clear(container);
-  container.append(
-    pageHeader("Invoices", "Review invoices already on record and what verification and risk checks found. This page is read-only.", [
-      linkButton("Ask Copilot", "#/copilot", { variant: "secondary", iconName: "sparkles" }),
-    ]),
-    notice(
-      "Invoice upload is not available in the frontend",
-      "There is no secure invoice upload endpoint in this interface. Existing secure services remain the only way to add invoices; invoice source text is never shown here.",
-      { tone: "info", iconName: "info" },
+  const total = data.total ?? items.length;
+  const integrity = data.integrity || null;
+  clear(container).append(
+    pageHeader("Invoices", total ? `${total} on record${flagged ? `, ${flagged} flagged by the checks` : ""}. Open one to get a payment request.` : "Invoices will appear here once they are recorded."),
+    h("section", { class: "panel panel--flat-table" },
+      h("div", { class: "panel__toolbar" }, h("span", { class: "panel__title", text: "All invoices" }), search),
+      table,
+      integrity ? h("p", { class: "panel__foot", text: integrity.status === "VERIFIED" ? `Records checked on this computer: ${integrity.records_checked ?? 0}, all intact.` : `Records check on this computer: ${String(integrity.status || "not run").replace(/_/g, " ").toLowerCase()}.` }) : null,
     ),
-    h("div", { class: "section-gap summary-strip" },
-      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Invoices on record" }), h("div", { class: "summary-strip__value", text: String(data.total ?? items.length) }), h("div", { class: "summary-strip__meta", text: "Visible in this read-only view" })),
-      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Verified" }), h("div", { class: "summary-strip__value", text: `${verifiedCount} / ${items.length}` }), h("div", { class: "summary-strip__meta", text: "Passed the recorded verification checks" })),
-      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Linked to a payment" }), h("div", { class: "summary-strip__value", text: `${linkedCount} / ${items.length}` }), h("div", { class: "summary-strip__meta", text: "Have a recorded payment reference" })),
-      h("div", { class: "summary-strip__item" }, h("div", { class: "summary-strip__label", text: "Need review" }), h("div", { class: "summary-strip__value", text: String(reviewCount) }), h("div", { class: "summary-strip__meta", text: reviewCount ? "Not verified — open the invoice to see why" : "Nothing needs review" })),
-    ),
-    card("Invoice records", `${data.total ?? items.length} invoice(s) on record · ${items.length} shown`, h("div", {}, filterBar, table,
-      data.integrity ? h("div", { class: "row row--tight table-footnote" }, h("span", { class: "subtle", text: "Local record check:" }), badge(data.integrity.status === "VERIFIED" ? "Verified locally" : humanizeCode(data.integrity.status), data.integrity.status === "VERIFIED" ? "success" : "warn"), h("span", { class: "subtle", text: `${data.integrity.records_checked ?? 0} record(s) checked` })) : null,
-    ), { actions: [provenanceBadge("live")], className: "card--table" }),
   );
 }
 
 export async function render(container, ctx, route = {}) {
   const params = route.params || {};
   const query = route.query || {};
-  const state = container.__invoicesState || { q: query.q || "" };
-  container.__invoicesState = state;
-  if (!params.recordId) clear(container).appendChild(loadingState("Loading invoice records…"));
+  if (!route.preserve || !container.__invoicesState) {
+    container.__invoicesState = container.__invoicesState && params.recordId ? container.__invoicesState : { q: query.q || "" };
+  }
+  const state = container.__invoicesState;
+  if (!params.recordId) clear(container).appendChild(loadingState("Loading invoices…"));
   try {
     const payload = await ctx.api.getInvoices({ q: state.q || undefined, limit: 100 });
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
-    if (!params.recordId) {
-      if (!payload.available) {
-        clear(container).append(pageHeader("Invoices", "Invoice verification and risk."), capabilityGate(payload, "Invoice management"));
-        return;
-      }
+    if (!payload.available) {
+      clear(container).append(pageHeader("Invoices", null), capabilityGate(payload, "invoices"));
+    } else if (!params.recordId || !container.querySelector(".panel--flat-table")) {
       renderList(container, ctx, payload, state);
-    } else {
-      if (payload.available) renderList(container, ctx, payload, state);
-      try {
-        await openInvoiceDetail(ctx, params.recordId);
-      } catch (detailError) {
-        openDrawer("Invoice details", errorState(detailError, () => openInvoiceDetail(ctx, params.recordId).catch(() => {})));
-      }
+    }
+    if (params.recordId) {
+      try { await openInvoiceDetail(ctx, params.recordId); }
+      catch (detailError) { openDrawer("Invoice", errorState(detailError, () => openInvoiceDetail(ctx, params.recordId).catch(() => {}))); }
     }
   } catch (error) {
     if (!ctx.isCurrent()) return;
     ctx.handleApiError(error);
-    clear(container).append(pageHeader("Invoices", "Invoice verification and risk."), errorState(error, () => render(container, ctx, route)));
+    clear(container).append(pageHeader("Invoices", null), errorState(error, () => render(container, ctx, route)));
   }
 }

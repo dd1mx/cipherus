@@ -35,6 +35,18 @@ A minimal, reproducible foundation for CIPHERUS: **signed payment intents** plus
 | Zingo live testnet send | **Blocked on this date** | Released/dev zingolib does not yet support NU8, active on testnet; NU8 PRs are still open. The Zingo adapter is unit-tested with mocks only |
 | OCR for scanned invoices, LLM/external-AI analysis, ZKML | **Not implemented (by design)** | Images are ingested/hashed only; Milestone 005 is a local tabular model (no LLM, no external API calls). AI anomaly scores are not calibrated probabilities. See `ARCHITECTURE.md` |
 
+## Run the demo console
+
+```powershell
+.\.venv\Scripts\python.exe scripts\demo_seed.py --serve
+```
+
+Then open <http://127.0.0.1:8787/>. The script rebuilds demo databases in `.state\demo\` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
+
+- Two payments replay the **real shielded testnet transactions** from `evidence/` with their real invoice IDs, memos, amounts, recipients and TxIDs. The console links them to <https://testnet.zecblock.com>.
+- Everything else is synthetic and marked **Demo data** in the top bar: two payments waiting for signatures, one approved and ready to send, one with an unknown broadcast outcome, an amount above the limit and a duplicate invoice that the rules block.
+- Every invoice has a **ZIP 321 payment request** (link and QR code) with the invoice number in the shielded memo.
+
 ### The real two-wallet transaction through the Treasury Policy Engine (A → B)
 
 - **TxID:** `259c63b7751e239978b2d6d1190465079db44c6dfff246687a92ba458b4ef0ef`

@@ -160,7 +160,7 @@ function renderRiskDetail(record, model) {
 async function openRiskDetail(ctx, assessmentId) {
   const payload = await ctx.api.getRiskDetail(assessmentId);
   const data = payload.data || {};
-  if (!payload.available) { openDrawer("Risk finding details", capabilityGate(payload, "Risk detail")); return; }
+  if (!payload.available) { openDrawer("Risk finding details", capabilityGate(payload, "risk details")); return; }
   if (!data.found) { openDrawer("Risk finding details", emptyState("Assessment not found", `No fraud assessment exists for ${assessmentId}.`, { iconName: "shield-alert" })); return; }
   openDrawer("Risk finding details", renderRiskDetail(data.record, data.model), { subtitle: formatShortTime(data.record.created_at) });
 }
@@ -241,7 +241,7 @@ export async function render(container, ctx, route = {}) {
     ctx.setConnection("connected");
     if (!params.assessmentId) {
       if (!payload.available) {
-        clear(container).append(pageHeader("Risk Intelligence", "Deterministic invoice risk and synthetic-data fraud model output."), capabilityGate(payload, "Risk Intelligence"));
+        clear(container).append(pageHeader("Risk Intelligence", "Deterministic invoice risk and synthetic-data fraud model output."), capabilityGate(payload, "risk findings"));
         return;
       }
       renderList(container, ctx, payload, state);

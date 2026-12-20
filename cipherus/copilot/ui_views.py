@@ -14,6 +14,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Mapping
 
+from ..address import AddressError, classify_testnet_address
 from ..payment_intent import SUPPORTED_ASSET, SUPPORTED_NETWORK
 from .context import ContextError, FinancialContextEngine
 from .schemas import DATA_CLASSIFICATIONS
@@ -81,6 +82,18 @@ def _integrity(store: Any) -> dict[str, Any]:
 
 def _not_available(reason: str, *, note: str | None = None) -> dict[str, Any]:
     return {"available": False, "reason": reason, "note": note}
+
+
+def _recipient_kind(address: Any) -> dict[str, Any] | None:
+    """Receiver types of a recipient address (public structure only, no lookups)."""
+    if not isinstance(address, str) or not address:
+        return None
+    try:
+        info = classify_testnet_address(address)
+    except AddressError:
+        return None
+    receivers = [name for name, present in (("orchard", info.has_orchard), ("sapling", info.has_sapling), ("transparent", info.has_transparent)) if present]
+    return {"kind": info.kind, "receivers": receivers, "shielded": info.is_shielded}
 
 
 class UiViewService:
@@ -187,6 +200,7 @@ class UiViewService:
             "requires_reconciliation": ambiguous,
             "requires_confirmation": status == "broadcast",
             "fee": _not_available("fee_not_stored_in_payment_store", note="The deterministic payment store does not record network fees."),
+            "recipient_kind": _recipient_kind(record.recipient_address),
         }
         try:
             approval = self.context.get_approval_status(intent_id=record.intent_id, now=now)
@@ -701,6 +715,33 @@ class UiViewService:
                         "approval": approval, "can_approve": False,
                         "approval_action_reason": "no_approval_or_signing_http_endpoint",
                     })
+                if policy_store is not None:
+                    # Decisions that still wait for approvals have no payment record yet;
+                    # list them too, so pending work is visible when both stores are configured.
+                    recorded = {rec.intent_id for rec in records}
+                    seen: set[str] = set()
+                    waiting = sorted(
+                        [d for d in policy_store.list_decisions(limit=500)
+                         if d.decision == "REQUIRE_APPROVAL" and d.intent_id and d.intent_id not in recorded],
+                        key=lambda d: (int(d.evaluated_at), str(d.decision_id)), reverse=True,
+                    )
+                    for dec in waiting:
+                        if dec.intent_id in seen or len(items) >= max_items:
+                            continue
+                        seen.add(dec.intent_id)
+                        try:
+                            approval = dict(self.context.get_approval_status(decision_id=dec.decision_id, now=current).data)
+                        except ContextError:
+                            approval = None
+                        spending = getattr(dec, "spending", None)
+                        items.append({
+                            "intent_id": dec.intent_id, "invoice_id": dec.intent_invoice_id, "payment_status": None,
+                            "amount_zatoshis": getattr(spending, "amount_zatoshis", None), "asset": SUPPORTED_ASSET, "network": SUPPORTED_NETWORK,
+                            "policy_decision_id": dec.decision_id, "decision": self._decision_item(dec),
+                            "expires_at": None, "expires_at_iso": None,
+                            "approval": approval, "can_approve": False,
+                            "approval_action_reason": "no_approval_or_signing_http_endpoint",
+                        })
             elif policy_store is not None:
                 decisions = sorted(
                     [d for d in policy_store.list_decisions(limit=500) if d.decision != "ALLOW"],

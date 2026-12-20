@@ -148,6 +148,18 @@ export function paymentStatusBadge(status, { ambiguous = false } = {}) {
   return el;
 }
 
+export function statusLine(label, tone = "grey") {
+  return h("span", { class: "status-line" }, h("span", { class: `dot dot--${tone}`, "aria-hidden": "true" }), h("span", { text: label }));
+}
+
+export function paymentStatusLine(status, { ambiguous = false } = {}) {
+  const tone = paymentStatusTone(status, { ambiguous });
+  const dot = tone === "success" ? "green" : tone === "danger" ? "red" : tone === "warn" ? "ochre" : "grey";
+  const el = statusLine(paymentStatusLabel(status, { ambiguous }), dot);
+  el.title = `Recorded status: ${String(status ?? "unknown")}`;
+  return el;
+}
+
 const APPROVAL_STATUS_LABELS = {
   satisfied: "Completed",
   completed: "Completed",
@@ -269,6 +281,26 @@ export function formatZats(zats) {
   return `${zats.toLocaleString("en-US")} zats`;
 }
 
+function zatsParts(zats) {
+  if (typeof zats !== "number" || !Number.isFinite(zats) || !Number.isInteger(zats) || zats < 0) return null;
+  const whole = Math.floor(zats / 100000000).toLocaleString("en-US");
+  const frac = String(zats % 100000000).padStart(8, "0").replace(/0+$/, "").padEnd(2, "0");
+  return { whole, frac };
+}
+
+// Amount with a pale fractional part: "1,284" + ".50". Falls back to a dash when the value is unknown.
+export function amountEl(zats) {
+  const parts = zatsParts(zats);
+  if (!parts) return h("span", { class: "frac", text: "—" });
+  return h("span", {}, parts.whole, h("span", { class: "frac", text: `.${parts.frac}` }));
+}
+
+// Plain text amount in TAZ (testnet ZEC), e.g. "1,284.50 TAZ".
+export function formatTaz(zats) {
+  const parts = zatsParts(zats);
+  return parts ? `${parts.whole}.${parts.frac} TAZ` : "—";
+}
+
 export function formatAmount(zats) {
   if (typeof zats !== "number" || !Number.isFinite(zats) || !Number.isInteger(zats) || zats < 0) return "Not available";
   return `${formatZecFromZats(zats)} · ${formatZats(zats)}`;
@@ -318,81 +350,11 @@ export function recipientLabel(record) {
 /* Page header and contextual plain-language guide                            */
 /* -------------------------------------------------------------------------- */
 
-const PAGE_META = {
-  "Overview": {
-    kicker: "Overview / Portfolio summary",
-    guide: "Your portfolio at a glance: available balance, payments in motion, treasury rules and system health. Read-only.",
-  },
-  "Portfolio": {
-    kicker: "Wallet / Portfolio",
-    guide: "Wallet connection, asset balances and recent activity in one read-only view. Sending, receiving and swapping are not available here.",
-  },
-  "Assets": {
-    kicker: "Wallet / Assets",
-    guide: "Assets supported by this local environment, their network and available balance. No fabricated market prices or extra assets.",
-  },
-  "Activity": {
-    kicker: "Wallet / Activity",
-    guide: "Payment and treasury activity recorded in the local stores. Open a row for details; nothing here can send money.",
-  },
-  "Payments": {
-    kicker: "Finance / Payments",
-    guide: "Track each payment from intent to confirmation. Open a payment for its full timeline and technical details; nothing can be sent from this page.",
-  },
-  "Invoices": {
-    kicker: "Finance / Invoices",
-    guide: "Review invoices already on record and what verification and risk checks found. Uploading invoices is not available here.",
-  },
-  "Treasury & Policies": {
-    kicker: "Finance / Treasury",
-    guide: "Spending limits, budget use, recipient rules and the three policy outcomes: ALLOW, REQUIRES APPROVAL and BLOCKED. Rules cannot be edited in this console.",
-  },
-  "Approvals": {
-    kicker: "Security / Approvals",
-    guide: "Review payments that need authorization: amount, recipient, reason, roles and recorded progress. Approving happens in existing secure workflows, never in this browser.",
-  },
-  "Risk Intelligence": {
-    kicker: "Security / Risk Intelligence",
-    guide: "See what deterministic rules and the advisory AI model detected for an invoice, and what action is recommended. Scores are not fraud probabilities.",
-  },
-  "Audit & Trust": {
-    kicker: "Security / Audit & Trust",
-    guide: "Readable activity timeline plus local integrity, checkpoint and external verification status. Local checks are not external proof.",
-  },
-  "AI Copilot": {
-    kicker: "Intelligence / AI Copilot",
-    guide: "Ask questions in everyday language about payments, policy and risk. Copilot is advisory only and cannot approve, sign, send or change rules.",
-  },
-  "Operations": {
-    kicker: "System / Operations",
-    guide: "Backend, wallet and RPC connectivity, infrastructure readiness and Copilot provider availability, with advanced diagnostics behind expandable details.",
-  },
-  "Settings": {
-    kicker: "System / Settings",
-    guide: "Connection, sign-in and display preferences. Never enter wallet keys, seed phrases or provider passwords here.",
-  },
-  "Infrastructure": {
-    kicker: "System / Infrastructure diagnostics",
-    guide: "Advanced developer view of wallet, RPC, network and infrastructure availability. Read-only.",
-  },
-  "Trust & Checkpoints": {
-    kicker: "System / Trust checkpoints",
-    guide: "Advanced developer view separating local checkpoints from independent external verification. A local checkpoint is never external trust.",
-  },
-};
-
-export function pageHeader(title, subtitle, actions = [], { kicker = null } = {}) {
-  const meta = PAGE_META[title] || {};
-  const context = kicker || meta.kicker || "CIPHERUS Console";
+export function pageHeader(title, subtitle, actions = []) {
   return h("div", { class: "page-header" },
     h("div", { class: "page-header__copy" },
-      h("div", { class: "page-header__kicker" }, h("span", { class: "page-header__kicker-mark", "aria-hidden": "true" }), h("span", { text: context })),
       h("h1", { class: "page-title", text: title }),
       subtitle ? h("p", { class: "page-subtitle", text: subtitle }) : null,
-      meta.guide ? h("div", { class: "page-guide", role: "note" },
-        h("span", { class: "page-guide__badge" }, icon("info", { size: 15 }), h("span", { text: "In plain words" })),
-        h("span", { class: "page-guide__text", text: meta.guide }),
-      ) : null,
     ),
     actions && actions.length ? h("div", { class: "page-header__actions" }, actions) : null,
   );
@@ -557,14 +519,110 @@ export function unavailableState(title = "Not available", message = "This capabi
   );
 }
 
+// Plain-language explanation for "this part is not connected yet" reasons sent by the backend.
+const STORE_HINTS = {
+  payments: { what: "payment database", flag: "--payments-db" },
+  policy: { what: "rules database", flag: "--policy-db" },
+  invoice: { what: "invoice database", flag: "--invoice-db" },
+  invoices: { what: "invoice database", flag: "--invoice-db" },
+  fraud: { what: "risk database", flag: "--fraud-db" },
+};
+
+function reasonHint(reason) {
+  const raw = String(reason || "");
+  const store = raw.match(/^([a-z]+)_store_not_configured$/);
+  if (store && STORE_HINTS[store[1]]) {
+    const hint = STORE_HINTS[store[1]];
+    return { text: `The ${hint.what} is not connected yet. Start the console with ${hint.flag} to see it here.`, connect: true };
+  }
+  if (raw === "payment_and_policy_stores_not_configured") return { text: "The payment and rules databases are not connected yet. Start the console with --payments-db and --policy-db to see approvals here.", connect: true };
+  if (raw.startsWith("wallet") || raw.includes("rpc")) return { text: "The testnet wallet is not connected yet. Set ZECD_RPC_URL in .env and restart the console.", connect: true };
+  if (raw.includes("read_failed")) return { text: "The database is connected, but it could not be read. Check the file and restart the console.", connect: false };
+  return { text: "This part is not set up in this environment yet.", connect: false };
+}
+
+export function codeBlock(text) {
+  return h("div", { class: "code-block" }, h("pre", { class: "code-block__text", text }), copyButton(text, "Copy"));
+}
+
+export function openConnectHelp() {
+  const code = codeBlock;
+  openDrawer("Connect your data", h("div", { class: "stack" },
+    h("div", {}, h("h3", { class: "drawer-section__title", text: "1. Wallet" }), h("p", { class: "subtle", text: "Set the testnet wallet address in the .env file, then restart the console." }), code("ZECD_RPC_URL=http://127.0.0.1:18232/")),
+    h("div", {}, h("h3", { class: "drawer-section__title", text: "2. Payments, invoices, rules and risk" }), h("p", { class: "subtle", text: "Start the console with the paths to the databases you have. Each one is optional." }), code("python -m cipherus copilot ui --payments-db <path> --invoice-db <path> --policy-db <path> --fraud-db <path>")),
+    h("p", { class: "subtle", text: "This console only reads data. It never asks for seed phrases, keys or passwords." }),
+  ), { subtitle: "Settings, then restart" });
+}
+
+// One empty state for every page: what is missing, what to do, the backend code tucked away.
+export function notConnectedPanel(title, { reason = null, text = null, action = undefined } = {}) {
+  const hint = reasonHint(reason);
+  const defaultAction = hint.connect ? h("button", { class: "btn btn--primary", type: "button", onClick: openConnectHelp }, h("span", { text: "How to connect" })) : null;
+  return h("section", { class: "panel empty-panel", role: "status" },
+    h("h2", { class: "empty-panel__title", text: title }),
+    h("p", { class: "empty-panel__text", text: text || hint.text }),
+    (action === undefined ? defaultAction : action) ? h("div", { class: "empty-panel__actions" }, action === undefined ? defaultAction : action) : null,
+    reason ? h("details", { class: "empty-panel__tech" }, h("summary", { text: "Technical details" }), h("span", { class: "mono", text: String(reason) })) : null,
+  );
+}
+
 export function capabilityGate(envelope, label) {
   if (!envelope) return errorState({ code: "missing_response", message: "Backend returned no envelope." });
   if (envelope.available === false) {
     const reason = envelope.reason || "unavailable";
-    const message = envelope.data && envelope.data.note ? envelope.data.note : `This information is not available right now (${reason}).`;
-    return unavailableState(`${label} unavailable`, message, { reason });
+    return notConnectedPanel(`No ${String(label).toLowerCase()} yet`, { reason });
   }
   return null;
+}
+
+// "Today 14:20", "Yesterday 18:30", "12 Dec 09:05" in the viewer's local time.
+export function whenLabel(ts) {
+  if (typeof ts !== "number" || !Number.isFinite(ts) || ts <= 0) return "—";
+  const date = new Date(ts * 1000);
+  const now = new Date();
+  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diffDays = Math.round((dayStart(now) - dayStart(date)) / 86400000);
+  if (diffDays === 0) return `Today ${time}`;
+  if (diffDays === 1) return `Yesterday ${time}`;
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return `${date.toLocaleDateString("en-GB", sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" })} ${time}`;
+}
+
+const EXPLORER_TX = "https://testnet.zecblock.com/tx/";
+
+// Link to the public testnet explorer. Only a canonical 64-hex TxID becomes a link.
+export function explorerLink(txid, text = null) {
+  const value = String(txid || "");
+  if (!/^[0-9a-f]{64}$/i.test(value)) return h("span", { class: "mono", text: value || "—" });
+  return h("a", { class: "ext-link mono", href: EXPLORER_TX + value, target: "_blank", rel: "noopener noreferrer", title: "Open on testnet.zecblock.com" },
+    h("span", { text: text || shortHash(value, 10, 6) }), icon("arrow-up-right", { size: 13 }));
+}
+
+// "Shielded · Ironwood" for Orchard receivers, "Shielded · Sapling", or "Transparent".
+export function privacyInfo(record) {
+  const kind = record && record.recipient_kind;
+  if (!kind || !Array.isArray(kind.receivers)) return { label: "Unknown", tone: "grey", detail: "Address type not reported" };
+  if (kind.receivers.includes("orchard")) return { label: "Shielded · Ironwood", tone: "green", detail: kind.receivers.length === 1 ? "Unified address, Orchard receiver only" : `Unified address · ${kind.receivers.join(", ")}` };
+  if (kind.receivers.includes("sapling")) return { label: "Shielded · Sapling", tone: "green", detail: `${kind.kind === "unified" ? "Unified" : "Sapling"} address` };
+  return { label: "Transparent", tone: "red", detail: "Amount and parties are public on the chain" };
+}
+
+export function privacyLine(record) {
+  const info = privacyInfo(record);
+  const el = statusLine(info.label, info.tone);
+  el.title = info.detail;
+  return el;
+}
+
+export function copyButton(value, label = "Copy") {
+  const btn = h("button", { class: "copy-btn", type: "button", "aria-label": `${label}: ${value}`, title: label, onClick: async (event) => {
+    event.stopPropagation();
+    try { await navigator.clipboard.writeText(String(value)); btn.classList.add("is-done"); btn.lastChild.textContent = "Copied"; }
+    catch { btn.lastChild.textContent = "Copy failed"; }
+    setTimeout(() => { btn.classList.remove("is-done"); btn.lastChild.textContent = label; }, 1600);
+  } }, icon("copy", { size: 13 }), h("span", { text: label }));
+  return btn;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -615,13 +673,23 @@ export function jsonDetails(summary, value) {
 
 let activeDrawer = null;
 
-export function closeDrawer() {
+const prefersReducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function closeDrawer(options = {}) {
   if (!activeDrawer) return;
   const { overlay, previousFocus } = activeDrawer;
   activeDrawer = null;
   document.removeEventListener("keydown", activeDrawerKeyHandler);
-  overlay.remove();
   document.body.classList.remove("drawer-open");
+  const immediate = Boolean(options && options.immediate === true) || prefersReducedMotion();
+  if (immediate) overlay.remove();
+  else {
+    // Slide out, then remove. A timer backs up animationend in case it never fires.
+    overlay.classList.add("is-closing");
+    const done = () => overlay.remove();
+    overlay.addEventListener("animationend", (event) => { if (event.target === overlay) done(); }, { once: true });
+    setTimeout(done, 260);
+  }
   if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
 }
 
@@ -630,13 +698,13 @@ function activeDrawerKeyHandler(event) {
 }
 
 export function openDrawer(title, content, { subtitle = null } = {}) {
-  closeDrawer();
+  closeDrawer({ immediate: true });
   const previousFocus = document.activeElement;
   const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close details", onClick: closeDrawer }, icon("x", { size: 19 }));
   const panel = h("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" },
     h("header", { class: "drawer__head" },
       h("div", {},
-        h("h2", { class: "drawer__title", text: title }),
+        h("h2", { class: `drawer__title${/^[A-Z]{2,}[A-Z0-9]*-[\w-]+$/.test(String(title)) ? " drawer__title--id" : ""}`, text: title }),
         subtitle ? h("p", { class: "drawer__subtitle", text: subtitle }) : null,
       ),
       closeBtn,

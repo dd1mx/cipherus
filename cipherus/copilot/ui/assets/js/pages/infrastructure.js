@@ -56,7 +56,7 @@ function renderInfrastructure(container, ctx, infraPayload, walletPayload, healt
         ) : h("div", { class: "callout" }, icon("info", { size: 16 }), h("div", {}, h("div", { class: "callout__title", text: "Balance not available" }), wallet.balance_note || "Wallet backend is configured but did not expose a balance capability.")),
         jsonDetails("Wallet capabilities and network info", { capabilities: wallet.capabilities, network_info: wallet.network_info, limitations: wallet.limitations }),
       )
-    : capabilityGate(walletPayload, "Wallet visibility"));
+    : capabilityGate(walletPayload, "wallet data"));
 
   const zcashCard = card("Zcash backend", "Capability-based testnet-only backend visibility", h("div", { class: "stack" },
     h("div", { class: "row row--tight" }, availabilityBadge(infra.zcash_backend?.available), provenanceBadge(infra.zcash_backend?.available ? "live" : "unavailable")),

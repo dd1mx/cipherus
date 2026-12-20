@@ -244,6 +244,6 @@ def test_broadcast_unknown_payment_is_flagged_requires_reconciliation_and_fee_un
     assert approvals["data"]["signing_note"].lower().startswith("browser-side signing is not implemented")
     # Frontend source carries the explicit reconciliation warning and never offers an auto-rebroadcast action.
     payments_js = (__import__("pathlib").Path(__file__).resolve().parents[2] / "cipherus" / "copilot" / "ui" / "assets" / "js" / "pages" / "payments.js").read_text(encoding="utf-8")
-    assert "Reconciliation required — broadcast outcome unknown" in payments_js
-    assert "never rebroadcasts automatically" in payments_js
-    assert "rebroadcast" in payments_js.lower()
+    assert "Don't send this payment again" in payments_js
+    assert "Check the wallet history first" in payments_js
+    assert "never resends it automatically" in payments_js

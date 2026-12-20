@@ -11,6 +11,7 @@ import * as operationsPage from "./pages/operations.js";
 import * as infrastructurePage from "./pages/infrastructure.js";
 import * as trustPage from "./pages/trust.js";
 import * as paymentsPage from "./pages/payments.js";
+import * as journeyPage from "./pages/journey.js";
 import * as invoicesPage from "./pages/invoices.js";
 import * as riskPage from "./pages/risk.js";
 import * as treasuryPage from "./pages/treasury.js";
@@ -29,6 +30,8 @@ const NAV_ITEMS = [
   { path: "/infrastructure", name: "infrastructure", label: "Infrastructure", icon: "server", render: infrastructurePage.render },
   { path: "/payments", name: "payments", label: "Payments", icon: "arrow-left-right", render: paymentsPage.render },
   { path: "/payments/:intentId", name: "payment-detail", label: "Payments", icon: "arrow-left-right", render: paymentsPage.render, hidden: true, parent: "/payments" },
+  { path: "/journey", name: "journey", label: "Payment path", icon: "arrow-right", render: journeyPage.render },
+  { path: "/journey/:intentId", name: "journey-detail", label: "Payment path", icon: "arrow-right", render: journeyPage.render, hidden: true, parent: "/journey" },
   { path: "/invoices", name: "invoices", label: "Invoices", icon: "file-text", render: invoicesPage.render },
   { path: "/invoices/:recordId", name: "invoice-detail", label: "Invoices", icon: "file-text", render: invoicesPage.render, hidden: true, parent: "/invoices" },
   { path: "/risk", name: "risk", label: "Risk Intelligence", icon: "shield-alert", render: riskPage.render },
@@ -40,24 +43,17 @@ const NAV_ITEMS = [
   { path: "/audit", name: "audit", label: "Audit & Trust", icon: "shield-check", render: auditPage.render },
   { path: "/settings", name: "settings", label: "Settings", icon: "sliders", render: settingsPage.render },
 ];
-const SIDEBAR_ITEMS = NAV_ITEMS.filter((item) => !item.hidden);
-const NAV_GROUPS = [
-  { label: "Overview", paths: ["/overview"] },
-  { label: "Wallet", paths: ["/portfolio", "/assets", "/activity"] },
-  { label: "Finance", paths: ["/payments", "/invoices", "/treasury"] },
-  { label: "Security", paths: ["/approvals", "/risk", "/audit"] },
-  { label: "Intelligence", paths: ["/copilot"] },
-  { label: "System", paths: ["/operations", "/settings"] },
+const MAIN_NAV = [
+  { path: "/overview", label: "Home" },
+  { path: "/payments", label: "Payments" },
+  { path: "/journey", label: "Payment path" },
+  { path: "/invoices", label: "Invoices" },
+  { path: "/approvals", label: "Approvals" },
+  { path: "/treasury", label: "Rules" },
+  { path: "/copilot", label: "Copilot" },
 ];
-const ADVANCED_NAV_PATHS = ["/infrastructure", "/trust"];
-const NAV_SECTION_BY_PATH = {
-  "/overview": "Overview",
-  "/portfolio": "Wallet", "/assets": "Wallet", "/activity": "Wallet",
-  "/payments": "Finance", "/invoices": "Finance", "/treasury": "Finance",
-  "/approvals": "Security", "/risk": "Security", "/audit": "Security",
-  "/copilot": "Intelligence",
-  "/operations": "System", "/settings": "System", "/infrastructure": "System", "/trust": "System",
-};
+// Pages that are not in the main menu yet; they live under "More" until they are merged or reworked.
+const MORE_NAV_PATHS = ["/risk", "/activity", "/portfolio", "/assets", "/audit", "/operations", "/infrastructure", "/trust", "/settings"];
 const NOT_FOUND_ROUTE = { path: "/not-found", name: "not-found", label: "Not found", icon: "circle-alert", render: renderNotFound };
 
 function renderNotFound(container, ctx, resolved) {
@@ -81,19 +77,16 @@ const config = {
 };
 
 const SESSION_TOKEN_KEY = "cipherus.ui.apiToken";
-const SIDEBAR_KEY = "cipherus.ui.sidebarCollapsed";
 let storedToken = null;
 try { storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY); } catch { storedToken = null; }
 const api = new CipherApi({ apiBase: config.apiBase, token: storedToken });
 
 const state = {
   connection: { status: "checking", detail: "Checking local backend…", lastCheckedAt: null },
-  sidebarCollapsed: false,
   copilot: null,
   auth: null,
   renderToken: 0,
 };
-try { state.sidebarCollapsed = localStorage.getItem(SIDEBAR_KEY) === "1"; } catch { state.sidebarCollapsed = false; }
 
 const appRoot = document.getElementById("app");
 let shell = null;
@@ -120,7 +113,7 @@ function openTopAccountMenu(menuEl, btn, displayName) {
       h("div", { class: "account-menu__role", text: state.auth ? `${state.auth.role || "operator"} · local-development session` : "Local development interface" }),
     ),
     h("a", { class: "account-menu__item", href: "#/settings", role: "menuitem", onClick: () => closeTopAccountMenu() }, icon("sliders", { size: 15 }), h("span", { text: "Settings" })),
-    h("button", { class: "account-menu__item", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); openHelpDrawer(); } }, icon("help-circle", { size: 15 }), h("span", { text: "Quick help" })),
+    h("button", { class: "account-menu__item", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); openHelpDrawer(); } }, icon("help-circle", { size: 15 }), h("span", { text: "Help" })),
     h("button", { class: "account-menu__item account-menu__item--danger", type: "button", role: "menuitem", onClick: () => { closeTopAccountMenu(); logout(); } }, icon("lock", { size: 15 }), h("span", { text: "Log out" })),
   );
   menuEl.append(pop);
@@ -152,193 +145,124 @@ function helpRow(term, text) {
 function openHelpDrawer() {
   const content = h("div", { class: "stack help-panel" },
     h("div", { class: "callout callout--accent" }, icon("shield-check", { size: 17 }), h("div", {},
-      h("div", { class: "callout__title", text: "Start here / Начните здесь" }),
-      "This console is a read-only dashboard for a local Zcash testnet demo. It shows what the system knows. It cannot move money, approve payments, sign transactions, or change rules.",
-      h("div", { class: "help-ru", text: "Этот интерфейс только показывает состояние тестовой системы. Здесь нельзя отправить деньги, подтвердить платёж, подписать транзакцию или изменить правила." }),
+      h("div", { class: "callout__title", text: "Start here" }),
+      "CIPHERUS is a treasury console for shielded Zcash payments on testnet. It shows payments, invoices, approvals and rules. It is read-only: it can't move money, approve payments, sign transactions or change rules.",
     )),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "What to do first / С чего начать" }),
+      h("h3", { class: "help-section__title", text: "Where things are" }),
       h("ol", { class: "help-steps" },
-        h("li", {}, h("strong", { text: "Overview" }), " — your wallet balance, payments in motion and what needs attention."),
-        h("li", {}, h("strong", { text: "Wallet" }), " — open Portfolio, Assets and Activity for the read-only wallet view."),
-        h("li", {}, h("strong", { text: "Finance and Security" }), " — Payments, Invoices, Treasury, Approvals, Risk and Audit & Trust."),
-        h("li", {}, h("strong", { text: "AI Copilot" }), " — click a suggested question to get an explanation in plain language."),
+        h("li", {}, h("strong", { text: "Home" }), " — balance, payments on their way, what needs attention and the daily limit."),
+        h("li", {}, h("strong", { text: "Payments" }), " — every payment with its status, privacy and link to the testnet explorer."),
+        h("li", {}, h("strong", { text: "Invoices" }), " — checks and risk for each invoice, plus a ZIP 321 payment request with a QR code."),
+        h("li", {}, h("strong", { text: "Approvals, Rules, Risk" }), " — who still has to sign, the spending rules, and risk findings."),
+        h("li", {}, h("strong", { text: "Copilot" }), " — ask in plain words, for example \"Why was this payment blocked?\""),
+        h("li", {}, h("strong", { text: "More" }), " — activity, audit, system status and settings."),
       ),
-      h("div", { class: "help-ru", text: "На главной странице видно общее состояние. Слева — разделы Wallet, Finance, Security. В AI Copilot можно нажать готовый вопрос и получить объяснение простыми словами." }),
     ),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "What the words mean / Что означают слова" }),
-      helpRow("Read-only", "You can look, search and open details, but this page cannot change financial state. / Можно смотреть и искать, но нельзя ничего изменить."),
-      helpRow("Payment", "A request to pay and its progress: approved → broadcast → confirmed. / Платёж и его статус."),
-      helpRow("Approval", "A required sign-off from authorised roles before a payment can proceed. / Обязательное согласование."),
-      helpRow("Policy decision", "ALLOW = may proceed; REQUIRE_APPROVAL = needs sign-off; BLOCK = refused. / Разрешение, требование согласования или запрет."),
-      helpRow("Trust & verification", "Local checks prove this computer's records are intact. Independent external verification is not configured yet. / Локальная проверка не заменяет внешнюю независимую проверку."),
-      helpRow("broadcast_unknown", "Shown in the interface as \"Needs investigation\". The system is not sure whether the payment reached the network. It never auto-resends; reconcile it against wallet history first. / В интерфейсе — «Needs investigation»; автоматически повторять нельзя."),
-      helpRow("Copilot", "An explanation helper. It is advisory only and never has execution authority. / Помощник только объясняет и ничего не выполняет."),
-      helpRow("Not available", "This data or feature is not configured in the local demo. It is not zero and no fake value is shown. / Данные не настроены; прочерк не означает ноль."),
+      h("h3", { class: "help-section__title", text: "What the words mean" }),
+      helpRow("Shielded", "Sent to a private address. Amount, sender, recipient and memo are encrypted on the chain."),
+      helpRow("Ironwood", "The current Orchard-family shielded pool on Zcash, active since the NU6.3 upgrade."),
+      helpRow("Memo", "A short encrypted note inside a shielded payment. CIPHERUS puts the invoice number there."),
+      helpRow("TAZ", "Testnet ZEC. It has no value; it exists for testing."),
+      helpRow("TxID", "The transaction ID. Open it on testnet.zecblock.com to see the payment on the chain."),
+      helpRow("Approval", "A signature from an allowed role (treasury, compliance, risk). The rules say how many are needed."),
+      helpRow("Blocked", "The rules refused the payment, for example an amount above the limit or an invoice paid twice."),
+      helpRow("Needs investigation", "We don't know whether the payment reached the network. CIPHERUS never resends it automatically; check the wallet history first."),
+      helpRow("ZIP 321", "The Zcash standard for payment links and QR codes: wallets fill in the address, amount and memo."),
     ),
     h("div", { class: "help-section" },
-      h("h3", { class: "help-section__title", text: "Keyboard & shortcuts" }),
-      helpRow("[", "Collapse or expand the left sidebar."),
-      helpRow("Esc", "Close an open detail panel or mobile menu."),
+      h("h3", { class: "help-section__title", text: "Keyboard" }),
+      helpRow("Esc", "Close a detail panel or menu."),
       helpRow("Enter / Space", "Open the focused table row."),
     ),
     h("div", { class: "callout callout--warn" }, icon("lock", { size: 16 }), h("div", {},
-      h("div", { class: "callout__title", text: "Never enter secrets / Никогда не вводите секреты" }),
-      "This demo never asks for wallet seeds, private keys, viewing/spending keys, RPC passwords, or provider API keys. / Не вводите seed-фразу, приватные ключи и пароли RPC.",
+      h("div", { class: "callout__title", text: "Never enter secrets" }),
+      "CIPHERUS never asks for seed phrases, private or viewing keys, RPC passwords or API keys.",
     )),
   );
-  openDrawer("Quick help / Краткая помощь", content, { subtitle: "Plain-language guide — English + Русский" });
+  openDrawer("Help", content, { subtitle: "How to read this console" });
+}
+
+let moreMenuOutsideHandler = null;
+
+function closeMoreMenu() {
+  const more = document.querySelector(".topnav__more");
+  if (more && more.open) more.open = false;
+}
+
+function operatorInitials(name) {
+  const parts = String(name || "").trim().split(/[\s._-]+/).filter(Boolean);
+  if (!parts.length) return "OP";
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase();
 }
 
 function buildShell() {
   closeTopAccountMenu();
-  const overlay = h("div", { class: "mobile-overlay", onClick: () => setMobileOpen(false) });
-  const brandRow = h("div", { class: "sidebar__brand-row" },
-    h("div", { class: "brand-mark" }, icon("shield-check", { size: 19 })),
-    h("div", { class: "brand-copy" }, h("span", { class: "brand-name", text: "CIPHERUS" }), h("span", { class: "brand-sub", text: "Institutional Treasury" })),
-    h("button", { class: "sidebar__collapse", type: "button", "aria-label": "Collapse sidebar", title: "Collapse sidebar", onClick: toggleSidebar }, icon("chevron-left", { size: 16 })),
+  const navLink = (path, label) => h("a", { class: "nav-pill", href: `#${path}`, "data-path": path }, h("span", { text: label }));
+  const moreItems = MORE_NAV_PATHS.map((path) => NAV_ITEMS.find((item) => item.path === path)).filter(Boolean);
+  const more = h("details", { class: "topnav__more" },
+    h("summary", { class: "nav-pill", "aria-label": "More pages" }, h("span", { text: "More" }), icon("chevron-down", { size: 13 })),
+    h("div", { class: "topnav__menu" }, ...moreItems.map((item) => navLink(item.path, item.label))),
   );
-  const navChildren = [];
-  for (const group of NAV_GROUPS) {
-    const groupItems = group.paths.map((path) => SIDEBAR_ITEMS.find((item) => item.path === path)).filter(Boolean);
-    if (!groupItems.length) continue;
-    navChildren.push(h("div", { class: "nav-group" },
-      h("div", { class: "nav-section-label", text: group.label }),
-      ...groupItems.map((item) => h("a", { class: "nav-item", href: `#${item.path}`, "data-path": item.path, title: item.label },
-        icon(item.icon, { size: 17 }),
-        h("span", { class: "nav-item__label", text: item.label }),
-      )),
-    ));
-  }
-  const advancedItems = ADVANCED_NAV_PATHS.map((path) => SIDEBAR_ITEMS.find((item) => item.path === path)).filter(Boolean);
-  if (advancedItems.length) {
-    navChildren.push(h("details", { class: "nav-more" },
-      h("summary", { class: "nav-more__summary" }, icon("layers", { size: 15 }), h("span", { text: "Advanced tools" }), icon("chevron-down", { class: "nav-more__chevron", size: 14 })),
-      h("div", { class: "nav-more__items" },
-        ...advancedItems.map((item) => h("a", { class: "nav-item", href: `#${item.path}`, "data-path": item.path, title: item.label },
-          icon(item.icon, { size: 16 }),
-          h("span", { class: "nav-item__label", text: item.label }),
-        )),
-      ),
-    ));
-  }
-  const nav = h("nav", { class: "sidebar__nav", "aria-label": "Primary navigation" }, ...navChildren);
-  const connection = h("div", { class: "connection connection--checking", id: "connection-status", role: "status", "aria-live": "polite" },
-    h("span", { class: "connection__dot" }),
-    h("div", { class: "connection__copy" },
-      h("span", { class: "connection__title", text: "Checking backend…" }),
-      h("span", { class: "connection__detail", text: "Loopback API" }),
-    ),
-  );
-  const account = h("div", { class: "account" },
-    h("div", { class: "account__avatar" }, icon("user", { size: 15 })),
-    h("div", { class: "sidebar__footer-copy" },
-      h("div", { class: "account__name", id: "account-name", text: state.auth ? (state.auth.display_name || state.auth.operator_id) : "Local operator" }),
-      h("div", { class: "account__sub", id: "account-sub", text: state.auth ? `${state.auth.role} · local-dev session` : "Local development interface" }),
-    ),
-  );
-  const sidebar = h("aside", { class: "sidebar", "aria-label": "CIPHERUS navigation" },
-    brandRow, nav,
-    h("div", { class: "sidebar__footer" }, connection, account, h("div", { class: "sidebar__footer-copy subtle", text: `CIPHERUS Console · ${config.appVersion === "m013-ui-v1" ? "M018 UI" : config.appVersion}` })),
-  );
-
-  const titleEl = h("div", { class: "topbar__title", id: "page-title", text: "Overview" });
-  const eyebrowEl = h("div", { class: "topbar__eyebrow", id: "page-eyebrow", text: "CIPHERUS / OVERVIEW" });
-  const menuBtn = h("button", { class: "icon-btn topbar__menu", type: "button", "aria-label": "Open navigation", onClick: () => setMobileOpen(true) }, icon("menu", { size: 20 }));
+  const nav = h("nav", { class: "topnav", "aria-label": "Main menu" }, ...MAIN_NAV.map((item) => navLink(item.path, item.label)), more);
   const displayName = state.auth ? (state.auth.display_name || state.auth.operator_id) : "Local operator";
   const accountMenu = h("div", { class: "account-menu", id: "account-menu" });
   const accountBtn = h("button", {
-    class: "topbar__account", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Account menu", title: "Account menu",
+    class: "topbar__account", type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": `Account menu: ${displayName}`, title: displayName,
     onClick: (event) => { event.stopPropagation(); if (accountMenu.classList.contains("is-open")) closeTopAccountMenu(); else openTopAccountMenu(accountMenu, accountBtn, displayName); },
-  },
-    h("span", { class: "topbar__avatar" }, icon("user", { size: 15 })),
-    h("span", { class: "topbar__account-name", text: displayName }),
-    icon("chevron-down", { size: 13, class: "topbar__account-chevron" }),
-  );
+  }, operatorInitials(displayName));
   accountMenu.append(accountBtn);
   const topbar = h("header", { class: "topbar" },
-    menuBtn,
-    h("div", { class: "topbar__title-wrap" }, eyebrowEl, titleEl),
-    h("div", { class: "topbar__spacer" }),
-    h("div", { class: "topbar__badges" },
-      h("span", { class: "top-pill top-pill--network", title: "Network: Zcash testnet" }, icon("network", { size: 14 }), "zcash-testnet"),
-      h("span", { class: "top-pill", id: "topbar-connection" }, h("span", { class: "status-dot" }), h("span", { text: "Checking…" })),
-      h("button", { class: "topbar__help", type: "button", title: "Quick help — English / Русский", "aria-label": "Open quick help", onClick: openHelpDrawer }, icon("help-circle", { size: 16 }), h("span", { class: "topbar__help-label", text: "Help" })),
+    h("a", { class: "topbar__brand", href: "#/overview", "aria-label": "CIPHERUS home" }, h("span", { class: "brand-name", text: "CIPHERUS" })),
+    nav,
+    h("div", { class: "topbar__tools" },
+      /demo/i.test(config.environmentLabel) ? h("span", { class: "top-pill top-pill--demo", title: "Sample records for the demo. Linked transactions are real testnet transactions." }, h("span", { text: "Demo data" })) : null,
+      h("span", { class: "top-pill top-pill--network", id: "topbar-connection" }, h("span", { class: "status-dot" }), h("span", { text: "Testnet" })),
+      h("button", { class: "topbar__help", type: "button", title: "Help", "aria-label": "Open help", onClick: openHelpDrawer }, icon("help-circle", { size: 17 })),
       accountMenu,
     ),
   );
   pageEl = h("main", { class: "page", id: "page", tabindex: "-1" });
-  const shellEl = h("div", { class: `app-shell ${state.sidebarCollapsed ? "is-collapsed" : ""}`.trim() }, overlay, sidebar, h("div", { class: "main" }, topbar, pageEl));
-  return { shellEl, connectionEl: connection, topConnEl: document.getElementById("topbar-connection"), navEl: nav };
+  const shellEl = h("div", { class: "app-shell" }, h("div", { class: "main" }, topbar, pageEl));
+  if (!moreMenuOutsideHandler) {
+    moreMenuOutsideHandler = (event) => {
+      const el = document.querySelector(".topnav__more");
+      if (el && el.open && !el.contains(event.target)) el.open = false;
+    };
+    document.addEventListener("click", moreMenuOutsideHandler);
+  }
+  return { shellEl, navEl: nav };
 }
 
-function updateTitle(title, eyebrow, activePath) {
-  const titleEl = document.getElementById("page-title");
-  const eyebrowEl = document.getElementById("page-eyebrow");
-  if (titleEl) titleEl.textContent = title;
-  if (eyebrowEl) {
-    const section = (NAV_SECTION_BY_PATH[activePath] || "Console").toUpperCase();
-    const label = eyebrow.toUpperCase();
-    eyebrowEl.textContent = section === label ? `CIPHERUS / ${label}` : `CIPHERUS / ${section} / ${label}`;
+function updateTitle(title, activePath) {
+  document.title = `${title} · CIPHERUS`;
+  if (!shell?.navEl) return;
+  for (const link of shell.navEl.querySelectorAll(".nav-pill[data-path]")) {
+    const active = link.getAttribute("data-path") === activePath;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
-  document.title = `${title} · CIPHERUS Console`;
-  if (shell?.navEl) {
-    for (const link of shell.navEl.querySelectorAll(".nav-item")) {
-      const path = link.getAttribute("data-path");
-      link.classList.toggle("is-active", path === activePath);
-      if (path === activePath) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-    const more = shell.navEl.querySelector(".nav-more");
-    if (more) more.open = ADVANCED_NAV_PATHS.includes(activePath);
-  }
+  const more = shell.navEl.querySelector(".topnav__more");
+  if (more) more.classList.toggle("has-active", MORE_NAV_PATHS.includes(activePath));
 }
 
 function updateConnectionUI() {
-  const { status, detail, lastCheckedAt } = state.connection;
-  const label = connectionLabel(status);
-  const sub = status === "connected" ? (detail || "Loopback API connected") : (detail || (status === "auth_required" ? "Enter bearer token in Settings" : "Open Settings to retry"));
-  const connectionEl = document.getElementById("connection-status");
-  if (connectionEl) {
-    connectionEl.className = `connection connection--${status}`;
-    const title = connectionEl.querySelector(".connection__title");
-    const detailEl = connectionEl.querySelector(".connection__detail");
-    if (title) title.textContent = label;
-    if (detailEl) detailEl.textContent = sub;
-  }
+  const { status, lastCheckedAt } = state.connection;
   const topConn = document.getElementById("topbar-connection");
-  if (topConn) {
-    topConn.replaceChildren(h("span", { class: `status-dot status-dot--${status === "connected" ? "success" : status === "checking" ? "warn" : "danger"}` }), h("span", { text: status === "connected" ? "Connected" : status === "auth_required" ? "Auth required" : status === "checking" ? "Checking…" : "Unavailable" }));
-    topConn.title = lastCheckedAt ? `Last checked ${new Date(lastCheckedAt).toLocaleTimeString()}` : "";
-  }
-}
-
-function toggleSidebar() {
-  state.sidebarCollapsed = !state.sidebarCollapsed;
-  try { localStorage.setItem(SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch { /* non-sensitive preference; ignore storage denial */ }
-  if (shell?.shellEl) shell.shellEl.classList.toggle("is-collapsed", state.sidebarCollapsed);
-}
-function setSidebarCollapsed(value) {
-  state.sidebarCollapsed = Boolean(value);
-  try { localStorage.setItem(SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch { /* ignore */ }
-  if (shell?.shellEl) shell.shellEl.classList.toggle("is-collapsed", state.sidebarCollapsed);
-}
-function setMobileOpen(open) {
-  if (shell?.shellEl) shell.shellEl.classList.toggle("is-mobile-open", Boolean(open));
+  if (!topConn) return;
+  const label = status === "connected" ? "Testnet" : status === "auth_required" ? "Sign-in needed" : status === "checking" ? "Checking…" : "Server not responding";
+  const tone = status === "connected" ? "success" : status === "checking" ? "warn" : "danger";
+  topConn.replaceChildren(h("span", { class: `status-dot status-dot--${tone}` }), h("span", { text: label }));
+  topConn.title = (status === "connected" ? "Zcash testnet · server connected" : connectionLabel(status)) + (lastCheckedAt ? ` · checked ${new Date(lastCheckedAt).toLocaleTimeString()}` : "");
 }
 
 function handleShellKeydown(event) {
   if (!shell?.shellEl || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  const target = event.target;
-  const tag = target && target.tagName ? target.tagName : "";
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) return;
-  if (event.key === "[") {
-    event.preventDefault();
-    toggleSidebar();
-  } else if (event.key === "Escape") {
+  if (event.key === "Escape") {
     closeTopAccountMenu();
-    setMobileOpen(false);
+    closeMoreMenu();
   }
 }
 
@@ -474,22 +398,26 @@ const ctx = {
   logout,
   openHelp: openHelpDrawer,
   setToken,
-  get sidebarCollapsed() { return state.sidebarCollapsed; },
-  setSidebarCollapsed,
 };
 
 async function handleRoute(resolved) {
   if (config.authMode === "local_dev_sessions" && !state.auth) return;
   closeTopAccountMenu();
   closeDrawer();
-  setMobileOpen(false);
+  closeMoreMenu();
   const token = ++state.renderToken;
   ctx.isCurrent = () => token === state.renderToken;
   const route = resolved.route || NOT_FOUND_ROUTE;
   const sectionPath = route.parent || (route.path?.startsWith("/") && !route.path.includes(":") ? route.path : "/overview");
-  updateTitle(route.label || "CIPHERUS", route.label || "Overview", sectionPath);
+  updateTitle(route.label || "CIPHERUS", sectionPath);
   if (!pageEl) return;
   pageEl.scrollTop = 0;
+  if (window.scrollY) window.scrollTo(0, 0);
+  pageEl.classList.remove("is-entering");
+  void pageEl.offsetWidth; // restart the enter animation on every route change
+  pageEl.classList.add("is-entering");
+  clearTimeout(pageEl.__enterTimer);
+  pageEl.__enterTimer = setTimeout(() => pageEl.classList.remove("is-entering"), 900);
   try {
     await route.render(pageEl, ctx, resolved);
   } catch (error) {

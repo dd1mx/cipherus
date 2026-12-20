@@ -308,7 +308,7 @@ export async function render(container, ctx) {
     if (!ctx.isCurrent()) return;
     ctx.setConnection("connected");
     if (!payload.available) {
-      clear(container).append(pageHeader("Treasury & Policies", "Deterministic policy versions, limits and decisions."), capabilityGate(payload, "Treasury & Policies"));
+      clear(container).append(pageHeader("Treasury & Policies", "Deterministic policy versions, limits and decisions."), capabilityGate(payload, "rules"));
       return;
     }
     renderTreasury(container, ctx, payload);
