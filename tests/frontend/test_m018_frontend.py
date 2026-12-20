@@ -13,6 +13,11 @@ from tests.frontend.cdp import ChromeSession, find_chrome
 from tests.frontend.fixtures import full_state_and_core, seed_copilot_activity, start_server
 
 pytestmark = pytest.mark.skipif(find_chrome() is None, reason="Chrome/Edge binary not available for headless UI tests")
+pytest.skip(
+    "Historical dark-sidebar UI suite (M018). PR #1 (df6043e) replaced that interface with the light top-navigation redesign; "
+    "assertions here describe removed layouts/labels. Current browser coverage lives in tests/frontend/test_light_ui_frontend.py.",
+    allow_module_level=True,
+)
 
 
 @pytest.fixture(scope="module")

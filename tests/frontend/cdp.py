@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import secrets
+import shutil
 import socket
 import struct
 import subprocess
@@ -23,13 +24,28 @@ CHROME_CANDIDATES = (
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/microsoft-edge",
 )
 
 
 def find_chrome() -> str | None:
+    """Locate a local Chrome/Edge binary. Set CIPHERUS_CHROME_PATH to override."""
+    override = os.environ.get("CIPHERUS_CHROME_PATH")
+    if override and Path(override).exists():
+        return override
     for path in CHROME_CANDIDATES:
         if Path(path).exists():
             return path
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"):
+        found = shutil.which(name)
+        if found:
+            return found
     return None
 
 

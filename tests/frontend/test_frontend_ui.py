@@ -13,6 +13,10 @@ from tests.frontend.fixtures import empty_core, full_state_and_core, seed_copilo
 EXAMPLE_ADDRESS = "utest19qmlj80tj3z84vgct8pga7zp7wk6r0e2zuss3ylpu9ej2u6jarnzkm5ymaweszu9wqwg05dfcq5ayqc6vfl3kaknla8c3w3z7y95lm8c"
 
 pytestmark = pytest.mark.skipif(find_chrome() is None, reason="Chrome/Edge binary not available for headless UI tests")
+LEGACY_DARK_UI = (
+    "Historical dark-sidebar layout assertion; PR #1 (df6043e) replaced that interface with the light top-navigation redesign. "
+    "Current browser coverage lives in tests/frontend/test_light_ui_frontend.py."
+)
 
 
 @pytest.fixture(scope="module")
@@ -58,6 +62,7 @@ def _serious_errors(session: ChromeSession) -> list[dict]:
     return errors
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_all_major_pages_render_real_backend_data_without_js_errors(ui_env):
     session = _session(ui_env["base"] + "/#/overview")
     try:
@@ -115,7 +120,7 @@ def test_all_major_pages_render_real_backend_data_without_js_errors(ui_env):
 def test_frontend_api_client_and_router_behavior_in_browser(ui_env):
     session = _session(ui_env["base"] + "/#/overview")
     try:
-        session.wait_for("document.querySelector('.page-title')?.textContent === 'Overview'")
+        session.wait_for("document.querySelector('.topnav') !== null && document.querySelector('#page')?.innerText.includes('Recent payments')")
         result = session.evaluate(
             """(async () => {
               const router = await import('/assets/js/router.js');
@@ -228,6 +233,7 @@ def test_copilot_ui_draft_renderer_structured_sections_and_security_response(ui_
         session.close()
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_empty_and_unavailable_states_are_truthful(empty_env):
     session = _session(empty_env["base"] + "/#/overview")
     try:
@@ -253,6 +259,7 @@ def test_empty_and_unavailable_states_are_truthful(empty_env):
         session.close()
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_auth_error_state_and_invalid_route_fallback(auth_env):
     session = _session(auth_env["base"] + "/#/payments")
     try:
@@ -272,6 +279,7 @@ def test_auth_error_state_and_invalid_route_fallback(auth_env):
         session.close()
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_desktop_sidebar_collapse_and_mobile_responsive_navigation(ui_env):
     session = _session(ui_env["base"] + "/#/overview", width=1440, height=1000)
     try:

@@ -1,5 +1,7 @@
 # CIPHERUS Frontend Architecture (Milestone 013)
 
+> **Current UI note (2026-12-20):** The light top-navigation redesign merged via PR #1 (`df6043e`) supersedes the dark sidebar-by-default interface described in the historical sections below. It keeps the same zero-dependency ES-module architecture, loopback API contracts, CSP/safe-DOM rules and read-only boundaries; it adds a top pill navigation (`Home`, `Payments`, `Payment path`, `Invoices`, `Approvals`, `Rules`, `Copilot`, `More`), local Onest + IBM Plex Mono fonts, the `scripts/demo_seed.py` demo flow and ZIP 321 payment-request QR codes. It also fixes route-navigation races so a slower page render can no longer overwrite a newer route. See `JUDGE_GUIDE.md` (install, run, transaction testing), `tests/frontend/test_light_ui_frontend.py` (current browser suite) and `scripts/demo_seed.py`. Historical dark-UI browser tests (M016–M018 and selected M013/M014/M015 assertions) are explicitly skipped with reasons.
+
 ## 1. Purpose and status
 
 M013 adds a dark-first, professional operator console over the existing CIPHERUS loopback HTTP API. It is a **frontend milestone**: deterministic financial services, policy, approvals, KMS, payment orchestration, invoice/fraud intelligence and trust infrastructure are not rewritten. The Copilot remains advisory and the UI exposes **no** signing, approval, execution, broadcast, policy-edit, key-management, recovery, TrustGate or wallet-RPC action.

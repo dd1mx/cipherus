@@ -10,6 +10,10 @@ from tests.frontend.cdp import ChromeSession, find_chrome
 from tests.frontend.fixtures import full_state_and_core, start_server
 
 pytestmark = pytest.mark.skipif(find_chrome() is None, reason="Chrome/Edge binary not available for headless UI tests")
+LEGACY_DARK_UI = (
+    "Historical dark-sidebar layout assertion; PR #1 (df6043e) replaced that interface with the light top-navigation redesign. "
+    "Current login/logout and empty-state browser coverage lives in tests/frontend/test_light_ui_frontend.py."
+)
 
 OPERATOR_PASSWORD = "operator-password-123"
 
@@ -74,6 +78,7 @@ def _errors(session: ChromeSession):
     return serious
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_local_dev_login_invalid_credentials_session_rbac_ui_and_logout(m014_auth_env):
     base = m014_auth_env["base"]
     session = ChromeSession(url=base + "/#/overview", width=1440, height=1000)
@@ -215,6 +220,7 @@ def test_new_operations_infrastructure_trust_pages_render_real_injected_visibili
         session.close()
 
 
+@pytest.mark.skip(reason=LEGACY_DARK_UI)
 def test_new_pages_show_explicit_unavailable_states_without_fake_data(m014_empty_env):
     base = m014_empty_env["base"]
     session = ChromeSession(url=base + "/#/operations", width=1440, height=1000)

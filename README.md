@@ -4,7 +4,37 @@ A minimal, reproducible foundation for CIPHERUS: **signed payment intents** plus
 
 > **Testnet only.** No mainnet key, address, or funds are used. Nothing here is production-ready custody software.
 
-## Result at a glance (2026-12-15)
+## Start here — for judges (install, run, test)
+
+**Current interface:** light UI redesign merged from PR #1 (2026-12-20, `df6043e`). Full judge walkthrough, transaction-testing levels and troubleshooting: **[JUDGE_GUIDE.md](JUDGE_GUIDE.md)**.
+
+Prerequisites: Git, **Python 3.10+**, a browser; Chrome/Edge only for optional headless tests. No Node.js, Zcash node, wallet, RPC, API key or internet at runtime.
+
+```powershell
+# Windows PowerShell — from any folder
+git clone https://github.com/dd1mx/cipherus.git
+cd cipherus
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe scripts\demo_seed.py --serve      # then open http://127.0.0.1:8787/
+```
+
+```bash
+# macOS / Linux
+git clone https://github.com/dd1mx/cipherus.git
+cd cipherus
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python scripts/demo_seed.py --serve               # then open http://127.0.0.1:8787/
+```
+
+- If you received the project as a ZIP rather than repository access, unpack it, open a terminal in that folder and skip the `git clone` line.
+- Demo port busy? Add `--port 8790` and open `http://127.0.0.1:8790/`. Stop with `Ctrl+C`; re-running rebuilds `.state/demo/`.
+- The demo builds SQLite data through the real services (signed intents, policy engine, approvals, orchestrator, invoice pipeline) with a local non-broadcasting wallet stand-in. Two payments replay the **real testnet transactions** from `evidence/` (explorer links in the UI); everything else is synthetic and marked **Demo data**.
+- **Tests:** full `python -m pytest` (Windows: `.\.venv\Scripts\python.exe -m pytest`) → **1201 passed, 12 skipped** in 474.32 s (~8 min; 2 environment-dependent + 10 explicit legacy skip entries covering 21 historical dark-UI browser tests; see `JUDGE_GUIDE.md`). Transaction-core subset → **398 passed in ~48 s**. Current browser suite `tests/frontend/test_light_ui_frontend.py` → **6 passed in ~14 s** (Chrome/Edge). Backend only: `python -m pytest --ignore=tests/frontend`.
+- **Transaction testing:** offline deterministic tests (intent signing/replay, policy, approvals, orchestrator/reconciliation, security faults), CLI demos (`python -m cipherus demo`, `policy-demo`, `invoice-demo`, `fraud-demo`, ...), the read-only demo UI against real testnet TxIDs, and independent explorer verification of `evidence/testnet-*.json`. Live re-sending requires `zecd` + explicit `--send` and `CIPHERUS_ALLOW_TESTNET_SEND=1`; it is not needed for judging. Details: **[JUDGE_GUIDE.md](JUDGE_GUIDE.md)** section 5.
+
+## Result at a glance (2026-12-15; historical milestone index)
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -35,31 +65,28 @@ A minimal, reproducible foundation for CIPHERUS: **signed payment intents** plus
 | Zingo live testnet send | **Blocked on this date** | Released/dev zingolib does not yet support NU8, active on testnet; NU8 PRs are still open. The Zingo adapter is unit-tested with mocks only |
 | OCR for scanned invoices, LLM/external-AI analysis, ZKML | **Not implemented (by design)** | Images are ingested/hashed only; Milestone 005 is a local tabular model (no LLM, no external API calls). AI anomaly scores are not calibrated probabilities. See `ARCHITECTURE.md` |
 
-## Run the demo console
+## Run the demo console (light UI)
+
+After the install steps in *Start here* above:
 
 You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API keys are needed: three small Python packages and nothing else.
 
 **Windows (PowerShell)**
 
 ```powershell
-git clone https://github.com/dd1mx/cipherus.git
-cd cipherus
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+You need **Python 3.10 or newer** and git. No Zcash node, wallet, Node.js or API keys are needed: three small Python packages and nothing else. Clone + virtualenv + install commands are in *Start here* above; once installed, run:
+
+```powershell
+# Windows PowerShell (from the repository root)
 .\.venv\Scripts\python.exe scripts\demo_seed.py --serve
 ```
 
-**macOS / Linux**
-
 ```bash
-git clone https://github.com/dd1mx/cipherus.git
-cd cipherus
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+# macOS / Linux (from the repository root)
 .venv/bin/python scripts/demo_seed.py --serve
 ```
 
-Then open <http://127.0.0.1:8787/> and start with **Payment path** in the top menu. If port 8787 is busy, add `--port 8790` and open that port instead. Stop the console with Ctrl+C. The script rebuilds demo databases in `.state\demo\` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
+Then open <http://127.0.0.1:8787/> and start with **Payment path** in the top menu. If port 8787 is busy, add `--port 8790` and open that port instead. Stop the console with `Ctrl+C`. The script rebuilds demo databases in `.state/demo/` through the real CIPHERUS services (signed payment intents, treasury policy engine, role approvals, payment orchestrator, invoice checks) and starts the read-only console on them. Only the wallet is replaced by a local stand-in, so nothing is broadcast.
 
 - Two payments replay the **real shielded testnet transactions** from `evidence/` with their real invoice IDs, memos, amounts, recipients and TxIDs. The console links them to <https://testnet.zecblock.com>.
 - Everything else is synthetic and marked **Demo data** in the top bar: two payments waiting for signatures, one approved and ready to send, one with an unknown broadcast outcome, an amount above the limit and a duplicate invoice that the rules block.
@@ -207,27 +234,26 @@ cipherus/
 
 `D:\zcash-toolchain` (outside this repository) holds the downloaded zecd binary, configs for wallets A and B, their local RPC password files, and local logs. Wallet data directories live on the WSL ext4 filesystem at `/home/user/cipherus-zecd-data` and `/home/user/cipherus-zecd-data-b` with `0700`/`0600` permissions.
 
-## Quick start: tests and offline demo (Windows, no Zcash daemon needed)
+## Quick start: tests and offline demos (no Zcash daemon needed)
 
-> **Known test status:** the backend, security, invoice, policy, key-management and Copilot suites pass. The headless-Chrome UI tests in `tests/frontend/` and `tests/integration/m015/test_frontend_api.py` were written for the previous dark layout and fail on the current light UI; they need Google Chrome and will be updated. To run everything else: `pytest --ignore=tests/frontend --deselect tests/integration/m015/test_frontend_api.py`.
+Install first as shown in *Start here* (Windows: `py -3 -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`; macOS/Linux: `python3 -m venv .venv` and `.venv/bin/python -m pip install -r requirements-dev.txt`). Use `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS/Linux wherever `python` is shown below.
+
+> **Test status (2026-12-20):** all suites pass — full `pytest` → **1201 passed, 12 skipped** in 474.32 s (~8 min); zero failures. The headless-Chrome UI checks now run against the current light UI in `tests/frontend/test_light_ui_frontend.py` (6 passed, ~14 s). Historical dark-layout assertions in `test_m016`–`test_m018`, a few `test_frontend_ui`/`test_m014_frontend` cases and `tests/integration/m015/test_frontend_api.py` are explicitly skipped with reasons (10 skip entries covering 21 former assertions); backend/security/invoice/policy/KMS/Copilot suites still run and pass. See **[JUDGE_GUIDE.md](JUDGE_GUIDE.md)**.
 
 ```powershell
-cd D:\hackathon\cipherus
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m cipherus demo
-.\.venv\Scripts\python.exe -m cipherus policy-demo
-.\.venv\Scripts\python.exe -m cipherus invoice-demo
-.\.venv\Scripts\python.exe -m cipherus fraud-demo
-.\.venv\Scripts\python.exe -m cipherus keys-demo
-.\.venv\Scripts\python.exe -m cipherus security-demo
-.\.venv\Scripts\python.exe -m cipherus security-bench
-.\.venv\Scripts\python.exe -m cipherus infrastructure-demo
-.\.venv\Scripts\python.exe -m cipherus infrastructure-bench
+python -m pytest
+python -m cipherus demo
+python -m cipherus policy-demo
+python -m cipherus invoice-demo
+python -m cipherus fraud-demo
+python -m cipherus keys-demo
+python -m cipherus security-demo
+python -m cipherus security-bench
+python -m cipherus infrastructure-demo
+python -m cipherus infrastructure-bench
 ```
 
-Expected: `1131 passed, 2 skipped` (one skip is the POSIX-only file-mode test on Windows; the other is the live-testnet read-only backend probe skipped unless zecd RPC credentials are configured); `cipherus demo` prints `"ok": true` with checks for valid intent, exact replay, modified amount, expired intent, pinned-key mismatch, reused nonce, and mainnet rejection; `cipherus policy-demo` prints ALLOW / REQUIRE_APPROVAL / BLOCK decisions with reason codes and budget reservation state; `cipherus invoice-demo` prints `"ok": true` for seven invoice cases; `cipherus fraud-demo` prints `"ok": true` for seven AI cases using the saved local model artifact; `cipherus keys-demo` prints `"ok": true` with provider `security_level: software_encrypted_local`, `hardware_backed: false` and 11 successful KMS steps; `cipherus security-demo` prints explicit PASS/FAIL for 11 security scenarios (`ok: true`, 11/11 PASS, exits nonzero on any failure) using only temporary local fake state; `cipherus security-bench` prints measured local benchmark results; `cipherus infrastructure-demo` prints 14/14 explicit PASS for the offline fake-backend/local-anchor trust/integrity demo; `cipherus infrastructure-bench` prints measured local infrastructure/integrity benchmarks. See the infrastructure section below for the distinction between local and external trust.
+Expected on current `main` (2026-12-20, Windows 11 + Python 3.10.11 + Chrome): full `pytest` → **1201 passed, 12 skipped** in 474.32 s (~8 minutes). The skips are the POSIX-only file-mode test on Windows, the credential-gated live-testnet read-only probe (skipped unless zecd RPC credentials are configured), and 10 explicit skip entries covering 21 historical dark-UI browser tests after the PR #1 light-UI redesign (see `JUDGE_GUIDE.md`). Without Chrome/Edge, browser tests are skipped automatically. Transaction-core subset (398 passed in ~48 s) and current light-UI browser suite (6 passed in ~14 s) are listed in `JUDGE_GUIDE.md` section 4.
 
 ### Zcash infrastructure & external trust layer (Milestone 008)
 

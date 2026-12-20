@@ -406,7 +406,9 @@ async function handleRoute(resolved) {
   closeDrawer();
   closeMoreMenu();
   const token = ++state.renderToken;
-  ctx.isCurrent = () => token === state.renderToken;
+  // Bind the staleness check to this navigation. Pages await API calls; a newer route must win even if an
+  // older page finishes loading later (shared mutable ctx.isCurrent would otherwise point at the newest token).
+  const routeCtx = Object.assign(Object.create(ctx), { isCurrent: () => token === state.renderToken });
   const route = resolved.route || NOT_FOUND_ROUTE;
   const sectionPath = route.parent || (route.path?.startsWith("/") && !route.path.includes(":") ? route.path : "/overview");
   updateTitle(route.label || "CIPHERUS", sectionPath);
@@ -419,9 +421,9 @@ async function handleRoute(resolved) {
   clearTimeout(pageEl.__enterTimer);
   pageEl.__enterTimer = setTimeout(() => pageEl.classList.remove("is-entering"), 900);
   try {
-    await route.render(pageEl, ctx, resolved);
+    await route.render(pageEl, routeCtx, resolved);
   } catch (error) {
-    if (!ctx.isCurrent()) return;
+    if (!routeCtx.isCurrent()) return;
     clear(pageEl).append(errorState(error, () => handleRoute(resolved)));
   }
 }
