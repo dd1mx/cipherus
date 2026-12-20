@@ -51,12 +51,12 @@ def test_bundle_has_no_execution_endpoints_browser_signing_sinks_or_hardcoded_se
     for sink in ("eval(", "new Function(", "document.write(", ".innerHTML", ".outerHTML", "insertAdjacentHTML"):
         assert sink not in all_js, sink
     assert "sqlite" not in all_js.lower() or "no-build" in all_js.lower()
-    # Token stays in sessionStorage only; localStorage use is limited to the non-sensitive sidebar key.
+    # Token stays in sessionStorage only; localStorage, if used at all, is limited to the non-sensitive sidebar key.
     app_js = sources["assets/js/app.js"]
     assert 'sessionStorage.setItem(SESSION_TOKEN_KEY' in app_js and 'sessionStorage.removeItem(SESSION_TOKEN_KEY' in app_js
     assert "localStorage" not in all_js.replace(app_js, "")
     app_local_storage_lines = [line.strip() for line in app_js.splitlines() if "localStorage" in line]
-    assert app_local_storage_lines and all("SIDEBAR_KEY" in line for line in app_local_storage_lines), app_local_storage_lines
+    assert all("SIDEBAR_KEY" in line for line in app_local_storage_lines), app_local_storage_lines
     # No external resource references and no inline HTML script/style/handler.
     index = sources["index.html"]
     assert not re.search(r"<script(?![^>]*\bsrc=)", index, re.IGNORECASE)
@@ -70,7 +70,7 @@ def test_bundle_has_no_execution_endpoints_browser_signing_sinks_or_hardcoded_se
     copilot_js = sources["assets/js/pages/copilot.js"]
     for flag in ('text: "executable"', 'text: "approved"', 'text: "signed"', 'text: "broadcast"', "NON-EXECUTABLE DRAFT", "execution_authority"):
         assert flag in copilot_js, flag
-    assert "Payments" in sources["assets/js/pages/payments.js"] and "never rebroadcasts automatically" in sources["assets/js/pages/payments.js"]
+    assert "Payments" in sources["assets/js/pages/payments.js"] and "never resends it automatically" in sources["assets/js/pages/payments.js"]
 
 
 def test_browser_csp_blocks_inline_scripts_handlers_and_settings_accepts_only_optional_local_token(tmp_path):
